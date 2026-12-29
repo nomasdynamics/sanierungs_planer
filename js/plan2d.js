@@ -58,7 +58,61 @@ function renderCatalog() {
   }).join('');
 }
 
+let undoStack2D = [];
+
+function updateUndo2DBtn() {
+  const btn = document.getElementById('btn-undo-2d');
+  if (btn) btn.disabled = undoStack2D.length === 0;
+}
+
+function pushUndo2D() {
+  const rid = state.activeRoom;
+  const v = getActiveVariant(rid);
+  if (!v) return;
+  undoStack2D.push(JSON.stringify({
+    rid,
+    varId: v.id,
+    room: ROOMS[rid],
+    objects: v.objects,
+    breakthrough: v.breakthrough
+  }));
+  if (undoStack2D.length > 25) undoStack2D.shift();
+  updateUndo2DBtn();
+}
+
+function undo2D() {
+  if (!undoStack2D.length) return;
+  const snap = JSON.parse(undoStack2D.pop());
+  const rid = snap.rid;
+  state.rooms[rid] = snap.room;
+  ROOMS[rid] = snap.room;
+  const targetVar = (state.variants[rid] || []).find(v => v.id === snap.varId);
+  if (targetVar) {
+    targetVar.objects = snap.objects;
+    targetVar.breakthrough = snap.breakthrough;
+  }
+  selectedObjId = null;
+  selectedOpening = null;
+  updateUndo2DBtn();
+  if (typeof updateRoomUI === 'function') updateRoomUI();
+  draw2D();
+  saveState();
+  showToast('Rückgängig gemacht');
+}
+
+function setPlanDragHud(text) {
+  const el = document.getElementById('plan-drag-hud');
+  if (!el) return;
+  if (!text) {
+    el.classList.add('hidden');
+  } else {
+    el.textContent = text;
+    el.classList.remove('hidden');
+  }
+}
+
 function addObjectFromCatalog(type) {
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
   const def = getCatDef(type);
@@ -263,6 +317,7 @@ function renderRoomGeometryEditor() {
 }
 
 function updateRoomDim(prop, val) {
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   if (!room) return;
   const num = Math.round(Number(val) || 0);
@@ -309,6 +364,7 @@ function selectOpening(kind, index) {
 }
 
 function addRoomOpening(kind) {
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   if (!room) return;
   const list = getOpeningList(room, kind);
@@ -352,6 +408,7 @@ function updateSelectedOpeningProp(prop, val) {
 }
 
 function deleteOpening(kind, index) {
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   if (!room) return;
   const list = getOpeningList(room, kind);
@@ -423,6 +480,7 @@ function updateSelectedProp(prop, val) {
 function rotateSelected() {
   const o = getSelectedObject();
   if (!o) { showToast('Bitte zuerst ein Objekt antippen.'); return; }
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   const oldW = o.w;
   o.w = o.d;
@@ -438,6 +496,7 @@ function rotateSelected() {
 function duplicateSelected() {
   const o = getSelectedObject();
   if (!o) return;
+  pushUndo2D();
   const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
   const copy = JSON.parse(JSON.stringify(o));
@@ -460,6 +519,7 @@ function deleteSelected() {
   }
   const o = getSelectedObject();
   if (!o) { showToast('Kein Objekt ausgewählt.'); return; }
+  pushUndo2D();
   const v = getActiveVariant();
   v.objects = v.objects.filter(x => x.id !== o.id);
   selectedObjId = null;
@@ -569,16 +629,17 @@ function getOpeningGeometryPx(room, op) {
   return { x1: tx(room.w), y1: ty(op.pos), x2: tx(room.w), y2: ty(op.pos + op.len), horiz: false };
 }
 
-function hitTestOpening2D(pt, room) {
+function hitTestOpening2D(pt, room, isTouch = false) {
   if (!state.layers.architektur) return null;
+  const handleR = isTouch ? 24 : 14;
   // 1. Prüfen ob Start- oder End-Griff einer ausgewählten Öffnung getroffen wurde
   const selOpen = getSelectedOpening();
   if (selOpen) {
     const g = getOpeningGeometryPx(room, selOpen.op);
-    if (Math.hypot(pt.px - g.x1, pt.py - g.y1) <= 14) {
+    if (Math.hypot(pt.px - g.x1, pt.py - g.y1) <= handleR) {
       return { mode: 'opening-resize-start', kind: selOpen.kind, index: selOpen.index, op: selOpen.op };
     }
-    if (Math.hypot(pt.px - g.x2, pt.py - g.y2) <= 14) {
+    if (Math.hypot(pt.px - g.x2, pt.py - g.y2) <= handleR) {
       return { mode: 'opening-resize-end', kind: selOpen.kind, index: selOpen.index, op: selOpen.op };
     }
   }
@@ -586,15 +647,15 @@ function hitTestOpening2D(pt, room) {
   const candidates = [];
   (room.doors || []).forEach((op, index) => candidates.push({ kind: 'door', index, op }));
   (room.windows || []).forEach((op, index) => candidates.push({ kind: 'window', index, op }));
-  const hitPad = 14;
+  const hitPad = isTouch ? 22 : 14;
   for (const c of candidates) {
     const g = getOpeningGeometryPx(room, c.op);
     if (g.horiz) {
-      if (pt.px >= g.x1 - 6 && pt.px <= g.x2 + 6 && Math.abs(pt.py - g.y1) <= hitPad) {
+      if (pt.px >= g.x1 - 8 && pt.px <= g.x2 + 8 && Math.abs(pt.py - g.y1) <= hitPad) {
         return { mode: 'opening-move', kind: c.kind, index: c.index, op: c.op };
       }
     } else {
-      if (pt.py >= g.y1 - 6 && pt.py <= g.y2 + 6 && Math.abs(pt.px - g.x1) <= hitPad) {
+      if (pt.py >= g.y1 - 8 && pt.py <= g.y2 + 8 && Math.abs(pt.px - g.x1) <= hitPad) {
         return { mode: 'opening-move', kind: c.kind, index: c.index, op: c.op };
       }
     }
@@ -604,13 +665,14 @@ function hitTestOpening2D(pt, room) {
 
 function onPlanPointerDown(e) {
   if (!planCanvas) return;
+  const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
   const pt = getPlanCoords(e);
   const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
   const objects = (v && v.objects) ? v.objects : [];
 
   // 1. Prüfen ob Fenster/Tür (oder deren Resize-Griff) an der Wand getroffen wurde
-  const openHit = hitTestOpening2D(pt, room);
+  const openHit = hitTestOpening2D(pt, room, isTouch);
   if (openHit) {
     selectedObjId = null;
     selectedOpening = { kind: openHit.kind, index: openHit.index };
@@ -618,11 +680,14 @@ function onPlanPointerDown(e) {
     const startCm = isHoriz ? pt.cmX : pt.cmY;
     drag2D = {
       mode: openHit.mode,
+      kind: openHit.kind,
+      index: openHit.index,
       op: openHit.op,
       isHoriz,
       startCm,
       origPos: openHit.op.pos,
-      origLen: openHit.op.len
+      origLen: openHit.op.len,
+      pushedUndo: false
     };
     planCanvas.setPointerCapture(e.pointerId);
     setRightPanelTab('insp');
@@ -637,14 +702,15 @@ function onPlanPointerDown(e) {
   if (sel && isObjectVisible2D(sel)) {
     const hx = planTransform.ox + (sel.x + sel.w) * planTransform.scale;
     const hy = planTransform.oy + (sel.y + sel.d) * planTransform.scale;
-    if (Math.hypot(pt.px - hx, pt.py - hy) <= 14) {
+    if (Math.hypot(pt.px - hx, pt.py - hy) <= (isTouch ? 26 : 14)) {
       drag2D = {
         mode: 'resize',
         obj: sel,
         startCmX: pt.cmX,
         startCmY: pt.cmY,
         origW: sel.w,
-        origD: sel.d
+        origD: sel.d,
+        pushedUndo: false
       };
       planCanvas.setPointerCapture(e.pointerId);
       return;
@@ -660,7 +726,7 @@ function onPlanPointerDown(e) {
   let hit = null;
   for (const o of hitOrder) {
     if (!isObjectVisible2D(o)) continue;
-    const pad = o.cat === 'elektro' ? 8 : 2;
+    const pad = o.cat === 'elektro' ? (isTouch ? 14 : 8) : (isTouch ? 6 : 2);
     if (pt.cmX >= o.x - pad && pt.cmX <= o.x + o.w + pad && pt.cmY >= o.y - pad && pt.cmY <= o.y + o.d + pad) {
       hit = o;
       break;
@@ -675,7 +741,8 @@ function onPlanPointerDown(e) {
       mode: 'move',
       obj: hit,
       offsetX: pt.cmX - hit.x,
-      offsetY: pt.cmY - hit.y
+      offsetY: pt.cmY - hit.y,
+      pushedUndo: false
     };
     planCanvas.setPointerCapture(e.pointerId);
   } else {
@@ -691,6 +758,10 @@ function onPlanPointerDown(e) {
 
 function onPlanPointerMove(e) {
   if (!drag2D || !planCanvas) return;
+  if (!drag2D.pushedUndo) {
+    pushUndo2D();
+    drag2D.pushedUndo = true;
+  }
   const pt = getPlanCoords(e);
   const room = ROOMS[state.activeRoom];
 
@@ -709,6 +780,8 @@ function onPlanPointerMove(e) {
       op.pos = newPos;
       op.len = endPos - newPos;
     }
+    const rest = Math.max(0, Math.round(wallLen - op.pos - op.len));
+    setPlanDragHud(`${drag2D.kind === 'window' ? 'Fenster' : 'Tür'} • Pos ${Math.round(op.pos)} cm • B ${Math.round(op.len)} cm • Rest ${rest} cm`);
     renderInspector();
     renderRoomGeometryEditor();
     draw2D();
@@ -730,6 +803,7 @@ function onPlanPointerMove(e) {
     o.d = Math.max(10, Math.min(room.d - o.y, nd));
   }
 
+  setPlanDragHud(`${o.name} • X ${Math.round(o.x)} × Y ${Math.round(o.y)} cm • ${Math.round(o.w)}×${Math.round(o.d)} cm`);
   renderInspector();
   draw2D();
 }
@@ -737,6 +811,7 @@ function onPlanPointerMove(e) {
 function onPlanPointerUp() {
   if (!drag2D) return;
   drag2D = null;
+  setPlanDragHud('');
   saveState();
 }
 
@@ -1119,13 +1194,17 @@ function draw2D() {
     ctx.setLineDash([4, 3]);
     ctx.strokeRect(sx - 2, sy - 2, sw + 4, sd + 4);
     ctx.setLineDash([]);
-    // Resize-Griff unten rechts
+    // Resize-Griff unten rechts (mit Touch-Halo für iPad)
+    ctx.fillStyle = 'rgba(24, 24, 27, 0.16)';
+    ctx.beginPath();
+    ctx.arc(sx + sw, sy + sd, 12, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#18181b';
     ctx.beginPath();
-    ctx.arc(sx + sw, sy + sd, 6, 0, Math.PI * 2);
+    ctx.arc(sx + sw, sy + sd, 7.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
   }

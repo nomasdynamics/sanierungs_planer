@@ -105,7 +105,7 @@ function renderScheduleTab() {
         return `
           <div class="gantt-row flex items-center hover:bg-zinc-50/80 transition-colors relative" data-idx="${idx}" data-id="${t.id}">
             <div class="w-64 shrink-0 px-2 py-2.5 border-r border-zinc-200 flex items-center gap-1.5 min-w-0">
-              <span onpointerdown="startGanttReorder(event, ${idx})" class="cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-900 px-1 select-none touch-none text-sm" title="Ziehen zum Umsortieren">⠿</span>
+              <span onpointerdown="startGanttReorder(event, ${idx})" class="gantt-reorder-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-900 px-1 select-none touch-none text-sm" title="Ziehen zum Umsortieren">⠿</span>
               <div class="truncate text-xs font-medium text-zinc-800" title="${escHTML(t.name)}">${escHTML(t.name)}</div>
             </div>
             <div class="gantt-track flex-1 relative h-10 select-none">
@@ -114,10 +114,10 @@ function renderScheduleTab() {
                    data-id="${t.id}"
                    style="left:${leftPct}%;width:${widthPct}%;background:${td.color};"
                    onpointerdown="startGanttBarDrag(event, '${t.id}', 'move')">
-                <div class="w-2.5 h-full cursor-ew-resize flex items-center justify-center hover:bg-black/20 rounded-l-lg shrink-0"
+                <div class="gantt-handle w-3 h-full cursor-ew-resize flex items-center justify-center hover:bg-black/20 rounded-l-lg shrink-0"
                      onpointerdown="event.stopPropagation(); startGanttBarDrag(event, '${t.id}', 'resize-left')">|</div>
                 <span class="truncate px-1 pointer-events-none">${dur}d ${t.diy ? '• EL' : ''}</span>
-                <div class="w-2.5 h-full cursor-ew-resize flex items-center justify-center hover:bg-black/20 rounded-r-lg shrink-0"
+                <div class="gantt-handle w-3 h-full cursor-ew-resize flex items-center justify-center hover:bg-black/20 rounded-r-lg shrink-0"
                      onpointerdown="event.stopPropagation(); startGanttBarDrag(event, '${t.id}', 'resize-right')">|</div>
               </div>
             </div>
@@ -233,7 +233,7 @@ window.addEventListener('pointermove', (e) => {
   }
 });
 
-window.addEventListener('pointerup', () => {
+const finishGanttDrag = () => {
   if (!ganttDrag) return;
   const hint = document.getElementById('gantt-live-hint');
   if (hint) hint.classList.add('hidden');
@@ -244,7 +244,9 @@ window.addEventListener('pointerup', () => {
   ganttDrag = null;
   renderScheduleTab();
   saveState();
-});
+};
+window.addEventListener('pointerup', finishGanttDrag);
+window.addEventListener('pointercancel', finishGanttDrag);
 
 function updateScheduleTask(id, prop, val) {
   const t = state.schedule.find(x => x.id === id);

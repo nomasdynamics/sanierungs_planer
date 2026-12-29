@@ -1,12 +1,56 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
-body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f4f5; color: #18181b; margin: 0; overflow-x: hidden; }
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f4f4f5;
+  color: #18181b;
+  margin: 0;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+button, label, select, input { touch-action: manipulation; }
 .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 input[type="range"] { accent-color: #18181b; cursor: pointer; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.overflow-y-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 canvas { display: block; }
 .hidden { display: none !important; }
+
+/* Touch-Ergonomie für iPad Air 13" (Safari / Home-Bildschirm App) */
+@media (pointer: coarse) {
+  button, select { min-height: 34px; }
+  nav button { min-height: 36px; padding-left: 0.75rem; padding-right: 0.75rem; }
+  input[type="checkbox"] { width: 1.15rem !important; height: 1.15rem !important; }
+  input[type="number"], input[type="text"], input[type="date"], select { font-size: 13px; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 999px;
+    background: #e4e4e7;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #18181b;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  }
+  .gantt-handle { width: 20px !important; }
+  .gantt-reorder-handle { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 1rem; }
+}
 
 /* iPad Air 13" (1366×1024 / 1024×1366) & Desktop: 2D- und 3D-Arbeitsfläche passgenau ohne Seiten-Scrollen */
 @media (min-width: 1024px) {

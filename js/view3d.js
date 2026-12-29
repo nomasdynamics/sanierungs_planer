@@ -122,10 +122,12 @@ function getCompassTex(letter, highlight) {
   }, 1, 1);
 }
 
-// Pointer / Touch Pinch state
+// Pointer / Touch Pinch & Pan state
 const activePointers3D = new Map();
 let lastPinchDist3D = null;
+let lastPinchMid3D = null;
 let lastSinglePos3D = null;
+let lastTapTime3D = 0;
 
 function makeCanvasTex(key, drawFn, repeatX = 1, repeatY = 1) {
   if (texCache[key]) {
@@ -257,13 +259,27 @@ function initOrUpdate3D() {
       dom.setPointerCapture(e.pointerId);
       activePointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers3D.size === 1) {
+        const nowTap = Date.now();
+        if (nowTap - lastTapTime3D < 320 && e.pointerType !== 'mouse') {
+          set3DCamera('iso');
+          showToast('Kamera zentriert');
+          lastTapTime3D = 0;
+        } else {
+          lastTapTime3D = nowTap;
+        }
         lastSinglePos3D = { x: e.clientX, y: e.clientY };
         lastPinchDist3D = null;
+        lastPinchMid3D = null;
       } else if (activePointers3D.size === 2) {
         const pts = Array.from(activePointers3D.values());
         lastPinchDist3D = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        lastPinchMid3D = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
         lastSinglePos3D = null;
       }
+    });
+
+    dom.addEventListener('dblclick', () => {
+      set3DCamera('iso');
     });
 
     dom.addEventListener('pointermove', (e) => {
@@ -280,12 +296,27 @@ function initOrUpdate3D() {
       } else if (activePointers3D.size >= 2) {
         const pts = Array.from(activePointers3D.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
         if (lastPinchDist3D !== null && dist > 0) {
           const delta = lastPinchDist3D - dist;
           orbitRadius = Math.max(2.2, Math.min(16, orbitRadius + delta * 0.02));
-          update3DCameraPos();
+        }
+        // 2-Finger-Verschieben (Pan) entlang der Grundfläche – besonders hilfreich in der 10 m Wohnküche
+        if (lastPinchMid3D) {
+          const mdx = mid.x - lastPinchMid3D.x;
+          const mdy = mid.y - lastPinchMid3D.y;
+          const panScale = orbitRadius * 0.0022;
+          const cosT = Math.cos(orbitTheta);
+          const sinT = Math.sin(orbitTheta);
+          const room = ROOMS[state.activeRoom];
+          const maxX = (room ? room.w / 200 : 2.5);
+          const maxZ = (room ? room.d / 200 : 5.0);
+          orbitTarget.x = Math.max(-maxX, Math.min(maxX, orbitTarget.x - (mdx * cosT + mdy * sinT) * panScale));
+          orbitTarget.z = Math.max(-maxZ, Math.min(maxZ, orbitTarget.z - (-mdx * sinT + mdy * cosT) * panScale));
         }
         lastPinchDist3D = dist;
+        lastPinchMid3D = mid;
+        update3DCameraPos();
       }
     });
 
@@ -295,9 +326,11 @@ function initOrUpdate3D() {
         const pt = Array.from(activePointers3D.values())[0];
         lastSinglePos3D = { x: pt.x, y: pt.y };
         lastPinchDist3D = null;
+        lastPinchMid3D = null;
       } else if (activePointers3D.size === 0) {
         lastSinglePos3D = null;
         lastPinchDist3D = null;
+        lastPinchMid3D = null;
       }
     };
     dom.addEventListener('pointerup', onPointerEnd);
@@ -393,6 +426,12 @@ function setSunHour(hour) {
   update3DSunLighting();
   sync3DControlButtons();
   saveState();
+}
+
+function stepSunHour(delta) {
+  const cur = Number(state.sunHour ?? 13);
+  const next = ((cur + delta) % 24 + 24) % 24;
+  setSunHour(Math.round(next * 4) / 4);
 }
 
 function setSunSeason(season) {
