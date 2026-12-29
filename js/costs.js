@@ -1,6 +1,6 @@
 // ==================== COST CALCULATION & EDITABLE TAB 3 ====================
 function getRiskSummary() {
-  const openRisks = (state.risks || []).filter(r => r.status !== 'erledigt');
+  const openRisks = (state.risks || []).filter(r => r.status !== 'erledigt' && r.status !== 'geklaert');
   const maxRisk = openRisks.reduce((s, r) => s + (Number(r.cost) || 0), 0);
   const expectedRisk = openRisks.reduce((s, r) => s + ((Number(r.cost) || 0) * (Number(r.prob) || 0) / 100), 0);
   return { openCount: openRisks.length, totalCount: (state.risks || []).length, maxRisk, expectedRisk };
@@ -314,8 +314,27 @@ function buildPrintableMarkup() {
         <div style="text-align:right;font-size:11px;color:#52525b;">Stand: ${today}<br>Preisbasis: ${taxLbl}</div>
       </div>
 
-      <div style="background:#f4f4f5;border-radius:10px;padding:10px 14px;font-size:11px;margin-bottom:16px;">
+      <div style="background:#f4f4f5;border-radius:10px;padding:10px 14px;font-size:11px;margin-bottom:14px;">
         <strong>Aktive Raumvarianten:</strong> Wohnküche EG: ${escHTML(vK)} • Bad EG: ${escHTML(vBeg)} • Bad OG: ${escHTML(vBog)}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+        <div style="background:#18181b;color:#ffffff;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;text-transform:uppercase;color:#a1a1aa;font-weight:600;">Gesamt (${state.brutto ? 'brutto' : 'netto'})</div>
+          <div style="font-size:16px;font-weight:700;margin-top:3px;">${fmtEUR(c.grandTotal)}</div>
+        </div>
+        <div style="background:#f4f4f5;border:1px solid #e4e4e7;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;text-transform:uppercase;color:#52525b;font-weight:600;">Material + Lohn</div>
+          <div style="font-size:15px;font-weight:700;margin-top:3px;">${fmtEUR(c.subtotal)}</div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;text-transform:uppercase;color:#047857;font-weight:600;">Eigenleistung</div>
+          <div style="font-size:15px;font-weight:700;color:#047857;margin-top:3px;">−${fmtEUR(c.sumDiySaving)}</div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;text-transform:uppercase;color:#b45309;font-weight:600;">${state.useRiskBuffer ? 'Risikopuffer' : `Puffer (${state.puffer}%)`}</div>
+          <div style="font-size:15px;font-weight:700;color:#b45309;margin-top:3px;">${fmtEUR(c.bufferAmount)}</div>
+        </div>
       </div>
 
       <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px;">
@@ -451,6 +470,9 @@ function renderTradeDetail() {
   const panel = document.getElementById('trade-detail-panel');
   const text = buildInquiryText(td);
   const quotes = state.quotes[td.id] || [];
+  const costs = calculateCosts();
+  const tradeCalc = costs.trades.find(t => t.id === td.id);
+  const planBudget = tradeCalc ? tradeCalc.totalBrutto : 0;
 
   panel.innerHTML = `
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
@@ -468,27 +490,52 @@ function renderTradeDetail() {
     </div>
 
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
-      <h3 class="text-sm font-bold text-zinc-900">Eingeholte Angebote (${escHTML(td.shortName)})</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-zinc-900">Eingeholte Angebote &amp; Vergleich (${escHTML(td.shortName)})</h3>
+        <span class="text-xs font-mono-num px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 font-semibold">Planbudget: ${fmtEUR(planBudget)} brutto</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
         <input id="q-firm" type="text" placeholder="Firma / Handwerker" class="px-2.5 py-2 rounded-xl border border-zinc-200 text-xs">
         <input id="q-amount" type="number" step="50" placeholder="Angebot (€ brutto)" class="px-2.5 py-2 rounded-xl border border-zinc-200 text-xs font-mono-num">
         <input id="q-note" type="text" placeholder="Notiz / Verfügbarkeit" class="px-2.5 py-2 rounded-xl border border-zinc-200 text-xs">
+        <select id="q-status" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium">
+          <option value="offen">Offen</option>
+          <option value="beauftragt">Beauftragt</option>
+          <option value="abgelehnt">Abgelehnt</option>
+        </select>
         <button onclick="addQuote('${td.id}')" class="px-3 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">+ Angebot speichern</button>
       </div>
       ${quotes.length ? `
         <div class="divide-y divide-zinc-100 border border-zinc-100 rounded-xl">
-          ${quotes.map(q => `
-            <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
-              <div>
+          ${quotes.map(q => {
+            const qStatus = q.status || 'offen';
+            const diff = (Number(q.amount) || 0) - planBudget;
+            const diffPct = planBudget > 0 ? Math.round((diff / planBudget) * 100) : 0;
+            const diffSign = diff > 0 ? '+' : '';
+            const diffClass = diff > 0 ? 'text-red-600 bg-red-50' : 'text-emerald-700 bg-emerald-50';
+            const statusBg = qStatus === 'beauftragt' ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+              : (qStatus === 'abgelehnt' ? 'border-zinc-200 bg-zinc-100 text-zinc-500' : 'border-amber-200 bg-amber-50 text-amber-800');
+            return `
+            <div class="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${qStatus === 'abgelehnt' ? 'opacity-60' : ''}">
+              <div class="min-w-[160px]">
                 <div class="font-semibold text-zinc-900">${escHTML(q.firm)}</div>
                 <div class="text-[11px] text-zinc-500">${escHTML(q.note || 'Keine Notiz')}</div>
               </div>
-              <div class="flex items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <span class="font-mono-num font-bold text-zinc-900">${fmtEUR(q.amount)}</span>
+                <span class="text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded-md ${diffClass}" title="Abweichung zum Planbudget">
+                  ${diffSign}${fmtEUR(diff)} (${diffSign}${diffPct}%)
+                </span>
+                <select onchange="updateQuoteStatus('${td.id}', '${q.id}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-semibold ${statusBg}">
+                  <option value="offen" ${qStatus === 'offen' ? 'selected' : ''}>Offen</option>
+                  <option value="beauftragt" ${qStatus === 'beauftragt' ? 'selected' : ''}>Beauftragt</option>
+                  <option value="abgelehnt" ${qStatus === 'abgelehnt' ? 'selected' : ''}>Abgelehnt</option>
+                </select>
                 <button onclick="deleteQuote('${td.id}', '${q.id}')" class="text-red-600 hover:underline text-[11px]">Löschen</button>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       ` : '<div class="text-xs text-zinc-400">Noch keine Angebote für dieses Gewerk erfasst.</div>'}
     </div>
@@ -498,21 +545,40 @@ function renderTradeDetail() {
 function copyInquiryText() {
   const ta = document.getElementById('inquiry-textarea');
   if (!ta) return;
-  ta.select();
-  document.execCommand('copy');
-  showToast('Anfragetext kopiert');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => {
+      showToast('Anfragetext kopiert');
+    }).catch(() => {
+      ta.select();
+      document.execCommand('copy');
+      showToast('Anfragetext kopiert');
+    });
+  } else {
+    ta.select();
+    document.execCommand('copy');
+    showToast('Anfragetext kopiert');
+  }
 }
 
 function addQuote(tradeId) {
   const firm = document.getElementById('q-firm').value.trim();
   const amount = Number(document.getElementById('q-amount').value) || 0;
   const note = document.getElementById('q-note').value.trim();
+  const statusEl = document.getElementById('q-status');
+  const status = statusEl ? statusEl.value : 'offen';
   if (!firm) { showToast('Bitte Firmennamen eingeben.'); return; }
   state.quotes[tradeId] = state.quotes[tradeId] || [];
-  state.quotes[tradeId].push({ id: 'q_' + Date.now(), firm, amount, note });
+  state.quotes[tradeId].push({ id: 'q_' + Date.now(), firm, amount, note, status });
   renderTradesTab();
   saveState();
   showToast('Angebot gespeichert');
+}
+
+function updateQuoteStatus(tradeId, id, status) {
+  const q = (state.quotes[tradeId] || []).find(x => x.id === id);
+  if (q) q.status = status;
+  renderTradesTab();
+  saveState();
 }
 
 function deleteQuote(tradeId, id) {
@@ -548,7 +614,7 @@ function renderRisksTab() {
 
   document.getElementById('risk-trade-nav').innerHTML = TRADE_DEFINITIONS.map(td => {
     const active = td.id === state.activeRiskTrade;
-    const cnt = (state.risks || []).filter(r => r.trade === td.id && r.status !== 'erledigt').length;
+    const cnt = (state.risks || []).filter(r => r.trade === td.id && r.status !== 'erledigt' && r.status !== 'geklaert').length;
     return `
       <button onclick="selectRiskTrade('${td.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${active ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:bg-zinc-100'}">
         <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${td.color}"></span>${escHTML(td.shortName)}</span>
@@ -562,18 +628,40 @@ function renderRisksTab() {
 
   document.getElementById('risk-detail-panel').innerHTML = `
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
-      <h3 class="text-sm font-bold text-zinc-900">Kalkulatorische Risiken – ${escHTML(td.name)}</h3>
-      ${tradeRisks.map(r => `
-        <div class="p-3 rounded-xl border ${r.status === 'erledigt' ? 'border-emerald-200 bg-emerald-50/40 opacity-70' : 'border-zinc-200 bg-zinc-50/60'} space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-zinc-900">Kalkulatorische Risiken – ${escHTML(td.name)}</h3>
+        <button onclick="toggleAddRiskForm()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold">+ Eigenes Risiko</button>
+      </div>
+
+      <div id="add-risk-form" class="hidden p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="new-risk-title" type="text" placeholder="Risiko-Titel (z. B. Asbest-Kleber unter Altfliesen)" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs">
+          <input id="new-risk-desc" type="text" placeholder="Kurzbeschreibung / Auswirkung" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs">
+          <input id="new-risk-prob" type="number" min="0" max="100" step="5" value="30" placeholder="%" title="Wahrscheinlichkeit (%)" class="sm:col-span-1 px-2 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-mono-num">
+          <input id="new-risk-cost" type="number" min="0" step="100" value="1000" placeholder="€" title="Kosten bei Eintritt (€)" class="sm:col-span-2 px-2 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-mono-num">
+        </div>
+        <div class="flex justify-end gap-1.5">
+          <button onclick="toggleAddRiskForm(false)" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-600">Abbrechen</button>
+          <button onclick="addCustomRisk('${td.id}')" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Risiko speichern</button>
+        </div>
+      </div>
+
+      ${tradeRisks.map(r => {
+        const isDone = r.status === 'erledigt' || r.status === 'geklaert';
+        return `
+        <div class="p-3 rounded-xl border ${isDone ? 'border-emerald-200 bg-emerald-50/40 opacity-75' : 'border-zinc-200 bg-zinc-50/60'} space-y-2">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-zinc-900">${escHTML(r.title)}</div>
               <div class="text-[11px] text-zinc-600">${escHTML(r.desc)}</div>
             </div>
-            <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-              <input type="checkbox" ${r.status === 'erledigt' ? 'checked' : ''} onchange="toggleRiskDone('${r.id}', this.checked)" class="w-4 h-4 accent-emerald-700 rounded">
-              <span>Ausgeschlossen</span>
-            </label>
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRiskDone('${r.id}', this.checked)" class="w-4 h-4 accent-emerald-700 rounded">
+                <span>${isDone ? 'Geklärt' : 'Offen'}</span>
+              </label>
+              ${r.custom ? `<button onclick="deleteCustomRisk('${r.id}')" class="px-1.5 py-0.5 rounded bg-red-50 text-red-600 text-[10px] font-bold hover:bg-red-100" title="Eigenes Risiko löschen">✕</button>` : ''}
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center pt-1">
             <div>
@@ -581,16 +669,17 @@ function renderRisksTab() {
               <input type="range" min="0" max="100" step="5" value="${r.prob}" oninput="updateRisk('${r.id}', 'prob', Number(this.value))" class="w-full">
             </div>
             <div>
-              <label class="block text-[10px] text-zinc-500">Schadenshöhe (€)</label>
+              <label class="block text-[10px] text-zinc-500">Kosten bei Eintritt (€)</label>
               <input type="number" step="100" value="${r.cost}" onchange="updateRisk('${r.id}', 'cost', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 bg-white text-xs font-mono-num font-semibold">
             </div>
             <div class="text-right">
               <div class="text-[10px] text-zinc-500">Erwartungswert</div>
-              <div class="text-xs font-mono-num font-bold text-amber-800">${fmtEUR(r.status === 'erledigt' ? 0 : r.cost * r.prob / 100)}</div>
+              <div class="text-xs font-mono-num font-bold text-amber-800">${fmtEUR(isDone ? 0 : r.cost * r.prob / 100)}</div>
             </div>
           </div>
         </div>
-      `).join('')}
+      `;
+      }).join('')}
     </div>
 
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-2.5">
@@ -622,9 +711,42 @@ function renderRisksTab() {
 }
 
 function selectRiskTrade(id) { state.activeRiskTrade = id; renderRisksTab(); saveState(); }
+function toggleAddRiskForm(force) {
+  const f = document.getElementById('add-risk-form');
+  if (!f) return;
+  if (typeof force === 'boolean') f.classList.toggle('hidden', !force);
+  else f.classList.toggle('hidden');
+}
+function addCustomRisk(tradeId) {
+  const title = (document.getElementById('new-risk-title').value || '').trim();
+  const desc = (document.getElementById('new-risk-desc').value || '').trim();
+  const prob = Math.max(0, Math.min(100, Number(document.getElementById('new-risk-prob').value) || 0));
+  const cost = Math.max(0, Number(document.getElementById('new-risk-cost').value) || 0);
+  if (!title) { showToast('Bitte einen Titel für das Risiko eingeben.'); return; }
+  state.risks.push({
+    id: 'rc_' + Date.now(),
+    trade: tradeId,
+    title,
+    desc: desc || 'Individuell erfasstes Risiko',
+    prob,
+    cost,
+    status: 'offen',
+    custom: true
+  });
+  renderRisksTab();
+  updateLiveCostDisplays();
+  saveState();
+  showToast('Eigenes Risiko hinzugefügt');
+}
+function deleteCustomRisk(id) {
+  state.risks = state.risks.filter(x => x.id !== id);
+  renderRisksTab();
+  updateLiveCostDisplays();
+  saveState();
+}
 function toggleRiskDone(id, done) {
   const r = state.risks.find(x => x.id === id);
-  if (r) r.status = done ? 'erledigt' : 'offen';
+  if (r) r.status = done ? 'geklaert' : 'offen';
   renderRisksTab(); updateLiveCostDisplays(); saveState();
 }
 function updateRisk(id, prop, val) {
@@ -643,28 +765,36 @@ function resetRisks() {
 // ==================== TAB 6: KOSTENNACHVERFOLGUNG ====================
 function renderTrackingTab() {
   const c = calculateCosts();
-  const planTotal = c.trades.reduce((s, t) => s + t.totalBrutto, 0);
+  const subtotalBrutto = c.trades.reduce((s, t) => s + t.totalBrutto, 0);
+  const bufferBrutto = state.useRiskBuffer ? c.riskSum.expectedRisk : (subtotalBrutto * (state.puffer / 100));
+  const planTotal = subtotalBrutto + bufferBrutto;
   const paid = state.expenses.filter(e => e.status === 'bezahlt').reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const open = state.expenses.filter(e => e.status === 'offen').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-  const committed = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const ordered = state.expenses.filter(e => e.status === 'beauftragt').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const committed = paid + open + ordered;
   const rest = planTotal - committed;
 
   document.getElementById('tracking-kpis').innerHTML = `
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
-      <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Planbudget (brutto o. Puffer)</div>
-      <div class="text-2xl font-bold font-mono-num text-zinc-900 mt-1">${fmtEUR(planTotal)}</div>
+      <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Planbudget inkl. Puffer</div>
+      <div class="text-xl font-bold font-mono-num text-zinc-900 mt-1">${fmtEUR(planTotal)}</div>
+      <div class="text-[10px] text-zinc-400 mt-0.5">davon Puffer: ${fmtEUR(bufferBrutto)}</div>
     </div>
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
       <div class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Bereits bezahlt</div>
-      <div class="text-2xl font-bold font-mono-num text-emerald-700 mt-1">${fmtEUR(paid)}</div>
+      <div class="text-xl font-bold font-mono-num text-emerald-700 mt-1">${fmtEUR(paid)}</div>
     </div>
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
-      <div class="text-[11px] uppercase tracking-wider text-amber-700 font-semibold">Offene Rechnungen</div>
-      <div class="text-2xl font-bold font-mono-num text-amber-700 mt-1">${fmtEUR(open)}</div>
+      <div class="text-[11px] uppercase tracking-wider text-amber-700 font-semibold">Offen</div>
+      <div class="text-xl font-bold font-mono-num text-amber-700 mt-1">${fmtEUR(open)}</div>
+    </div>
+    <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+      <div class="text-[11px] uppercase tracking-wider text-sky-700 font-semibold">Beauftragt</div>
+      <div class="text-xl font-bold font-mono-num text-sky-700 mt-1">${fmtEUR(ordered)}</div>
     </div>
     <div class="bg-zinc-900 text-white rounded-2xl p-4 shadow-sm">
       <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Restbudget</div>
-      <div class="text-2xl font-bold font-mono-num mt-1 ${rest < 0 ? 'text-red-400' : 'text-white'}">${fmtEUR(rest)}</div>
+      <div class="text-xl font-bold font-mono-num mt-1 ${rest < 0 ? 'text-red-400' : 'text-white'}">${fmtEUR(rest)}</div>
     </div>
   `;
 
