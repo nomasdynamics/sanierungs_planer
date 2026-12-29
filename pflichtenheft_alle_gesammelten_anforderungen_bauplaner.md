@@ -18,6 +18,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 
 ## 2. Tab 1: 2D-Grundriss & Raumvarianten
 - [x] **Interaktiver 2D-Canvas (Maus & Touch):** Objekte verschieben (Raster-Snap), am Eckgriff skalieren, drehen (Button & Taste `R`), duplizieren und löschen.
+- [x] **Editierbare Raum-Außenmaße, Fenster & Türen (inkl. Maße im 2D-Plan):** Breite/Tiefe (cm) & Trennwand-Position pro Raum direkt editierbar (inkl. automatischer m²-Berechnung, `localStorage`/iPad-Backup & Reset); Fenster und Türen im 2D-Grundriss direkt anklickbar, entlang der Wand verschiebbar, an beiden Endgriffen skalierbar sowie im Seitenpanel mit Wand, Abstand ab Ecke (cm), Breite (cm), `+ Fenster`/`+ Tür` und Maßketten (F/T + Abstände) bearbeitbar – live synchronisiert mit der 3D-Ansicht.
 - [x] **Ebenen-Steuerung:**
   - Architektur & Wände (inkl. Bemaßung, Fenster, Türschwenkbereiche, HEB-Stahlträger, Kamin)
   - Küche & Möbel
@@ -122,3 +123,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | 3D | Hintergrund der 3D-Umgebung (Tag-Ansicht & Container) auf mittelhelles Blau-Grau (`#9fb2c7`) umgestellt. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Bad EG (unten): Waschturm (Waschmaschine + Trockner übereinander, 65×65 cm) in allen Bad-EG-Varianten außer Vollbad V4 ergänzt inkl. 2D-Trommelsymbol, detaillierter 3D-Doppelgeräte-Darstellung & localStorage-Migration. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Bad OG: 2 neue Varianten mit Dusche oben (Nord-Ost) ergänzt – V7 (Walk-In Nord-Ost + weiße Trennwand + Waschtisch Süd) & V8 (Eckdusche Nord-Ost + Dusch-WC Süd + Sitzbank unterm Fenster) inkl. Süd-Wand-Ausrichtung für WC/Waschtisch in 3D. | Umgesetzt |
+| 2026-12-29 | 2D / 3D | Raum-Außenmaße (Breite/Tiefe/Trennwand) sowie Position, Wand & Breite von Fenstern und Türen inkl. sichtbarer Maßangaben direkt im 2D-Plan (per Maus/Touch-Ziehen & numerischem Editor) editierbar – live synchronisiert mit 3D, `localStorage` & JSON-Backup. | Umgesetzt |

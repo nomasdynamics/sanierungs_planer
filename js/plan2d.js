@@ -67,16 +67,50 @@ function addObjectFromCatalog(type) {
   const obj = mkObj(type, cx, cy);
   v.objects.push(obj);
   selectedObjId = obj.id;
+  selectedOpening = null;
   // Passende Ebene automatisch einschalten
   if (obj.cat === 'moebel') state.layers.moebel = true;
   if (obj.cat === 'sanitaer') state.layers.sanitaer = true;
   if (obj.cat === 'elektro') state.layers.elektro = true;
   renderLayerToggles();
   renderInspector();
+  renderRoomGeometryEditor();
   updateLiveCostDisplays();
   draw2D();
   saveState();
   showToast(`${obj.name} hinzugefügt`);
+}
+
+function getWallLength(room, wall) {
+  return (wall === 'top' || wall === 'bottom') ? room.w : room.d;
+}
+
+function getOpeningList(room, kind) {
+  if (!room) return [];
+  if (kind === 'window') {
+    room.windows = room.windows || [];
+    return room.windows;
+  }
+  room.doors = room.doors || [];
+  return room.doors;
+}
+
+function getSelectedOpening() {
+  if (!selectedOpening) return null;
+  const room = ROOMS[state.activeRoom];
+  const list = getOpeningList(room, selectedOpening.kind);
+  const op = list[selectedOpening.index];
+  if (!op) {
+    selectedOpening = null;
+    return null;
+  }
+  return { ...selectedOpening, op, room };
+}
+
+function clampOpeningToRoom(room, op) {
+  const maxWall = getWallLength(room, op.wall);
+  op.len = Math.max(30, Math.min(maxWall, Math.round(Number(op.len) || 80)));
+  op.pos = Math.max(0, Math.min(maxWall - op.len, Math.round(Number(op.pos) || 0)));
 }
 
 function getSelectedObject() {
@@ -86,9 +120,44 @@ function getSelectedObject() {
 }
 
 function renderInspector() {
+  const heading = document.getElementById('inspector-heading');
   const empty = document.getElementById('inspector-empty');
   const form = document.getElementById('inspector-form');
+  const openForm = document.getElementById('opening-inspector-form');
   if (!empty || !form) return;
+
+  const selOpen = getSelectedOpening();
+  if (selOpen && openForm) {
+    empty.classList.add('hidden');
+    form.classList.add('hidden');
+    openForm.classList.remove('hidden');
+    const { kind, index, op, room } = selOpen;
+    const isWin = kind === 'window';
+    if (heading) heading.textContent = isWin ? 'Ausgewähltes Fenster' : 'Ausgewählte Tür';
+    const badge = document.getElementById('open-insp-badge');
+    if (badge) {
+      badge.textContent = (isWin ? 'Fenster #' : 'Tür #') + (index + 1);
+      badge.className = isWin
+        ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200'
+        : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-300';
+    }
+    const wallLen = getWallLength(room, op.wall);
+    const rest = Math.max(0, Math.round(wallLen - op.pos - op.len));
+    const startRef = (op.wall === 'top' || op.wall === 'bottom') ? 'ab West-Ecke (cm)' : 'ab Nord-Ecke (cm)';
+    const endRef = (op.wall === 'top' || op.wall === 'bottom') ? 'bis Ost' : 'bis Süd';
+    const lbl = document.getElementById('open-insp-pos-lbl');
+    if (lbl) lbl.textContent = startRef;
+    const restEl = document.getElementById('open-insp-rest');
+    if (restEl) restEl.textContent = `${endRef}: ${rest} cm`;
+    document.getElementById('open-insp-wall').value = op.wall;
+    document.getElementById('open-insp-pos').value = Math.round(op.pos);
+    document.getElementById('open-insp-len').value = Math.round(op.len);
+    return;
+  }
+
+  if (openForm) openForm.classList.add('hidden');
+  if (heading) heading.textContent = 'Ausgewähltes Objekt';
+
   const o = getSelectedObject();
   if (!o) {
     empty.classList.remove('hidden');
@@ -111,6 +180,196 @@ function renderInspector() {
     costInp.classList.toggle('opacity-50', isNonReno);
   }
   if (costNote) costNote.classList.toggle('hidden', !isNonReno);
+}
+
+function renderRoomGeometryEditor() {
+  const room = ROOMS[state.activeRoom];
+  if (!room) return;
+  const wInp = document.getElementById('room-dim-w');
+  const dInp = document.getElementById('room-dim-d');
+  const areaEl = document.getElementById('room-area-display');
+  const splitWrap = document.getElementById('room-dim-split-wrap');
+  const splitInp = document.getElementById('room-dim-split');
+  if (wInp) wInp.value = Math.round(room.w);
+  if (dInp) dInp.value = Math.round(room.d);
+  if (areaEl) {
+    const areaStr = Number(room.area || (room.w * room.d / 10000)).toFixed(1).replace('.', ',');
+    areaEl.textContent = `Fläche: ${areaStr} m²`;
+  }
+  if (splitWrap && splitInp) {
+    const hasSplit = typeof room.splitY === 'number';
+    splitWrap.classList.toggle('hidden', !hasSplit);
+    if (hasSplit) splitInp.value = Math.round(room.splitY);
+  }
+
+  const listEl = document.getElementById('room-openings-list');
+  if (!listEl) return;
+  const wallNames = { top: 'Nord', bottom: 'Süd', left: 'West', right: 'Ost' };
+  const rows = [];
+  (room.windows || []).forEach((w, idx) => rows.push({ kind: 'window', idx, op: w }));
+  (room.doors || []).forEach((d, idx) => rows.push({ kind: 'door', idx, op: d }));
+
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="text-[11px] text-zinc-400 text-center py-2">Keine Fenster oder Türen angelegt.</div>';
+    return;
+  }
+
+  listEl.innerHTML = rows.map(r => {
+    const isSel = selectedOpening && selectedOpening.kind === r.kind && selectedOpening.index === r.idx;
+    const isWin = r.kind === 'window';
+    const badgeCls = isWin ? 'bg-sky-100 text-sky-800' : 'bg-zinc-200 text-zinc-800';
+    return `
+      <div onclick="selectOpening('${r.kind}', ${r.idx})" class="p-1.5 rounded-xl border ${isSel ? 'border-sky-500 bg-sky-50/50' : 'border-zinc-200 bg-zinc-50/60 hover:bg-zinc-100/70'} cursor-pointer space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${isWin ? 'F' : 'T'}${r.idx + 1} • ${wallNames[r.op.wall] || r.op.wall}</span>
+          <span class="text-[10px] font-mono-num text-zinc-500">Pos ${Math.round(r.op.pos)} • B ${Math.round(r.op.len)} cm</span>
+          <button onclick="event.stopPropagation(); deleteOpening('${r.kind}', ${r.idx})" class="px-1 text-red-600 hover:bg-red-50 rounded text-[10px] font-bold" title="Löschen">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1" onclick="event.stopPropagation()">
+          <select onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'wall', this.value)" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-medium">
+            <option value="top" ${r.op.wall === 'top' ? 'selected' : ''}>Nord</option>
+            <option value="bottom" ${r.op.wall === 'bottom' ? 'selected' : ''}>Süd</option>
+            <option value="left" ${r.op.wall === 'left' ? 'selected' : ''}>West</option>
+            <option value="right" ${r.op.wall === 'right' ? 'selected' : ''}>Ost</option>
+          </select>
+          <input type="number" step="1" min="0" value="${Math.round(r.op.pos)}" title="Abstand ab Ecke (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'pos', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Pos">
+          <input type="number" step="1" min="30" value="${Math.round(r.op.len)}" title="Breite (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'len', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Breite">
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateRoomDim(prop, val) {
+  const room = ROOMS[state.activeRoom];
+  if (!room) return;
+  const num = Math.round(Number(val) || 0);
+  if (prop === 'w') {
+    room.w = Math.max(100, Math.min(1500, num));
+  } else if (prop === 'd') {
+    room.d = Math.max(100, Math.min(1500, num));
+  } else if (prop === 'splitY' && typeof room.splitY === 'number') {
+    room.splitY = Math.max(80, Math.min(room.d - 80, num));
+  }
+  room.area = Math.round((room.w * room.d) / 1000) / 10;
+  if (typeof room.splitY === 'number') {
+    room.splitY = Math.max(80, Math.min(room.d - 80, room.splitY));
+  }
+  if (room.chimney) {
+    room.chimney.x = Math.max(0, room.w - room.chimney.w);
+    room.chimney.y = Math.max(0, room.d - room.chimney.d);
+  }
+  // Öffnungen und Objekte im Raum sauber innerhalb der neuen Außenmaße halten
+  (room.windows || []).forEach(w => clampOpeningToRoom(room, w));
+  (room.doors || []).forEach(d => clampOpeningToRoom(room, d));
+  (state.variants[state.activeRoom] || []).forEach(v => {
+    (v.objects || []).forEach(o => {
+      o.w = Math.min(o.w, room.w);
+      o.d = Math.min(o.d, room.d);
+      o.x = Math.max(0, Math.min(room.w - o.w, o.x));
+      o.y = Math.max(0, Math.min(room.d - o.d, o.y));
+    });
+  });
+
+  if (typeof updateRoomButtonLabels === 'function') updateRoomButtonLabels();
+  renderRoomGeometryEditor();
+  renderInspector();
+  draw2D();
+  saveState();
+}
+
+function selectOpening(kind, index) {
+  selectedObjId = null;
+  selectedOpening = { kind, index };
+  renderInspector();
+  renderRoomGeometryEditor();
+  draw2D();
+}
+
+function addRoomOpening(kind) {
+  const room = ROOMS[state.activeRoom];
+  if (!room) return;
+  const list = getOpeningList(room, kind);
+  const len = kind === 'window' ? Math.min(100, room.w - 20) : Math.min(85, room.w - 20);
+  const wall = kind === 'window' ? 'top' : 'bottom';
+  const wallLen = getWallLength(room, wall);
+  const pos = Math.max(0, Math.round((wallLen - len) / 2 / 5) * 5);
+  list.push({ wall, pos, len });
+  state.layers.architektur = true;
+  renderLayerToggles();
+  selectOpening(kind, list.length - 1);
+  saveState();
+  showToast(kind === 'window' ? 'Fenster hinzugefügt' : 'Tür hinzugefügt');
+}
+
+function updateOpeningProp(kind, index, prop, val) {
+  const room = ROOMS[state.activeRoom];
+  if (!room) return;
+  const list = getOpeningList(room, kind);
+  const op = list[index];
+  if (!op) return;
+  if (prop === 'wall') {
+    op.wall = val;
+  } else if (prop === 'pos') {
+    op.pos = Math.max(0, Math.round(Number(val) || 0));
+  } else if (prop === 'len') {
+    op.len = Math.max(30, Math.round(Number(val) || 30));
+  }
+  clampOpeningToRoom(room, op);
+  selectedObjId = null;
+  selectedOpening = { kind, index };
+  renderInspector();
+  renderRoomGeometryEditor();
+  draw2D();
+  saveState();
+}
+
+function updateSelectedOpeningProp(prop, val) {
+  if (!selectedOpening) return;
+  updateOpeningProp(selectedOpening.kind, selectedOpening.index, prop, val);
+}
+
+function deleteOpening(kind, index) {
+  const room = ROOMS[state.activeRoom];
+  if (!room) return;
+  const list = getOpeningList(room, kind);
+  if (index < 0 || index >= list.length) return;
+  list.splice(index, 1);
+  if (selectedOpening && selectedOpening.kind === kind) {
+    if (selectedOpening.index === index) selectedOpening = null;
+    else if (selectedOpening.index > index) selectedOpening.index--;
+  }
+  renderInspector();
+  renderRoomGeometryEditor();
+  draw2D();
+  saveState();
+  showToast(kind === 'window' ? 'Fenster gelöscht' : 'Tür gelöscht');
+}
+
+function deleteSelectedOpening() {
+  if (!selectedOpening) return;
+  deleteOpening(selectedOpening.kind, selectedOpening.index);
+}
+
+function resetActiveRoomDimensions() {
+  const rid = state.activeRoom;
+  openModal({
+    title: 'Standard-Raummaße wiederherstellen?',
+    body: `Außenmaße, Fenster und Türen für "${ROOMS[rid].name}" werden auf die Standardwerte zurückgesetzt.`,
+    okText: 'Zurücksetzen',
+    onConfirm: () => {
+      const defRoom = getDefaultRooms()[rid];
+      state.rooms[rid] = defRoom;
+      ROOMS[rid] = defRoom;
+      selectedOpening = null;
+      if (typeof updateRoomButtonLabels === 'function') updateRoomButtonLabels();
+      renderRoomGeometryEditor();
+      renderInspector();
+      draw2D();
+      saveState();
+      showToast('Standard-Raummaße wiederhergestellt');
+    }
+  });
 }
 
 function updateSelectedProp(prop, val) {
@@ -173,6 +432,10 @@ function duplicateSelected() {
 }
 
 function deleteSelected() {
+  if (selectedOpening) {
+    deleteSelectedOpening();
+    return;
+  }
   const o = getSelectedObject();
   if (!o) { showToast('Kein Objekt ausgewählt.'); return; }
   const v = getActiveVariant();
@@ -217,7 +480,7 @@ function init2DCanvas() {
     if (e.key === 'r' || e.key === 'R') {
       if (selectedObjId) { e.preventDefault(); rotateSelected(); }
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
-      if (selectedObjId) { e.preventDefault(); deleteSelected(); }
+      if (selectedObjId || selectedOpening) { e.preventDefault(); deleteSelected(); }
     }
   });
 
@@ -256,13 +519,86 @@ function isObjectVisible2D(o) {
   return true;
 }
 
+function getOpeningGeometryPx(room, op) {
+  const { scale, ox, oy } = planTransform;
+  const tx = cm => ox + cm * scale;
+  const ty = cm => oy + cm * scale;
+  const ts = cm => cm * scale;
+  if (op.wall === 'top') {
+    return { x1: tx(op.pos), y1: oy, x2: tx(op.pos + op.len), y2: oy, horiz: true };
+  }
+  if (op.wall === 'bottom') {
+    return { x1: tx(op.pos), y1: ty(room.d), x2: tx(op.pos + op.len), y2: ty(room.d), horiz: true };
+  }
+  if (op.wall === 'left') {
+    return { x1: ox, y1: ty(op.pos), x2: ox, y2: ty(op.pos + op.len), horiz: false };
+  }
+  return { x1: tx(room.w), y1: ty(op.pos), x2: tx(room.w), y2: ty(op.pos + op.len), horiz: false };
+}
+
+function hitTestOpening2D(pt, room) {
+  if (!state.layers.architektur) return null;
+  // 1. Prüfen ob Start- oder End-Griff einer ausgewählten Öffnung getroffen wurde
+  const selOpen = getSelectedOpening();
+  if (selOpen) {
+    const g = getOpeningGeometryPx(room, selOpen.op);
+    if (Math.hypot(pt.px - g.x1, pt.py - g.y1) <= 14) {
+      return { mode: 'opening-resize-start', kind: selOpen.kind, index: selOpen.index, op: selOpen.op };
+    }
+    if (Math.hypot(pt.px - g.x2, pt.py - g.y2) <= 14) {
+      return { mode: 'opening-resize-end', kind: selOpen.kind, index: selOpen.index, op: selOpen.op };
+    }
+  }
+  // 2. Prüfen ob ein Fenster- oder Türsegment entlang der Außenwände getroffen wurde
+  const candidates = [];
+  (room.doors || []).forEach((op, index) => candidates.push({ kind: 'door', index, op }));
+  (room.windows || []).forEach((op, index) => candidates.push({ kind: 'window', index, op }));
+  const hitPad = 14;
+  for (const c of candidates) {
+    const g = getOpeningGeometryPx(room, c.op);
+    if (g.horiz) {
+      if (pt.px >= g.x1 - 6 && pt.px <= g.x2 + 6 && Math.abs(pt.py - g.y1) <= hitPad) {
+        return { mode: 'opening-move', kind: c.kind, index: c.index, op: c.op };
+      }
+    } else {
+      if (pt.py >= g.y1 - 6 && pt.py <= g.y2 + 6 && Math.abs(pt.px - g.x1) <= hitPad) {
+        return { mode: 'opening-move', kind: c.kind, index: c.index, op: c.op };
+      }
+    }
+  }
+  return null;
+}
+
 function onPlanPointerDown(e) {
   if (!planCanvas) return;
   const pt = getPlanCoords(e);
+  const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
   const objects = (v && v.objects) ? v.objects : [];
 
-  // 1. Prüfen ob Resize-Handle des ausgewählten Objekts getroffen wurde
+  // 1. Prüfen ob Fenster/Tür (oder deren Resize-Griff) an der Wand getroffen wurde
+  const openHit = hitTestOpening2D(pt, room);
+  if (openHit) {
+    selectedObjId = null;
+    selectedOpening = { kind: openHit.kind, index: openHit.index };
+    const isHoriz = openHit.op.wall === 'top' || openHit.op.wall === 'bottom';
+    const startCm = isHoriz ? pt.cmX : pt.cmY;
+    drag2D = {
+      mode: openHit.mode,
+      op: openHit.op,
+      isHoriz,
+      startCm,
+      origPos: openHit.op.pos,
+      origLen: openHit.op.len
+    };
+    planCanvas.setPointerCapture(e.pointerId);
+    renderInspector();
+    renderRoomGeometryEditor();
+    draw2D();
+    return;
+  }
+
+  // 2. Prüfen ob Resize-Handle des ausgewählten Objekts getroffen wurde
   const sel = getSelectedObject();
   if (sel && isObjectVisible2D(sel)) {
     const hx = planTransform.ox + (sel.x + sel.w) * planTransform.scale;
@@ -281,7 +617,7 @@ function onPlanPointerDown(e) {
     }
   }
 
-  // 2. Objekt-Trefferprüfung (oberste zuerst: Elektro > Sanitär > Möbel)
+  // 3. Objekt-Trefferprüfung (oberste zuerst: Elektro > Sanitär > Möbel)
   const hitOrder = [...objects].reverse().sort((a, b) => {
     const rank = c => c === 'elektro' ? 3 : (c === 'sanitaer' ? 2 : 1);
     return rank(b.cat) - rank(a.cat);
@@ -299,6 +635,7 @@ function onPlanPointerDown(e) {
 
   if (hit) {
     selectedObjId = hit.id;
+    selectedOpening = null;
     drag2D = {
       mode: 'move',
       obj: hit,
@@ -308,10 +645,12 @@ function onPlanPointerDown(e) {
     planCanvas.setPointerCapture(e.pointerId);
   } else {
     selectedObjId = null;
+    selectedOpening = null;
     drag2D = null;
   }
 
   renderInspector();
+  renderRoomGeometryEditor();
   draw2D();
 }
 
@@ -319,8 +658,30 @@ function onPlanPointerMove(e) {
   if (!drag2D || !planCanvas) return;
   const pt = getPlanCoords(e);
   const room = ROOMS[state.activeRoom];
+
+  if (drag2D.mode && drag2D.mode.startsWith('opening-')) {
+    const op = drag2D.op;
+    const curCm = drag2D.isHoriz ? pt.cmX : pt.cmY;
+    const delta = Math.round((curCm - drag2D.startCm) / 5) * 5;
+    const wallLen = getWallLength(room, op.wall);
+    if (drag2D.mode === 'opening-move') {
+      op.pos = Math.max(0, Math.min(wallLen - op.len, drag2D.origPos + delta));
+    } else if (drag2D.mode === 'opening-resize-end') {
+      op.len = Math.max(30, Math.min(wallLen - op.pos, drag2D.origLen + delta));
+    } else if (drag2D.mode === 'opening-resize-start') {
+      const endPos = drag2D.origPos + drag2D.origLen;
+      const newPos = Math.max(0, Math.min(endPos - 30, drag2D.origPos + delta));
+      op.pos = newPos;
+      op.len = endPos - newPos;
+    }
+    renderInspector();
+    renderRoomGeometryEditor();
+    draw2D();
+    return;
+  }
+
   const o = drag2D.obj;
-  const snap = o.cat === 'elektro' ? 5 : 5;
+  const snap = 5;
 
   if (drag2D.mode === 'move') {
     let nx = Math.round((pt.cmX - drag2D.offsetX) / snap) * snap;
@@ -509,12 +870,13 @@ function draw2D() {
     ctx.lineWidth = Math.max(5, ts(12));
     ctx.strokeRect(ox, oy, ts(room.w), ts(room.d));
 
-    // Fenster
-    (room.windows || []).forEach(win => {
+    // Fenster inkl. Maß-Beschriftung
+    (room.windows || []).forEach((win, idx) => {
       ctx.save();
-      ctx.fillStyle = '#bae6fd';
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 1.5;
+      const isSel = selectedOpening && selectedOpening.kind === 'window' && selectedOpening.index === idx;
+      ctx.fillStyle = isSel ? '#38bdf8' : '#bae6fd';
+      ctx.strokeStyle = isSel ? '#0369a1' : '#0284c7';
+      ctx.lineWidth = isSel ? 2.4 : 1.5;
       const t = Math.max(6, ts(12));
       if (win.wall === 'top') {
         ctx.fillRect(tx(win.pos), oy - t / 2, ts(win.len), t);
@@ -529,16 +891,38 @@ function draw2D() {
         ctx.fillRect(tx(room.w) - t / 2, ty(win.pos), t, ts(win.len));
         ctx.strokeRect(tx(room.w) - t / 2, ty(win.pos), t, ts(win.len));
       }
+      // Maßlabel direkt am Fenster
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '600 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lbl = `F ${Math.round(win.len)}`;
+      if (win.wall === 'top') ctx.fillText(lbl, tx(win.pos + win.len / 2), oy - t / 2 - 7);
+      else if (win.wall === 'bottom') ctx.fillText(lbl, tx(win.pos + win.len / 2), ty(room.d) + t / 2 + 9);
+      else if (win.wall === 'left') {
+        ctx.save();
+        ctx.translate(ox - t / 2 - 9, ty(win.pos + win.len / 2));
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(lbl, 0, 0);
+        ctx.restore();
+      } else if (win.wall === 'right') {
+        ctx.save();
+        ctx.translate(tx(room.w) + t / 2 + 10, ty(win.pos + win.len / 2));
+        ctx.rotate(Math.PI / 2);
+        ctx.fillText(lbl, 0, 0);
+        ctx.restore();
+      }
       ctx.restore();
     });
 
-    // Türen mit Öffnungsbogen
-    (room.doors || []).forEach(dr => {
+    // Türen mit Öffnungsbogen (alle 4 Wände) inkl. Maß-Beschriftung
+    (room.doors || []).forEach((dr, idx) => {
       ctx.save();
+      const isSel = selectedOpening && selectedOpening.kind === 'door' && selectedOpening.index === idx;
       const t = Math.max(7, ts(14));
-      ctx.fillStyle = '#fafafa';
-      ctx.strokeStyle = '#71717a';
-      ctx.lineWidth = 1.3;
+      ctx.fillStyle = isSel ? '#e4e4e7' : '#fafafa';
+      ctx.strokeStyle = isSel ? '#18181b' : '#71717a';
+      ctx.lineWidth = isSel ? 2.2 : 1.3;
       if (dr.wall === 'left') {
         ctx.fillRect(ox - t / 2, ty(dr.pos), t, ts(dr.len));
         ctx.beginPath();
@@ -569,9 +953,80 @@ function draw2D() {
         ctx.beginPath();
         ctx.arc(tx(dr.pos), ty(room.d), ts(dr.len), -Math.PI / 2, 0);
         ctx.stroke();
+      } else if (dr.wall === 'top') {
+        ctx.fillRect(tx(dr.pos), oy - t / 2, ts(dr.len), t);
+        ctx.beginPath();
+        ctx.moveTo(tx(dr.pos), oy);
+        ctx.lineTo(tx(dr.pos), oy + ts(dr.len));
+        ctx.stroke();
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(tx(dr.pos), oy, ts(dr.len), 0, Math.PI / 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#3f3f46';
+      ctx.font = '600 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lbl = `T ${Math.round(dr.len)}`;
+      if (dr.wall === 'top') ctx.fillText(lbl, tx(dr.pos + dr.len / 2), oy - t / 2 - 7);
+      else if (dr.wall === 'bottom') ctx.fillText(lbl, tx(dr.pos + dr.len / 2), ty(room.d) + t / 2 + 9);
+      else if (dr.wall === 'left') {
+        ctx.save();
+        ctx.translate(ox - t / 2 - 9, ty(dr.pos + dr.len / 2));
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(lbl, 0, 0);
+        ctx.restore();
+      } else if (dr.wall === 'right') {
+        ctx.save();
+        ctx.translate(tx(room.w) + t / 2 + 10, ty(dr.pos + dr.len / 2));
+        ctx.rotate(Math.PI / 2);
+        ctx.fillText(lbl, 0, 0);
+        ctx.restore();
       }
       ctx.restore();
     });
+
+    // Detail-Maßkette & Griffe für aktuell ausgewähltes Fenster / ausgewählte Tür
+    const selOpen = getSelectedOpening();
+    if (selOpen) {
+      const { kind, op } = selOpen;
+      const g = getOpeningGeometryPx(room, op);
+      const wallLen = getWallLength(room, op.wall);
+      const endGap = Math.max(0, Math.round(wallLen - op.pos - op.len));
+      const accent = kind === 'window' ? '#0284c7' : '#18181b';
+      ctx.save();
+      // Start- & End-Griffe zum Skalieren
+      [[g.x1, g.y1], [g.x2, g.y2]].forEach(([hx, hy]) => {
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      });
+      // Maßkette (Abstand Start | Breite | Abstand Ende)
+      ctx.fillStyle = accent;
+      ctx.font = 'bold 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (op.wall === 'top' || op.wall === 'bottom') {
+        const yLbl = op.wall === 'top' ? oy + 14 : ty(room.d) - 14;
+        if (op.pos >= 20) ctx.fillText(`${Math.round(op.pos)}`, tx(op.pos / 2), yLbl);
+        if (endGap >= 20) ctx.fillText(`${endGap}`, tx(op.pos + op.len + endGap / 2), yLbl);
+      } else {
+        const xLbl = op.wall === 'left' ? ox + 16 : tx(room.w) - 16;
+        if (op.pos >= 20) {
+          ctx.save(); ctx.translate(xLbl, ty(op.pos / 2)); ctx.rotate(-Math.PI / 2); ctx.fillText(`${Math.round(op.pos)}`, 0, 0); ctx.restore();
+        }
+        if (endGap >= 20) {
+          ctx.save(); ctx.translate(xLbl, ty(op.pos + op.len + endGap / 2)); ctx.rotate(-Math.PI / 2); ctx.fillText(`${endGap}`, 0, 0); ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
 
     // Außen-Bemaßung (Breite oben, Tiefe links)
     ctx.save();
@@ -582,23 +1037,23 @@ function draw2D() {
     ctx.textAlign = 'center';
     // Top dimension
     ctx.beginPath();
-    ctx.moveTo(ox, oy - 22);
-    ctx.lineTo(tx(room.w), oy - 22);
-    ctx.moveTo(ox, oy - 27); ctx.lineTo(ox, oy - 17);
-    ctx.moveTo(tx(room.w), oy - 27); ctx.lineTo(tx(room.w), oy - 17);
+    ctx.moveTo(ox, oy - 26);
+    ctx.lineTo(tx(room.w), oy - 26);
+    ctx.moveTo(ox, oy - 31); ctx.lineTo(ox, oy - 21);
+    ctx.moveTo(tx(room.w), oy - 31); ctx.lineTo(tx(room.w), oy - 21);
     ctx.stroke();
-    ctx.fillText((room.w / 100).toFixed(2) + ' m', ox + ts(room.w) / 2, oy - 27);
+    ctx.fillText(`${(room.w / 100).toFixed(2)} m (${Math.round(room.w)} cm)`, ox + ts(room.w) / 2, oy - 33);
     // Left dimension
     ctx.beginPath();
-    ctx.moveTo(ox - 22, oy);
-    ctx.lineTo(ox - 22, ty(room.d));
-    ctx.moveTo(ox - 27, oy); ctx.lineTo(ox - 17, oy);
-    ctx.moveTo(ox - 27, ty(room.d)); ctx.lineTo(ox - 17, ty(room.d));
+    ctx.moveTo(ox - 26, oy);
+    ctx.lineTo(ox - 26, ty(room.d));
+    ctx.moveTo(ox - 31, oy); ctx.lineTo(ox - 21, oy);
+    ctx.moveTo(ox - 31, ty(room.d)); ctx.lineTo(ox - 21, ty(room.d));
     ctx.stroke();
     ctx.save();
-    ctx.translate(ox - 28, oy + ts(room.d) / 2);
+    ctx.translate(ox - 34, oy + ts(room.d) / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText((room.d / 100).toFixed(2) + ' m', 0, 0);
+    ctx.fillText(`${(room.d / 100).toFixed(2)} m (${Math.round(room.d)} cm)`, 0, 0);
     ctx.restore();
     ctx.restore();
   }

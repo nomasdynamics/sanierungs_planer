@@ -113,7 +113,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-zinc-100">
           <div>
             <div id="canvas-room-title" class="text-sm font-bold text-zinc-900">Wohnküche &amp; Nebenraum (EG)</div>
-            <div class="text-[11px] text-zinc-500">Ziehen = Verschieben (10 cm Raster) • Ecke ziehen = Skalieren • Taste R = Drehen</div>
+            <div class="text-[11px] text-zinc-500">Ziehen = Verschieben • Ecke/Rand ziehen = Skalieren • Fenster/Türen direkt anklicken • Taste R = Drehen</div>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="rotateSelected()" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800">↻ 90°</button>
@@ -149,10 +149,10 @@
           <ul id="variant-bullets-list-2d" class="space-y-1 text-[11px] text-zinc-700 leading-snug"></ul>
         </div>
 
-        <!-- Selected Object Inspector -->
+        <!-- Selected Object / Opening Inspector -->
         <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">Ausgewähltes Objekt</h2>
-          <div id="inspector-empty" class="text-xs text-zinc-400 py-4 text-center">Tippe ein Objekt im Grundriss an, um Maße, Position oder Kosten zu bearbeiten.</div>
+          <h2 id="inspector-heading" class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">Ausgewähltes Objekt</h2>
+          <div id="inspector-empty" class="text-xs text-zinc-400 py-3 text-center">Tippe ein Objekt, ein Fenster oder eine Tür im Grundriss an, um Maße &amp; Position zu bearbeiten.</div>
           <div id="inspector-form" class="hidden space-y-2.5">
             <div>
               <label class="block text-[11px] font-medium text-zinc-500 mb-1">Bezeichnung</label>
@@ -187,6 +187,64 @@
               <button onclick="deleteSelected()" class="py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Löschen</button>
             </div>
           </div>
+
+          <!-- Selected Window / Door Inspector -->
+          <div id="opening-inspector-form" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="open-insp-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Fenster</span>
+              <span id="open-insp-rest" class="text-[10px] font-mono-num text-zinc-500"></span>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Wand</label>
+              <select id="open-insp-wall" onchange="updateSelectedOpeningProp('wall', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold">
+                <option value="top">Nord (oben)</option>
+                <option value="bottom">Süd (unten)</option>
+                <option value="left">West (links)</option>
+                <option value="right">Ost (rechts)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label id="open-insp-pos-lbl" class="block text-[11px] font-medium text-zinc-500 mb-1">Abstand ab Ecke (cm)</label>
+                <input id="open-insp-pos" type="number" step="1" min="0" oninput="updateSelectedOpeningProp('pos', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Breite (cm)</label>
+                <input id="open-insp-len" type="number" step="1" min="30" oninput="updateSelectedOpeningProp('len', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+            </div>
+            <button onclick="deleteSelectedOpening()" class="w-full py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Öffnung löschen</button>
+          </div>
+        </div>
+
+        <!-- Raummaße, Fenster & Türen -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Raummaße, Fenster &amp; Türen</h2>
+            <button onclick="resetActiveRoomDimensions()" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50" title="Raummaße, Fenster &amp; Türen auf Standard zurücksetzen">↺ Standard</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-zinc-500 mb-1">Breite W–O (cm)</label>
+              <input id="room-dim-w" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('w', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-zinc-500 mb-1">Tiefe N–S (cm)</label>
+              <input id="room-dim-d" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('d', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+            </div>
+          </div>
+          <div id="room-dim-split-wrap" class="hidden">
+            <label class="block text-[10px] font-medium text-zinc-500 mb-1">Position Trennwand ab Nord (cm)</label>
+            <input id="room-dim-split" type="number" step="5" min="100" max="1400" onchange="updateRoomDim('splitY', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500 pt-0.5 border-t border-zinc-100">
+            <span id="room-area-display" class="font-mono-num font-semibold text-zinc-700">Fläche: –</span>
+            <div class="flex gap-1">
+              <button onclick="addRoomOpening('window')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-semibold">+ Fenster</button>
+              <button onclick="addRoomOpening('door')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[10px] font-semibold">+ Tür</button>
+            </div>
+          </div>
+          <div id="room-openings-list" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
         </div>
 
         <!-- Mini Live Cost Card -->

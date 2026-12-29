@@ -1,56 +1,69 @@
 // ==================== CORE DATA & CONFIGURATION ====================
 const STORAGE_KEY = 'bauplaner_pfarrkirchen_v4';
 
-const ROOMS = {
-  kueche: {
-    id: 'kueche',
-    name: 'Wohnküche & Nebenraum (EG)',
-    shortName: 'Wohnküche EG',
-    w: 400, d: 1000, area: 40.0,
-    floorType: 'neu_stand_technik',
-    floorLabel: 'Neuer Bodenaufbau (Stand d. Technik)',
-    windows: [
-      { wall: 'top', pos: 150, len: 100 },
-      { wall: 'right', pos: 150, len: 100 },
-      { wall: 'right', pos: 580, len: 100 },
-      { wall: 'right', pos: 780, len: 100 },
-      { wall: 'bottom', pos: 100, len: 100 }
-    ],
-    doors: [
-      { wall: 'left', pos: 400, len: 90 }
-    ],
-    splitY: 550
-  },
-  bad_eg: {
-    id: 'bad_eg',
-    name: 'Bad Erdgeschoss (EG)',
-    shortName: 'Bad EG',
-    w: 270, d: 310, area: 8.2,
-    floorType: 'beton_keller',
-    floorLabel: 'Betonplatte über Keller',
-    windows: [
-      { wall: 'top', pos: 85, len: 100 }
-    ],
-    doors: [
-      { wall: 'bottom', pos: 30, len: 85 }
-    ],
-    chimney: { x: 225, y: 265, w: 45, d: 45 }
-  },
-  bad_og: {
-    id: 'bad_og',
-    name: 'Bad Obergeschoss (OG)',
-    shortName: 'Bad OG',
-    w: 180, d: 260, area: 4.7,
-    floorType: 'holzbalken',
-    floorLabel: 'Holzbalkendecke (OG)',
-    windows: [
-      { wall: 'left', pos: 50, len: 90 }
-    ],
-    doors: [
-      { wall: 'right', pos: 105, len: 80 }
-    ]
-  }
-};
+function getDefaultRooms() {
+  return {
+    kueche: {
+      id: 'kueche',
+      name: 'Wohnküche & Nebenraum (EG)',
+      shortName: 'Wohnküche EG',
+      w: 400, d: 1000, area: 40.0,
+      floorType: 'neu_stand_technik',
+      floorLabel: 'Neuer Bodenaufbau (Stand d. Technik)',
+      windows: [
+        { wall: 'top', pos: 150, len: 100 },
+        { wall: 'right', pos: 150, len: 100 },
+        { wall: 'right', pos: 580, len: 100 },
+        { wall: 'right', pos: 780, len: 100 },
+        { wall: 'bottom', pos: 100, len: 100 }
+      ],
+      doors: [
+        { wall: 'left', pos: 400, len: 90 }
+      ],
+      splitY: 550
+    },
+    bad_eg: {
+      id: 'bad_eg',
+      name: 'Bad Erdgeschoss (EG)',
+      shortName: 'Bad EG',
+      w: 270, d: 310, area: 8.2,
+      floorType: 'beton_keller',
+      floorLabel: 'Betonplatte über Keller',
+      windows: [
+        { wall: 'top', pos: 85, len: 100 }
+      ],
+      doors: [
+        { wall: 'bottom', pos: 30, len: 85 }
+      ],
+      chimney: { x: 225, y: 265, w: 45, d: 45 }
+    },
+    bad_og: {
+      id: 'bad_og',
+      name: 'Bad Obergeschoss (OG)',
+      shortName: 'Bad OG',
+      w: 180, d: 260, area: 4.7,
+      floorType: 'holzbalken',
+      floorLabel: 'Holzbalkendecke (OG)',
+      windows: [
+        { wall: 'left', pos: 50, len: 90 }
+      ],
+      doors: [
+        { wall: 'right', pos: 105, len: 80 }
+      ]
+    }
+  };
+}
+
+const ROOMS = getDefaultRooms();
+
+function syncRoomsFromState(st) {
+  const defRooms = getDefaultRooms();
+  const src = (st && st.rooms) ? st.rooms : defRooms;
+  ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+    const r = src[rid] || defRooms[rid];
+    ROOMS[rid] = r;
+  });
+}
 
 const LAYERS = [
   { id: 'architektur', name: 'Architektur & Wände', color: '#18181b' },
@@ -787,6 +800,7 @@ function getDefaultState() {
   return {
     activeTab: '2d',
     activeRoom: 'kueche',
+    rooms: getDefaultRooms(),
     variants: getDefaultVariants(),
     activeVariantId: { kueche: 'k_v1', bad_eg: 'beg_v1', bad_og: 'bog_v1' },
     layers: { architektur: true, moebel: true, sanitaer: true, elektro: true, schutz: false, fbh: false },
@@ -814,7 +828,9 @@ function getDefaultState() {
 }
 
 let state = loadState();
+syncRoomsFromState(state);
 let selectedObjId = null;
+let selectedOpening = null;
 let activeCatalogCat = 'moebel';
 let modalConfirmCb = null;
 
@@ -825,6 +841,22 @@ function loadState() {
     if (!raw) return def;
     const parsed = JSON.parse(raw);
     const merged = { ...def, ...parsed };
+    // Merge persisted custom room dimensions, windows & doors
+    const defRooms = getDefaultRooms();
+    merged.rooms = merged.rooms || {};
+    ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+      const pr = parsed.rooms && parsed.rooms[rid];
+      if (pr && typeof pr.w === 'number' && typeof pr.d === 'number') {
+        merged.rooms[rid] = {
+          ...defRooms[rid],
+          ...pr,
+          windows: Array.isArray(pr.windows) ? pr.windows : defRooms[rid].windows,
+          doors: Array.isArray(pr.doors) ? pr.doors : defRooms[rid].doors
+        };
+      } else {
+        merged.rooms[rid] = defRooms[rid];
+      }
+    });
     merged.layers = { ...def.layers, ...(parsed.layers || {}) };
     merged.diy = { ...def.diy, ...(parsed.diy || {}) };
     merged.owner = { ...def.owner, ...(parsed.owner || {}) };

@@ -36,6 +36,7 @@ function switchTab(tabId) {
 function selectRoom(roomId) {
   state.activeRoom = roomId;
   selectedObjId = null;
+  selectedOpening = null;
   ['kueche', 'bad_eg', 'bad_og'].forEach(r => {
     const btn = document.getElementById('roombtn-' + r);
     if (!btn) return;
@@ -67,6 +68,7 @@ function renderVariantSelect() {
 function selectVariant(varId) {
   state.activeVariantId[state.activeRoom] = varId;
   selectedObjId = null;
+  selectedOpening = null;
   updateRoomUI();
   updateLiveCostDisplays();
   if (state.activeTab === '2d') draw2D();
@@ -135,9 +137,20 @@ function deleteActiveVariant() {
   });
 }
 
+function updateRoomButtonLabels() {
+  const fmtArea = a => String(Number(a || 0).toFixed(1)).replace('.', ',').replace(',0', '');
+  const rk = document.getElementById('roombtn-kueche');
+  if (rk && ROOMS.kueche) rk.textContent = `Wohnküche & Nebenraum EG (${fmtArea(ROOMS.kueche.area)} m²)`;
+  const rbeg = document.getElementById('roombtn-bad_eg');
+  if (rbeg && ROOMS.bad_eg) rbeg.textContent = `Bad EG (${fmtArea(ROOMS.bad_eg.area)} m²)`;
+  const rbog = document.getElementById('roombtn-bad_og');
+  if (rbog && ROOMS.bad_og) rbog.textContent = `Bad OG (${fmtArea(ROOMS.bad_og.area)} m²)`;
+}
+
 function updateRoomUI() {
   const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
+  updateRoomButtonLabels();
   const titleEl = document.getElementById('canvas-room-title');
   if (titleEl) titleEl.textContent = `${room.name} • ${v.name}`;
   const badgeEl = document.getElementById('room-floor-badge');
@@ -150,6 +163,7 @@ function updateRoomUI() {
   }
   renderVariantBullets();
   renderInspector();
+  if (typeof renderRoomGeometryEditor === 'function') renderRoomGeometryEditor();
   updateLiveCostDisplays();
 }
 
@@ -201,6 +215,9 @@ function importProjectJSON(e) {
       const parsed = JSON.parse(reader.result);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       state = loadState();
+      syncRoomsFromState(state);
+      selectedObjId = null;
+      selectedOpening = null;
       bootUI();
       showToast('Projekt erfolgreich geladen');
     } catch (err) {
@@ -248,7 +265,9 @@ function confirmResetAll() {
     onConfirm: () => {
       localStorage.removeItem(STORAGE_KEY);
       state = getDefaultState();
+      syncRoomsFromState(state);
       selectedObjId = null;
+      selectedOpening = null;
       bootUI();
       showToast('Werkseinstellungen wiederhergestellt');
     }
