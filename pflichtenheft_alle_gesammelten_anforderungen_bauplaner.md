@@ -80,6 +80,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 
 ## 5. Tab 4: Handwerker & Anfragen
 - [x] Absenderdaten des Bauherrn (Name, Ort, Telefon, Zeitraum).
+- [x] **Regionales Handwerker-Verzeichnis (Pfarrkirchen & Umgebung):** Hinterlegte Fachbetriebe aus 84347 Pfarrkirchen und Umgebung (u. a. Bad Birnbach) für alle 6 Gewerke (Rohbau/Estrich, Sanitär/Heizung/FBH, Elektro, Trockenbau/Putz/Maler, Fliesen/Abdichtung, Küche/Böden/Türen/Schreiner) mit Leistungsfokus, Adresse, direktem `tel:`-Anruf, `mailto:`-E-Mail-Anfrage (inkl. vorbefülltem Anfragetext), Website-Link, 1-Klick-Übernahme ins Angebotsformular (`+ Ins Angebot`) sowie Möglichkeit zum Speichern/Entfernen eigener Kontakte.
 - [x] Vorgefertigte, kopierbare Angebots-Anfragetexte je Gewerk, die automatisch die aktiven Kostenpositionen & fachlichen Schnittstellenhinweise übernehmen.
 - [x] Angebots-Erfassung & -Vergleich je Gewerk (Firma, Betrag, Notiz, Status *offen / beauftragt / abgelehnt*) inkl. Abweichung zum Planbudget.
 
@@ -137,3 +138,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | UX / iPad | Touch-Bedienbarkeit fürs iPad Air 13" optimiert: große Touch-Slider & Trefferflächen (2D/Gantt), Live-Zieh-HUD, 25-stufiges `↶ Rückgängig`, `inputmode="numeric"`, `−1h`/`+1h`-Sonnen-Stepper, 2-Finger-Pan + Doppeltipp-Zentrieren in 3D, Anti-Textmarkierung & Safe-Areas. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | WC realistisch im Geberit-Stil modelliert: reinweißer Duofix-Vorwandkasten inkl. Ablage, Geberit Sigma20 Betätigungsplatte (2 runde Tasten mit Chromringen), schwebende D-Form-Keramik mit glänzendem Porzellan, Slim-Sitz/SoftClose-Deckel & AquaClean-Dusch-WC-Details (Chromleiste, Drehregler, Orientierungslicht) + verfeinertes 2D-Symbol. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Bad OG: Neu strukturiert auf 5 Varianten – genau 2× mit Dusche (V1 Eckdusche, V2 Walk-In + weiße Trennwand) und 3× ohne Dusche (V3 Komfort-Dusch-WC + Sitzbank, V4 Doppelwaschtisch + Wäscheschrank, V5 Waschturm); in jeder Variante WC oben (rechts vom Nord-Fenster) und Waschtisch gegenüber (unten); 3D-Himmelsrichtung Bad OG: Fenster links = Norden. | Umgesetzt |
+| 2026-12-29 | Handwerker | Regionale Handwerker aus Pfarrkirchen & Umgebung (29 Betriebe über alle 6 Gewerke) mit Kontaktdaten (Adresse, Telefon, E-Mail, Website), Direkt-Anruf/E-Mail-Anfrage, 1-Klick-Übernahme ins Angebotsformular sowie Verwaltung eigener Kontakte in Tab 4 ergänzt. | Umgesetzt |
