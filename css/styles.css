@@ -1,0 +1,13 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f4f5; color: #18181b; margin: 0; overflow-x: hidden; }
+.font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+input[type="range"] { accent-color: #18181b; cursor: pointer; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+canvas { display: block; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #18181b !important; }
+  body > *:not(#print-sheet) { display: none !important; }
+  #print-sheet { display: block !important; padding: 0 !important; margin: 0 !important; }
+}

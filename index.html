@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BauPlaner • Sanierung/Altersgerechter Umbau</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-30 no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">BP</div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base text-zinc-900 tracking-tight">BauPlaner • Sanierung/Altersgerechter Umbau</div>
+          <div class="text-[11px] text-zinc-500 flex items-center gap-2">
+            <span id="autosave-status" class="text-emerald-700 font-medium">Lokal gespeichert</span>
+            <span>•</span>
+            <span id="header-total-cost" class="font-mono-num font-semibold text-zinc-800">Gesamt: –</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Tabs -->
+      <nav class="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+        <button onclick="switchTab('2d')" id="tabbtn-2d" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all bg-white text-zinc-900 shadow-sm">2D-Grundriss</button>
+        <button onclick="switchTab('3d')" id="tabbtn-3d" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">3D-Ansicht</button>
+        <button onclick="switchTab('kosten')" id="tabbtn-kosten" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostenschätzung</button>
+        <button onclick="switchTab('handwerker')" id="tabbtn-handwerker" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Handwerker &amp; Anfragen</button>
+        <button onclick="switchTab('risiken')" id="tabbtn-risiken" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Risiken &amp; Ausführung</button>
+        <button onclick="switchTab('tracking')" id="tabbtn-tracking" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostennachverfolgung</button>
+        <button onclick="switchTab('ablauf')" id="tabbtn-ablauf" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Ablaufplan / Gantt</button>
+      </nav>
+
+      <!-- iPad Save / Load -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="exportProjectJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 flex items-center gap-1.5" title="Auf iPad / Dateien sichern">
+          <span>💾</span><span class="hidden sm:inline">iPad Sichern</span>
+        </button>
+        <label class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 cursor-pointer flex items-center gap-1.5" title="Projektdatei (.json) laden">
+          <span>📂</span><span class="hidden sm:inline">Laden</span>
+          <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden">
+        </label>
+        <button onclick="confirmResetAll()" class="px-2 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Auf Werkseinstellungen zurücksetzen">↺</button>
+      </div>
+    </div>
+
+    <!-- Room & Variant Bar (visible on 2D and 3D) -->
+    <div id="room-variant-bar" class="border-t border-zinc-100 bg-zinc-50/80 px-3 sm:px-4 py-2">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Room selector -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mr-1">Raum:</span>
+          <button onclick="selectRoom('kueche')" id="roombtn-kueche" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white whitespace-nowrap">Wohnküche &amp; Nebenraum EG (40 m²)</button>
+          <button onclick="selectRoom('bad_eg')" id="roombtn-bad_eg" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad EG (8,2 m²)</button>
+          <button onclick="selectRoom('bad_og')" id="roombtn-bad_og" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad OG (4,7 m²)</button>
+        </div>
+
+        <!-- Variant selector -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Variante:</span>
+          <select id="variant-select" onchange="selectVariant(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-900 max-w-[230px]"></select>
+          <button onclick="duplicateActiveVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Variante duplizieren">+ Kopie</button>
+          <button onclick="promptRenameVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Umbenennen">✎</button>
+          <button onclick="deleteActiveVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Variante löschen">🗑</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4">
+
+    <!-- ==================== TAB 1: 2D EDITOR ==================== -->
+    <section id="tab-2d" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+      <!-- Left Sidebar: Catalog & Layers -->
+      <aside class="lg:col-span-3 space-y-3">
+        <!-- Layers -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Ebenen einblenden</h2>
+            <span id="room-floor-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Stand d. Technik (Neu)</span>
+          </div>
+          <div id="layer-toggles" class="space-y-1"></div>
+          <div id="breakthrough-toggle-wrap" class="mt-2.5 pt-2.5 border-t border-zinc-100">
+            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-zinc-50 cursor-pointer">
+              <span class="text-xs font-semibold text-zinc-800">Wanddurchbruch (2,80 m)</span>
+              <input type="checkbox" id="toggle-breakthrough" onchange="toggleBreakthrough(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
+            </label>
+          </div>
+        </div>
+
+        <!-- Object Catalog -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Objekte hinzufügen</h2>
+          <div class="flex gap-1 mb-2.5 bg-zinc-100 p-1 rounded-xl">
+            <button onclick="setCatalogCat('moebel')" id="catbtn-moebel" class="flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Küche/Möbel</button>
+            <button onclick="setCatalogCat('sanitaer')" id="catbtn-sanitaer" class="flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600">Sanitär</button>
+            <button onclick="setCatalogCat('elektro')" id="catbtn-elektro" class="flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600">Elektro</button>
+          </div>
+          <div id="catalog-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-0.5"></div>
+        </div>
+      </aside>
+
+      <!-- Center: 2D Canvas -->
+      <div class="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-zinc-100">
+          <div>
+            <div id="canvas-room-title" class="text-sm font-bold text-zinc-900">Wohnküche &amp; Nebenraum (EG)</div>
+            <div class="text-[11px] text-zinc-500">Ziehen = Verschieben (10 cm Raster) • Ecke ziehen = Skalieren • Taste R = Drehen</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="rotateSelected()" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800">↻ 90°</button>
+            <button onclick="deleteSelected()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Entf</button>
+          </div>
+        </div>
+        <div id="canvas-wrap" class="relative w-full h-[540px] sm:h-[620px] bg-zinc-50 rounded-xl border border-zinc-200 overflow-hidden">
+          <canvas id="plan-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+        </div>
+        <!-- Fachgerechte TGA-Planlegende -->
+        <div id="plan-legend" class="mt-2.5 pt-2.5 border-t border-zinc-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px] text-zinc-600">
+          <span class="font-bold uppercase tracking-wider text-zinc-400">Legende Leitungen:</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-sky-600 inline-block"></span>KW DN 15</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-red-600 inline-block"></span>WW DN 15</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dashed border-emerald-600 inline-block"></span>Abwasser DN 50/100</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-fuchsia-700 inline-block"></span>400V (5×2,5)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-orange-500 inline-block"></span>16A / Steckdose</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dashed border-amber-500 inline-block"></span>Schaltleitung</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dotted border-violet-600 inline-block"></span>Cat7 / LAN</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-rose-500 inline-block"></span>FBH Vor-/Rücklauf</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Inspector & Quick Cost -->
+      <aside class="lg:col-span-3 space-y-3">
+        <!-- Varianten-Steckbrief (Stichpunkte) -->
+        <div id="variant-bullets-card-2d" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-900">Planungs-Steckbrief</h2>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">Altersgerecht</span>
+          </div>
+          <div id="variant-bullets-title-2d" class="text-xs font-bold text-zinc-900 mb-1.5"></div>
+          <ul id="variant-bullets-list-2d" class="space-y-1 text-[11px] text-zinc-700 leading-snug"></ul>
+        </div>
+
+        <!-- Selected Object Inspector -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">Ausgewähltes Objekt</h2>
+          <div id="inspector-empty" class="text-xs text-zinc-400 py-4 text-center">Tippe ein Objekt im Grundriss an, um Maße, Position oder Kosten zu bearbeiten.</div>
+          <div id="inspector-form" class="hidden space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Bezeichnung</label>
+              <input id="insp-name" type="text" oninput="updateSelectedProp('name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-500 mb-1">X (cm)</label>
+                <input id="insp-x" type="number" step="5" oninput="updateSelectedProp('x', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Y (cm)</label>
+                <input id="insp-y" type="number" step="5" oninput="updateSelectedProp('y', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Breite (cm)</label>
+                <input id="insp-w" type="number" step="5" min="10" oninput="updateSelectedProp('w', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Tiefe (cm)</label>
+                <input id="insp-d" type="number" step="5" min="10" oninput="updateSelectedProp('d', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Einzelpreis inkl. Montage (€ brutto)</label>
+              <input id="insp-cost" type="number" step="50" min="0" oninput="updateSelectedProp('cost', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+              <div id="insp-cost-note" class="hidden text-[10px] text-zinc-500 mt-1">Einrichtung / Zubehör – nicht in der Renovierungs-Kalkulation enthalten.</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button onclick="rotateSelected()" class="py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">↻ Drehen</button>
+              <button onclick="duplicateSelected()" class="py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">⧉ Kopie</button>
+              <button onclick="deleteSelected()" class="py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Löschen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Live Cost Card -->
+        <div class="bg-zinc-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Live-Kalkulation (Alle 3 Räume)</span>
+            <button onclick="switchTab('kosten')" class="text-[11px] text-emerald-400 hover:underline font-medium">Details →</button>
+          </div>
+          <div id="mini-total-cost" class="text-2xl font-bold font-mono-num">–</div>
+          <div class="text-[11px] text-zinc-400 space-y-1 border-t border-zinc-800 pt-2">
+            <div class="flex justify-between"><span>Aktiver Raum (Objekte):</span><span id="mini-room-cost" class="font-mono-num text-zinc-200">–</span></div>
+            <div class="flex justify-between"><span>Eigenleistung-Ersparnis:</span><span id="mini-diy-saving" class="font-mono-num text-emerald-400">–</span></div>
+            <div class="flex justify-between"><span>Puffer / Risiko:</span><span id="mini-buffer-cost" class="font-mono-num text-amber-300">–</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== TAB 2: 3D VIEW ==================== -->
+    <section id="tab-3d" class="hidden space-y-3">
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-zinc-500 mr-1">Kamera:</span>
+          <button onclick="set3DCamera('iso')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Isometrie</button>
+          <button onclick="set3DCamera('other')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Andere Seite</button>
+          <button onclick="set3DCamera('eye')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Raumperspektive</button>
+          <button onclick="set3DCamera('top')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Vogelperspektive</button>
+          <button onclick="set3DCamera('east')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Ost-Fenster</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex bg-zinc-100 p-1 rounded-xl">
+            <button onclick="set3DLighting('day')" id="lightbtn-day" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">☀️ Tag</button>
+            <button onclick="set3DLighting('night')" id="lightbtn-night" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600">🌙 Nacht</button>
+          </div>
+          <div class="flex bg-zinc-100 p-1 rounded-xl">
+            <button onclick="set3DMaterial('white')" id="matbtn-white" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Minimalistisch Weiß</button>
+            <button onclick="set3DMaterial('warm')" id="matbtn-warm" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600">Warm mit Eiche</button>
+          </div>
+          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium cursor-pointer">
+            <input type="checkbox" id="toggle-front-walls" onchange="toggleFrontWalls(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
+            <span>Alle 4 Wände zeigen</span>
+          </label>
+        </div>
+      </div>
+      <div id="three-container" class="relative w-full h-[68vh] min-h-[460px] bg-zinc-200 border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
+      <!-- Varianten-Steckbrief in 3D -->
+      <div id="variant-bullets-card-3d" class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-3">
+        <div class="md:w-64 shrink-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Planungs-Steckbrief</div>
+          <div id="variant-bullets-title-3d" class="text-xs font-bold text-zinc-900 mt-0.5"></div>
+        </div>
+        <ul id="variant-bullets-list-3d" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-zinc-700 leading-snug"></ul>
+      </div>
+      <div class="text-xs text-zinc-500 text-center">Ziehen = Drehen • Scrollen / 2-Finger-Zoom = Zoomen • Änderungen im 2D-Grundriss erscheinen live im 3D-Modell.</div>
+    </section>
+
+    <!-- ==================== TAB 3: KOSTENSCHÄTZUNG ==================== -->
+    <section id="tab-kosten" class="hidden space-y-4">
+      <!-- KPI Cards -->
+      <div id="cost-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Global Cost Options -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-center no-print">
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-zinc-700" id="lbl-puffer-title">Altbau-Puffer (pauschal)</span>
+            <span class="font-mono-num font-semibold text-zinc-900" id="lbl-puffer">10%</span>
+          </div>
+          <input id="inp-puffer" type="range" min="0" max="25" step="1" value="10" oninput="setPuffer(Number(this.value))" class="w-full">
+          <label class="mt-2 flex items-center gap-2 text-[11px] font-medium text-amber-800 cursor-pointer">
+            <input type="checkbox" id="chk-use-risk-buffer" onchange="setUseRiskBuffer(this.checked)" class="w-4 h-4 accent-amber-600 rounded">
+            <span>Gewichteten Risikopuffer (Tab 5) nutzen</span>
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 text-xs font-medium text-zinc-800 cursor-pointer">
+            <input type="checkbox" id="chk-nebenraum-boden" onchange="setNebenraumBoden(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
+            <span>Nebenraum-Boden (18 m²) ebenfalls neu aufbauen</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium text-zinc-800 cursor-pointer">
+            <input type="checkbox" id="chk-zaehlerschrank" onchange="setZaehlerschrank(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
+            <span>Neuer Zählerschrank + Erdung (+4.800 €)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-zinc-100 p-1 rounded-xl">
+          <button onclick="setTaxMode(true)" id="taxbtn-brutto" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Brutto (inkl. 19%)</button>
+          <button onclick="setTaxMode(false)" id="taxbtn-netto" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-zinc-600">Netto</button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button onclick="exportCostCSV()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-800">CSV Export</button>
+          <button onclick="openPrintPreview()" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white">Drucken / PDF</button>
+        </div>
+      </div>
+
+      <!-- Cost Breakdown Table -->
+      <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-900">Echtzeit-Kostenschätzung nach Gewerken (bearbeitbar)</h3>
+            <p class="text-xs text-zinc-500">Nur reine Renovierungs- &amp; Ausbauleistungen (ohne lose Möbel, Kaminofen, Leuchten &amp; Accessoires). Alle Texte und Beträge sind direkt editierbar.</p>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button onclick="toggleAddCostForm()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white">+ Eigene Position</button>
+            <button onclick="confirmResetCostOverrides()" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-600" title="Alle eigenen Preis- & Textänderungen zurücksetzen">↺ Standardpreise</button>
+          </div>
+        </div>
+        <!-- Formular für neue eigene Position -->
+        <div id="add-cost-form" class="hidden px-4 py-3 bg-zinc-50 border-b border-zinc-200 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Gewerk</label>
+              <select id="new-cost-gewerk" class="w-full px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white text-xs font-medium"></select>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Bezeichnung der Position</label>
+              <input id="new-cost-desc" type="text" placeholder="z. B. Entkalkungsanlage / Malervlies / Baustellen-WC" class="w-full px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white text-xs">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Betrag (€ brutto)</label>
+              <input id="new-cost-amount" type="number" step="50" min="0" placeholder="500" class="w-full px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white text-xs font-mono-num font-semibold">
+            </div>
+            <div class="sm:col-span-2 flex gap-1.5">
+              <button onclick="addCustomCostItem()" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Hinzufügen</button>
+              <button onclick="toggleAddCostForm(false)" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-xs font-semibold text-zinc-600">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-50 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200">
+                <th class="py-2.5 px-4">Gewerk &amp; bearbeitbare Positionen</th>
+                <th class="py-2.5 px-3 w-44 no-print">Eigenleistung (Lohn)</th>
+                <th class="py-2.5 px-3 text-right">Material</th>
+                <th class="py-2.5 px-3 text-right">Lohn (nach EL)</th>
+                <th class="py-2.5 px-4 text-right">Gesamt</th>
+              </tr>
+            </thead>
+            <tbody id="cost-table-body" class="divide-y divide-zinc-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HANDWERKER & ANFRAGEN ==================== -->
+    <section id="tab-handwerker" class="hidden space-y-4">
+      <!-- Bauherren-Daten -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">Absenderdaten für vorgefertigte Handwerker-Anfragen</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="owner-name" type="text" placeholder="Dein Name" oninput="updateOwner('name', this.value)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs">
+          <input id="owner-city" type="text" placeholder="PLZ / Ort" oninput="updateOwner('city', this.value)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs">
+          <input id="owner-phone" type="text" placeholder="Telefon / Rückrufnummer" oninput="updateOwner('phone', this.value)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs">
+          <input id="owner-timeline" type="text" placeholder="Wunsch-Zeitraum (z. B. Frühjahr 2027)" oninput="updateOwner('timeline', this.value)" class="px-3 py-2 rounded-xl border border-zinc-200 text-xs">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Trade Navigation -->
+        <div class="lg:col-span-3 bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm space-y-1" id="trade-nav"></div>
+        <!-- Trade Details -->
+        <div class="lg:col-span-9 space-y-4" id="trade-detail-panel"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RISIKEN, AUSFÜHRUNG & MÄNGEL ==================== -->
+    <section id="tab-risiken" class="hidden space-y-4">
+      <div id="risk-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <label class="min-h-[44px] flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" id="risk-tab-sync-toggle" onchange="setUseRiskBuffer(this.checked)" class="w-5 h-5 accent-amber-600 rounded shrink-0">
+          <div class="leading-tight">
+            <div class="text-xs font-semibold text-zinc-900">Gewichteten Risikopuffer automatisch in der Kostenschätzung (Tab 3) ansetzen</div>
+            <div class="text-[11px] text-zinc-500">Ersetzt den pauschalen Altbau-Puffer durch den real berechneten Erwartungswert aller offenen Risiken.</div>
+          </div>
+        </label>
+        <button onclick="resetRisks()" class="px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 self-start lg:self-auto">Risiken &amp; Checklisten zurücksetzen</button>
+      </div>
+
+      <!-- Gewerk-Navigation für Risiken, Ausführung & Baumängel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-3 bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm space-y-1" id="risk-trade-nav"></div>
+        <div class="lg:col-span-9 space-y-4" id="risk-detail-panel"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: KOSTENNACHVERFOLGUNG ==================== -->
+    <section id="tab-tracking" class="hidden space-y-4">
+      <!-- KPI Cards -->
+      <div id="tracking-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Soll-Ist-Vergleich pro Gewerk -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-900">Soll-Ist-Vergleich nach Gewerk</h3>
+            <p class="text-xs text-zinc-500">Vergleicht das Live-Planbudget aus Tab 3 mit deinen tatsächlich erfassten Rechnungen, Abschlägen &amp; Materialkäufen.</p>
+          </div>
+          <button onclick="exportTrackingCSV()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold">Ausgaben als CSV</button>
+        </div>
+        <div id="tracking-trade-bars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Neue Ausgabe / Rechnung erfassen -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-zinc-900">Neue Rechnung, Abschlag oder Materialkauf erfassen</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Datum</label>
+            <input id="tr-date" type="date" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Gewerk</label>
+            <select id="tr-trade" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Firma / Lieferant</label>
+            <input id="tr-vendor" type="text" placeholder="z. B. Wimmer SHK / Baumarkt" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Beschreibung / Beleg</label>
+            <input id="tr-desc" type="text" placeholder="z. B. Abschlag 1 Rohmontage" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Betrag (€ brutto)</label>
+            <input id="tr-amount" type="number" step="10" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-xl border border-zinc-200 text-xs font-mono-num font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Status &amp; Typ</label>
+            <div class="flex gap-1.5">
+              <select id="tr-status" class="flex-1 px-2 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium">
+                <option value="bezahlt">Bezahlt</option>
+                <option value="offen">Offen</option>
+                <option value="beauftragt">Beauftragt</option>
+              </select>
+              <button onclick="addExpense()" class="px-3 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 shrink-0">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buchungsliste -->
+      <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-zinc-900">Erfasste Kosten &amp; Rechnungen</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tr-filter-trade" onchange="setTrackingFilter('trade', this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-medium"></select>
+            <select id="tr-filter-status" onchange="setTrackingFilter('status', this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-medium">
+              <option value="alle">Alle Status</option>
+              <option value="bezahlt">Bezahlt</option>
+              <option value="offen">Offen</option>
+              <option value="beauftragt">Beauftragt</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-50 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200">
+                <th class="py-2.5 px-4">Datum</th>
+                <th class="py-2.5 px-3">Gewerk</th>
+                <th class="py-2.5 px-3">Firma / Beschreibung</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Betrag (brutto)</th>
+                <th class="py-2.5 px-4 text-right">Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="tracking-table-body" class="divide-y divide-zinc-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: ABLAUFPLAN & GANTT-CHART ==================== -->
+    <section id="tab-ablauf" class="hidden space-y-4">
+      <!-- KPI Cards -->
+      <div id="schedule-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Steuerungsleiste -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-zinc-500 mb-1">Baubeginn (verschiebt gesamten Plan)</label>
+            <input id="sched-project-start" type="date" onchange="shiftEntireSchedule(this.value)" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 text-xs font-mono-num font-semibold">
+          </div>
+          <div class="pt-4 flex flex-wrap items-center gap-1.5">
+            <button onclick="addScheduleTask()" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">+ Neue Phase</button>
+            <button onclick="exportScheduleCSV()" class="px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-800">CSV Export</button>
+            <button onclick="confirmResetSchedule()" class="px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-600">Standard-Ablauf</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-600" id="schedule-legend"></div>
+      </div>
+
+      <!-- Interaktives Gantt-Chart -->
+      <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-900">Bauzeitenplan (Gantt-Chart)</h3>
+            <p class="text-xs text-zinc-500">Direkt mit Maus oder Touch bearbeiten: <strong>Balken ziehen</strong> = Startdatum • <strong>linker/rechter Rand</strong> = Dauer • <strong>⠿ Griff links</strong> = Reihenfolge.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="gantt-live-hint" class="hidden text-[11px] font-mono-num font-semibold px-2.5 py-1 rounded-lg bg-zinc-900 text-white"></span>
+            <span id="sched-range-label" class="text-xs font-mono-num font-semibold text-zinc-600"></span>
+          </div>
+        </div>
+        <div id="gantt-scroll-wrap" class="overflow-x-auto">
+          <div id="gantt-chart" class="min-w-[820px]"></div>
+        </div>
+      </div>
+
+      <!-- Bearbeitbare Phasen-Tabelle -->
+      <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-zinc-900">Phasen &amp; Termine bearbeiten</h3>
+          <span class="text-[11px] text-zinc-500">Alle Änderungen werden automatisch lokal und im iPad-Backup gespeichert.</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-50 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200">
+                <th class="py-2.5 px-3 w-12">#</th>
+                <th class="py-2.5 px-3 min-w-[210px]">Bauphase / Aufgabe</th>
+                <th class="py-2.5 px-3 min-w-[150px]">Gewerk</th>
+                <th class="py-2.5 px-3">Startdatum</th>
+                <th class="py-2.5 px-3 w-24">Dauer (Tage)</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 w-24 text-center">Eigenl.</th>
+                <th class="py-2.5 px-3 text-right">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body" class="divide-y divide-zinc-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CUSTOM MODAL ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-zinc-900/45 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl shadow-xl w-full max-w-md p-5">
+      <h3 id="modal-title" class="text-base font-bold text-zinc-900 mb-1.5">Hinweis</h3>
+      <p id="modal-body" class="text-xs text-zinc-600 mb-4"></p>
+      <input id="modal-input" type="text" class="hidden w-full px-3 py-2 rounded-xl border border-zinc-300 text-xs mb-4">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" id="modal-cancel" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Abbrechen</button>
+        <button onclick="confirmModal()" id="modal-ok" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRUCK- & PDF-VORSCHAU MODAL ==================== -->
+  <div id="print-modal" class="hidden fixed inset-0 bg-zinc-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-zinc-900">Druck- &amp; PDF-Vorschau (Kostenschätzung)</h3>
+          <p class="text-[11px] text-zinc-500">Falls der Browser-Druckdialog in der eingebetteten Vorschau blockiert wird, nutze „Druckdatei laden“.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="triggerNativePrint()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold">🖨 Jetzt drucken / PDF</button>
+          <button onclick="downloadPrintableHTML()" class="px-3 py-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-semibold">📄 Druckdatei (.html) laden</button>
+          <button onclick="closePrintPreview()" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-600 text-xs font-semibold">✕</button>
+        </div>
+      </div>
+      <div id="print-modal-content" class="flex-1 overflow-y-auto p-5 sm:p-7 bg-white"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DEDIZIERTER DRUCKBEREICH ==================== -->
+  <div id="print-sheet" class="hidden"></div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/plan2d.js"></script>
+  <script src="js/view3d.js"></script>
+  <script src="js/costs.js"></script>
+  <script src="js/gantt.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,906 @@
+// ==================== CORE DATA & CONFIGURATION ====================
+const STORAGE_KEY = 'bauplaner_pfarrkirchen_v4';
+
+const ROOMS = {
+  kueche: {
+    id: 'kueche',
+    name: 'Wohnküche & Nebenraum (EG)',
+    shortName: 'Wohnküche EG',
+    w: 400, d: 1000, area: 40.0,
+    floorType: 'neu_stand_technik',
+    floorLabel: 'Neuer Bodenaufbau (Stand d. Technik)',
+    windows: [
+      { wall: 'top', pos: 150, len: 100 },
+      { wall: 'right', pos: 150, len: 100 },
+      { wall: 'right', pos: 580, len: 100 },
+      { wall: 'right', pos: 780, len: 100 },
+      { wall: 'bottom', pos: 100, len: 100 }
+    ],
+    doors: [
+      { wall: 'left', pos: 400, len: 90 }
+    ],
+    splitY: 550
+  },
+  bad_eg: {
+    id: 'bad_eg',
+    name: 'Bad Erdgeschoss (EG)',
+    shortName: 'Bad EG',
+    w: 270, d: 310, area: 8.2,
+    floorType: 'beton_keller',
+    floorLabel: 'Betonplatte über Keller',
+    windows: [
+      { wall: 'top', pos: 85, len: 100 }
+    ],
+    doors: [
+      { wall: 'bottom', pos: 30, len: 85 }
+    ],
+    chimney: { x: 225, y: 265, w: 45, d: 45 }
+  },
+  bad_og: {
+    id: 'bad_og',
+    name: 'Bad Obergeschoss (OG)',
+    shortName: 'Bad OG',
+    w: 180, d: 260, area: 4.7,
+    floorType: 'holzbalken',
+    floorLabel: 'Holzbalkendecke (OG)',
+    windows: [
+      { wall: 'left', pos: 50, len: 90 }
+    ],
+    doors: [
+      { wall: 'right', pos: 105, len: 80 }
+    ]
+  }
+};
+
+const LAYERS = [
+  { id: 'architektur', name: 'Architektur & Wände', color: '#18181b' },
+  { id: 'moebel', name: 'Küche & Möbel', color: '#b45309' },
+  { id: 'sanitaer', name: 'Sanitär & Leitungen (KW/WW/AW)', color: '#0284c7' },
+  { id: 'elektro', name: 'Elektro & Geräte-Anschlüsse', color: '#ea580c' },
+  { id: 'schutz', name: 'Schutzbereiche (VDE 0100-701)', color: '#3b82f6' },
+  { id: 'fbh', name: 'Fußbodenheizung (Heizkreise)', color: '#dc2626' }
+];
+
+// Einrichtung & Zubehör, die im 2D/3D-Plan sichtbar bleiben, aber nicht in die Renovierungs-Kalkulation einfließen
+const NON_RENOVATION_TYPES = new Set([
+  'eckbank', 'esstisch', 'sofa', 'couchtisch', 'lowboard', 'kaminofen', 'sitzbank'
+]);
+
+const CATALOG = [
+  // Küche & Möbel
+  { type: 'zeile_top', cat: 'moebel', name: 'Küchenzeile (Unterschränke)', w: 240, d: 60, h: 90, cost: 3400, trade: 'schreiner' },
+  { type: 'insel', cat: 'moebel', name: 'Kücheninsel mit Barhockern', w: 220, d: 95, h: 90, cost: 4200, trade: 'schreiner' },
+  { type: 'hochschrank', cat: 'moebel', name: 'Hochschrankwand (BO/KS/Vorrat)', w: 60, d: 240, h: 220, cost: 4600, trade: 'schreiner' },
+  { type: 'eckbank', cat: 'moebel', name: 'Eckbank (L-Schenkel)', w: 180, d: 60, h: 85, cost: 0, trade: 'schreiner', nonRenovation: true },
+  { type: 'esstisch', cat: 'moebel', name: 'Esstisch Eiche (1,80 m)', w: 100, d: 180, h: 76, cost: 0, trade: 'schreiner', nonRenovation: true },
+  { type: 'sofa', cat: 'moebel', name: 'Sofa 3-Sitzer', w: 95, d: 210, h: 82, cost: 0, trade: 'schreiner', nonRenovation: true },
+  { type: 'couchtisch', cat: 'moebel', name: 'Couchtisch rund', w: 85, d: 85, h: 42, cost: 0, trade: 'schreiner', nonRenovation: true },
+  { type: 'lowboard', cat: 'moebel', name: 'Lowboard / Sideboard', w: 160, d: 45, h: 48, cost: 0, trade: 'schreiner', nonRenovation: true },
+  { type: 'kaminofen', cat: 'moebel', name: 'Kaminofen', w: 55, d: 55, h: 115, cost: 0, trade: 'rohbau', nonRenovation: true },
+  { type: 'einbauschrank', cat: 'moebel', name: 'Einbauschrank deckenhoch', w: 85, d: 55, h: 220, cost: 1650, trade: 'schreiner' },
+  { type: 'hauswirtschaft', cat: 'moebel', name: 'Hauswirtschaftsschrank (WM/TR)', w: 120, d: 65, h: 220, cost: 1950, trade: 'schreiner' },
+  { type: 'waschturm', cat: 'moebel', name: 'Waschturm-Schrank (65 cm)', w: 65, d: 65, h: 220, cost: 1250, trade: 'schreiner' },
+  { type: 'sitzbank', cat: 'moebel', name: 'Bad-Sitzbank Eiche', w: 80, d: 40, h: 46, cost: 0, trade: 'schreiner', nonRenovation: true },
+
+  // Sanitär
+  { type: 'dusche', cat: 'sanitaer', name: 'Walk-In Dusche (bodengleich)', w: 120, d: 100, h: 215, cost: 2650, trade: 'sanitaer' },
+  { type: 'dusche_eck', cat: 'sanitaer', name: 'Eckdusche (90×90 cm)', w: 90, d: 90, h: 210, cost: 1950, trade: 'sanitaer' },
+  { type: 'halbhohe_mauer', cat: 'sanitaer', name: 'Halbhohe Duschwand + Glas', w: 15, d: 115, h: 205, cost: 980, trade: 'sanitaer' },
+  { type: 'wanne', cat: 'sanitaer', name: 'Badewanne (170×75 cm)', w: 170, d: 75, h: 58, cost: 2200, trade: 'sanitaer' },
+  { type: 'waschtisch', cat: 'sanitaer', name: 'Waschtisch + Unterschrank (90 cm)', w: 50, d: 90, h: 85, cost: 1450, trade: 'sanitaer' },
+  { type: 'doppelwaschtisch', cat: 'sanitaer', name: 'Doppelwaschtisch (140 cm)', w: 50, d: 140, h: 85, cost: 2350, trade: 'sanitaer' },
+  { type: 'wand_wc', cat: 'sanitaer', name: 'Wand-WC spülrandlos + Vorwand', w: 58, d: 45, h: 115, cost: 1150, trade: 'sanitaer' },
+  { type: 'dusch_wc', cat: 'sanitaer', name: 'Dusch-WC (altersgerecht)', w: 60, d: 45, h: 115, cost: 2650, trade: 'sanitaer' },
+  { type: 'hthk', cat: 'sanitaer', name: 'Handtuchheizkörper (elektr./WW)', w: 12, d: 60, h: 150, cost: 680, trade: 'sanitaer' },
+
+  // Elektro
+  { type: 'induktion', cat: 'elektro', name: 'Herdanschluss 400V (Induktion)', w: 30, d: 30, h: 10, cost: 280, trade: 'elektro' },
+  { type: 'steckdose', cat: 'elektro', name: 'Doppelsteckdose (16A)', w: 20, d: 20, h: 10, cost: 110, trade: 'elektro' },
+  { type: 'schalter', cat: 'elektro', name: 'Lichtschalter / Dimmer', w: 18, d: 18, h: 10, cost: 95, trade: 'elektro' },
+  { type: 'led_spot', cat: 'elektro', name: 'LED-Deckenauslass / Spotgruppe', w: 24, d: 24, h: 10, cost: 190, trade: 'elektro' },
+  { type: 'lan_dose', cat: 'elektro', name: 'Netzwerkdose (Cat7)', w: 18, d: 18, h: 10, cost: 140, trade: 'elektro' }
+];
+
+function getCatDef(type) {
+  return CATALOG.find(c => c.type === type) || CATALOG[0];
+}
+
+let uidCounter = 1000;
+function mkObj(type, x, y, overrides = {}) {
+  const def = getCatDef(type);
+  const isNonReno = NON_RENOVATION_TYPES.has(type);
+  return {
+    id: overrides.id || ('obj_' + (++uidCounter)),
+    type,
+    cat: def.cat,
+    name: overrides.name || def.name,
+    x, y,
+    w: overrides.w !== undefined ? overrides.w : def.w,
+    d: overrides.d !== undefined ? overrides.d : def.d,
+    h: overrides.h !== undefined ? overrides.h : def.h,
+    rot: overrides.rot || 0,
+    cost: isNonReno ? 0 : (overrides.cost !== undefined ? overrides.cost : def.cost),
+    trade: overrides.trade || def.trade
+  };
+}
+
+// ==================== DEFAULT VARIANTS (ALL 3 ROOMS) ====================
+function getDefaultVariants() {
+  return {
+    kueche: [
+      {
+        id: 'k_v1',
+        name: 'V1: Barrierefreie Insel-Wohnküche (Favorit)',
+        breakthrough: true,
+        bullets: [
+          '120–125 cm breite Durchgänge rund um die Kochinsel – voll rollator- und rollstuhltauglich.',
+          'Ergonomische Hochschränke (Backofen/Kühlschrank auf Griffhöhe) fernab von Fenstern & Eingangstür.',
+          'Spüle am Nordfenster für optimales Tageslicht; Kaminofen sicher am Durchbruch-Pfeiler im Wohnbereich.'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 240, name: 'Hochschrankwand (BO/KS auf Griffhöhe)' }),
+          mkObj('insel', 190, 185, { w: 190, d: 90, name: 'Kochinsel mit Barhockern' }),
+          mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche (1,80 m)' }),
+          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
+          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 755),
+          mkObj('lowboard', 130, 945, { w: 180, d: 45, name: 'Sideboard Süd' }),
+          mkObj('induktion', 270, 215, { name: '400V Kochinsel' }),
+          mkObj('led_spot', 275, 225, { name: 'Pendel-Auslass Insel' }),
+          mkObj('led_spot', 245, 415, { name: 'Deckenauslass Esstisch' }),
+          mkObj('steckdose', 10, 340, { name: 'Doppelsteckdose Wand' }),
+          mkObj('lan_dose', 360, 760, { name: 'Netzwerkdose Wohnbereich' })
+        ]
+      },
+      {
+        id: 'k_v2',
+        name: 'V2: L-Küche & barrierefreie L-Eckbank',
+        breakthrough: true,
+        bullets: [
+          'Sehr großzügige Bewegungsfläche (> 150 cm Wendekreis) zwischen Küche, Tür und Essplatz.',
+          'Gemütliche L-Eckbank mit freiem Zugang von zwei Seiten – ideal für Stühle oder Rollator am Tisch.',
+          'Kurze, direkte Wasser- und 400V-Leitungswege an der Nordwand sparen Installationskosten.'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord (Spüle & Kochfeld)' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 220, name: 'Hochschrankwand (BO/KS ergonomisch)' }),
+          mkObj('eckbank', 195, 205, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
+          mkObj('eckbank', 340, 205, { w: 55, d: 210, name: 'L-Eckbank (Schenkel Ost)' }),
+          mkObj('esstisch', 195, 270, { w: 135, d: 130, name: 'Esstisch Eiche' }),
+          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
+          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 755),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
+          mkObj('induktion', 280, 20, { name: '400V Wandzeile' }),
+          mkObj('led_spot', 255, 330, { name: 'Deckenauslass Esstisch' }),
+          mkObj('steckdose', 10, 320),
+          mkObj('lan_dose', 360, 750)
+        ]
+      },
+      {
+        id: 'k_v3',
+        name: 'V3: Wohnküche mit ebenerdiger Hauswirtschaft (EG)',
+        breakthrough: true,
+        bullets: [
+          'Altersgerecht auf einer Ebene: Waschmaschine & Trockner hochgebaut im EG (kein Kellergang nötig).',
+          'Türschwenkbereich (West) komplett frei; 125 cm breite Gänge rund um die Arbeitsinsel.',
+          'Kurze Wasser-/Abwasser-Anbindung der Hauswirtschaft direkt an die Küchen-Nordwand.'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 185, name: 'Hochschrankwand (BO/KS)' }),
+          mkObj('hauswirtschaft', 5, 260, { w: 65, d: 120, name: 'Hauswirtschaftsschrank (WM/TR hochgebaut)' }),
+          mkObj('insel', 195, 185, { w: 185, d: 90, name: 'Arbeits- & Kochinsel' }),
+          mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche' }),
+          mkObj('sofa', 15, 660, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 725),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
+          mkObj('induktion', 275, 215, { name: '400V Kochinsel' }),
+          mkObj('led_spot', 245, 415, { name: 'Deckenauslass Esstisch' }),
+          mkObj('steckdose', 15, 320, { name: 'Steckdosen WM/Trockner (2×16A)' })
+        ]
+      },
+      {
+        id: 'k_v4',
+        name: 'V4: U-Küche mit Halbinsel & L-Eckbank',
+        breakthrough: true,
+        bullets: [
+          'Extrem kurze Greif- und Drehwege im U (160 cm Innenfläche zum problemlosen Wenden mit Rollator).',
+          'Halbinsel dient als praktische Durchreiche direkt zur geschützten L-Eckbank am Durchbruch.',
+          'Alle 5 Fenster sowie der komplette Türbereich bleiben unverbaut für maximale Helligkeit.'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 210, name: 'Hochschrankwand West' }),
+          mkObj('zeile_top', 335, 65, { w: 60, d: 160, name: 'Arbeitszeile Ost' }),
+          mkObj('insel', 190, 225, { w: 205, d: 85, name: 'Halbinsel mit Theke' }),
+          mkObj('eckbank', 340, 350, { w: 55, d: 180, name: 'L-Eckbank (Schenkel Ost)' }),
+          mkObj('eckbank', 205, 475, { w: 135, d: 55, rot: 180, name: 'L-Eckbank (Schenkel Süd)' }),
+          mkObj('esstisch', 205, 365, { w: 125, d: 100, name: 'Esstisch Eiche' }),
+          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
+          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 755),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
+          mkObj('induktion', 275, 255, { name: '400V Halbinsel' }),
+          mkObj('led_spot', 260, 410, { name: 'Deckenauslass Eckbank' }),
+          mkObj('lan_dose', 360, 760)
+        ]
+      },
+      {
+        id: 'k_v5',
+        name: 'V5: Rollstuhlgerechter Zweizeiler (DIN 18040)',
+        breakthrough: true,
+        bullets: [
+          'Maximale Barrierefreiheit nach DIN 18040: 2,70 m freie Bewegungsfläche zwischen den Küchenzeilen.',
+          'Unterfahrbare Spül- und Kochzeile an der Ostwand mit viel Tageslicht und ergonomischen Höhen.',
+          'Freistehender Familientisch von allen vier Seiten mit Rollstuhl oder Rollator anfahrbar.'
+        ],
+        objects: [
+          mkObj('hochschrank', 5, 20, { w: 60, d: 260, name: 'Hochschrankzeile West (BO/KS/Vorrat)' }),
+          mkObj('zeile_top', 335, 20, { w: 60, d: 310, name: 'Arbeits- & Spülzeile Ost (unterfahrbar)' }),
+          mkObj('esstisch', 135, 390, { w: 180, d: 100, name: 'Großer Familientisch (allseitig anfahrbar)' }),
+          mkObj('sofa', 15, 675, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 740),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
+          mkObj('induktion', 350, 175, { name: '400V Zeile Ost' }),
+          mkObj('led_spot', 215, 435, { name: 'Deckenauslass Esstisch' }),
+          mkObj('steckdose', 355, 90, { name: 'Arbeitssteckdosen barrierefrei' })
+        ]
+      },
+      {
+        id: 'k_v6',
+        name: 'V6: Getrennte Räume (o. Durchbruch) + L-Eckbank',
+        breakthrough: false,
+        bullets: [
+          'Wirtschaftlichste Variante: Spart den Wanddurchbruch inkl. Statik und HEB-Stahlträger (~3.400 €).',
+          'Geruchs- und Schalltrennung zwischen Wohnküche und ruhigem Wohnzimmer (90 cm schwellenlose Tür).',
+          'Klassische bayerische L-Eckbank, ebenerdige Hauswirtschaft und unverbaute Ostfenster.'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 190, name: 'Hochschrankwand West' }),
+          mkObj('hauswirtschaft', 5, 265, { w: 65, d: 115, name: 'Hauswirtschaftsschrank (WM/TR)' }),
+          mkObj('eckbank', 340, 295, { w: 55, d: 235, name: 'L-Eckbank (Schenkel Ost)' }),
+          mkObj('eckbank', 255, 475, { w: 85, d: 55, rot: 180, name: 'L-Eckbank (Schenkel Süd)' }),
+          mkObj('esstisch', 215, 315, { w: 115, d: 145, name: 'Küchentisch Eiche' }),
+          mkObj('einbauschrank', 15, 570, { w: 120, d: 50, name: 'Wohnzimmerschrank (Trennwand)' }),
+          mkObj('sofa', 15, 655, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 720),
+          mkObj('lowboard', 130, 945, { w: 180, d: 45 }),
+          mkObj('induktion', 240, 20),
+          mkObj('led_spot', 265, 385, { name: 'Deckenauslass Esstisch' }),
+          mkObj('lan_dose', 360, 760)
+        ]
+      },
+      {
+        id: 'k_v7',
+        name: 'V7: Große Koch- & Vorbereitungsinsel + Kamin-Lounge',
+        breakthrough: true,
+        bullets: [
+          'Große 2,00 m Kochinsel als zentraler Treffpunkt mit freiem Blick in den Wohn- und Kaminbereich.',
+          'Hochschrankwand an der fensterlosen Westwand – alle 5 Fenster bleiben komplett unverbaut.',
+          'Rundum breite Laufwege (≥ 115 cm) und komplett freier Türschwenkbereich.'
+        ],
+        objects: [
+          mkObj('hochschrank', 5, 10, { w: 60, d: 280, name: 'Hochschrankwand West (BO/KS/Vorrat)' }),
+          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Abstellzeile Nord (unterm Fenster)' }),
+          mkObj('insel', 175, 185, { w: 200, d: 100, name: 'Große Koch- & Vorbereitungsinsel' }),
+          mkObj('esstisch', 155, 375, { w: 190, d: 95, name: 'Esstisch Eiche' }),
+          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
+          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 755),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
+          mkObj('induktion', 260, 220, { name: '400V Kochinsel' }),
+          mkObj('led_spot', 265, 230, { name: 'Pendel-Auslass Insel' }),
+          mkObj('led_spot', 240, 415, { name: 'Deckenauslass Esstisch' }),
+          mkObj('lan_dose', 360, 760)
+        ]
+      },
+      {
+        id: 'k_v8',
+        name: 'V8: Kochinsel, große L-Eckbank & Kamin-Stube',
+        breakthrough: true,
+        bullets: [
+          'Vereint moderne Kochinsel mit bayerischer L-Eckbank und offener Kamin-Wohnstube.',
+          'Eingangsbereich (Westtür) und Durchbruch komplett hindernisfrei für sicheres Gehen im Alter.',
+          'Klare Zonen-Gliederung: Kochen (Nord), geselliges Essen (Mitte) und Entspannen am Kamin (Süd).'
+        ],
+        objects: [
+          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
+          mkObj('hochschrank', 5, 70, { w: 60, d: 220, name: 'Hochschrankwand (BO/KS/Vorrat)' }),
+          mkObj('insel', 190, 165, { w: 195, d: 85, name: 'Kochinsel mit Theke' }),
+          mkObj('eckbank', 195, 320, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
+          mkObj('eckbank', 340, 320, { w: 55, d: 205, name: 'L-Eckbank (Schenkel Ost)' }),
+          mkObj('esstisch', 195, 385, { w: 135, d: 125, name: 'Großer Esstisch Eiche' }),
+          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
+          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
+          mkObj('couchtisch', 155, 755),
+          mkObj('lowboard', 130, 945, { w: 175, d: 45, name: 'Sideboard Süd' }),
+          mkObj('induktion', 275, 195, { name: '400V Kochinsel' }),
+          mkObj('led_spot', 280, 200, { name: 'Pendel-Auslass Insel' }),
+          mkObj('led_spot', 255, 445, { name: 'Deckenauslass Eckbank' }),
+          mkObj('lan_dose', 360, 760, { name: 'Netzwerkdose Wohnbereich' })
+        ]
+      }
+    ],
+    bad_eg: [
+      {
+        id: 'beg_v1',
+        name: 'V1: Walk-In Dusche & halbhohe Wand (Favorit)',
+        breakthrough: false,
+        bullets: [
+          'Bodengleiche Walk-In-Dusche (115×125 cm) ohne Stolperkante – ideal für Pflege oder Duschsitz.',
+          'Weiße halbhohe Trennwand (UA-Profile) schützt WC/Waschtisch vor Spritzwasser & lässt Tageslicht durch.',
+          'Über 140 cm freie Bewegungsfläche in der Raummitte; Tür und Fenster bleiben komplett unverbaut.'
+        ],
+        objects: [
+          mkObj('dusche', 150, 5, { w: 115, d: 125, name: 'Walk-In Dusche (bodengleich)' }),
+          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 115, name: 'Halbhohe Duschwand + Glas' }),
+          mkObj('wand_wc', 207, 170, { w: 58, d: 45, rot: 0, name: 'Wand-WC (Vorwand Ost + OSB)' }),
+          mkObj('waschtisch', 5, 110, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
+          mkObj('hthk', 5, 20, { w: 12, d: 60 }),
+          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
+          mkObj('schalter', 125, 285),
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'beg_v2',
+        name: 'V2: Altersgerecht Plus (Dusch-WC & Stauraum)',
+        breakthrough: false,
+        bullets: [
+          'Komfort-Dusch-WC (inkl. 230V-Anschluss in der Vorwand) für maximale Selbstständigkeit im Alter.',
+          'Griffgünstiger Bad-Hochschrank an der Westwand für Handtücher & Pflegeutensilien ohne Bücken.',
+          'Handtuchheizkörper optimal zwischen Tür und Kamin platziert – kurze Wege aus der Dusche.'
+        ],
+        objects: [
+          mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
+          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 110 }),
+          mkObj('dusch_wc', 205, 170, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht)' }),
+          mkObj('waschtisch', 5, 115, { w: 50, d: 95 }),
+          mkObj('einbauschrank', 5, 15, { w: 38, d: 75, name: 'Bad-Hochschrank' }),
+          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'beg_v3',
+        name: 'V3: Doppelwaschtisch (1,35 m) & Walk-In',
+        breakthrough: false,
+        bullets: [
+          'Großzügiger 1,35 m Doppelwaschtisch für entspannte gleichzeitige Nutzung durch zwei Personen.',
+          'Bodengleiche Walk-In-Dusche mit komfortablem Einstieg (≥ 95 cm) und Tageslicht vom Nordfenster.',
+          'Klare Trennung von Nass- und Trockenzone bei vollständig freiem Türschwenkbereich.'
+        ],
+        objects: [
+          mkObj('dusche', 150, 5, { w: 115, d: 125 }),
+          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 115 }),
+          mkObj('wand_wc', 207, 170, { w: 58, d: 45 }),
+          mkObj('doppelwaschtisch', 5, 80, { w: 50, d: 135, name: 'Doppelwaschtisch (135 cm)' }),
+          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('led_spot', 125, 155, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 5, 145, { name: '2× Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'beg_v4',
+        name: 'V4: Vollbad mit Badewanne & Walk-In-Dusche',
+        breakthrough: false,
+        bullets: [
+          'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
+          'Waschtisch geschickt in der Nische zwischen Tür und Kamin platziert – Tür schwenkt komplett frei.',
+          'Hoher Wohn- und Wiederverkaufswert durch vollwertiges Komfortbad im Erdgeschoss.'
+        ],
+        objects: [
+          mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
+          mkObj('dusche', 160, 5, { w: 105, d: 105, name: 'Walk-In Dusche (105×105)' }),
+          mkObj('halbhohe_mauer', 145, 5, { w: 15, d: 95 }),
+          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
+          mkObj('waschtisch', 130, 255, { w: 80, d: 48, name: 'Waschtisch Süd-Nische (80 cm)' }),
+          mkObj('hthk', 5, 185, { w: 12, d: 50 }),
+          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 155, 285, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'beg_v5',
+        name: 'V5: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis)',
+        breakthrough: false,
+        bullets: [
+          'Konsequent nach DIN 18040 geplant: Voller 150 cm Rollstuhl-Wendekreis in der Raummitte.',
+          'Befahrbare 120×120 cm Dusche ohne starre Mauer (mit wegklappbarer Falt-Glaswand) & Dusch-WC.',
+          'Unterfahrbarer Waschtisch (UP-Siphon) und verstärkte OSB-Vorwand für Stützklappgriffe.'
+        ],
+        objects: [
+          mkObj('dusche', 145, 5, { w: 120, d: 120, name: 'Befahrbare Dusche (120×120, Faltwand)' }),
+          mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC barrierefrei (+ OSB)' }),
+          mkObj('waschtisch', 5, 110, { w: 50, d: 90, name: 'Unterfahrbarer Waschtisch (UP-Siphon)' }),
+          mkObj('hthk', 5, 20, { w: 12, d: 60 }),
+          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
+          mkObj('schalter', 125, 285),
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'beg_v6',
+        name: 'V6: Bad EG mit Waschturm (WM/Trockner)',
+        breakthrough: false,
+        bullets: [
+          'Wäschewaschen ohne Kellertreppe: Integrierter Waschturm (WM/Trockner) direkt im EG-Bad.',
+          'Kurze Wasser- und Abwasseranschlüsse bündeln alle Nassgeräte wirtschaftlich im selben Raum.',
+          'Volle Walk-In-Dusche (115×120 cm) und über 130 cm Bewegungsfläche bleiben erhalten.'
+        ],
+        objects: [
+          mkObj('dusche', 150, 5, { w: 115, d: 120 }),
+          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 110 }),
+          mkObj('wand_wc', 207, 170, { w: 58, d: 45 }),
+          mkObj('waschtisch', 5, 120, { w: 50, d: 95 }),
+          mkObj('waschturm', 5, 15, { w: 65, d: 65, name: 'Waschturm (WM/Trockner)' }),
+          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 5, 150, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      }
+    ],
+    bad_og: [
+      {
+        id: 'bog_v1',
+        name: 'V1: Kompakt-Duschbad (Klassisch & Bewährt)',
+        breakthrough: false,
+        bullets: [
+          'Optimal für den kompakten 4,7 m² Grundriss: Tür (Ost) und Fenster (West) bleiben komplett frei.',
+          'Flache 90×90 cm Dusche abseits des Fensters schützt Fensterlaibung und Holzbalkendecke.',
+          'Kurze Fallstrang-Wege (WC/Waschtisch Nord) reduzieren Eingriffe in die Holzbalkendecke.'
+        ],
+        objects: [
+          mkObj('dusche_eck', 5, 165, { w: 90, d: 90, name: 'Eckdusche flach (90×90 cm)' }),
+          mkObj('wand_wc', 10, 5, { w: 45, d: 58, name: 'Wand-WC Nord (+ OSB)' }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 75, name: 'Waschtisch (75 cm)' }),
+          mkObj('hthk', 115, 243, { w: 55, d: 12 }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v2',
+        name: 'V2: Breite Walk-In Dusche Süd (Tageslicht-Fokus)',
+        breakthrough: false,
+        bullets: [
+          'Komfortable 120×85 cm Walk-In-Dusche im Süden – kein Spritzwasser am Westfenster.',
+          'Schwellenarmer Einstieg und großzügige Bewegungsfreiheit trotz schmaler Raumbreite (1,80 m).',
+          'Handtuchheizkörper direkt griffbereit am Duschausstieg an der Ostwand.'
+        ],
+        objects: [
+          mkObj('dusche', 5, 170, { w: 120, d: 85, name: 'Walk-In Dusche Süd (120×85)' }),
+          mkObj('wand_wc', 10, 5, { w: 45, d: 58, name: 'Wand-WC Nord' }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 75, name: 'Waschtisch (75 cm)' }),
+          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v3',
+        name: 'V3: Walk-In Dusche mit weißer Trennwand & ESG-Glas',
+        breakthrough: false,
+        bullets: [
+          'Weiße halbhohe Trennwand + ESG-Glas bietet sicheren Halt beim Einstieg und optimalen Spritzschutz.',
+          'Tageslicht vom Westfenster flutet ungestört über das Glas bis in den Duschbereich.',
+          'Pflegeleichte, schwellenarme Lösung ohne schimmelanfällige Duschkabinen-Profile.'
+        ],
+        objects: [
+          mkObj('dusche', 5, 170, { w: 115, d: 85, name: 'Walk-In Dusche Süd' }),
+          mkObj('halbhohe_mauer', 5, 155, { w: 80, d: 15, name: 'Duschwand + ESG-Glas' }),
+          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
+          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
+          mkObj('led_spot', 85, 125, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v4',
+        name: 'V4: Komfort-Bad OG (Dusch-WC & Wäscheschrank)',
+        breakthrough: false,
+        bullets: [
+          'Altersgerechtes Dusch-WC auch im Obergeschoss (inkl. 230V-Vorwandanschluss).',
+          'Deckenhoher Wäscheschrank in der Süd-Ost-Nische nutzt den Platz unterhalb der Tür optimal aus.',
+          'Alle Sanitäranschlüsse bleiben kompakt gebündelt und leicht wartbar.'
+        ],
+        objects: [
+          mkObj('dusche_eck', 5, 165, { w: 90, d: 90 }),
+          mkObj('dusch_wc', 10, 5, { w: 45, d: 60, name: 'Dusch-WC Nord' }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 78 }),
+          mkObj('einbauschrank', 125, 195, { w: 50, d: 58, name: 'Wäscheschrank OG' }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v5',
+        name: 'V5: Funktions-Bad OG mit Waschturm (WM/Trockner)',
+        breakthrough: false,
+        bullets: [
+          'Wäsche direkt auf der Schlafzimmer-Etage waschen – spart schweres Tragen über die Treppe.',
+          'Waschturm steht schwingungsentkoppelt in der Süd-Ost-Nische nahe der tragenden Außenwand.',
+          'Tür (105–185 cm) und Westfenster bleiben vollständig frei zugänglich.'
+        ],
+        objects: [
+          mkObj('dusche_eck', 5, 165, { w: 90, d: 90 }),
+          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
+          mkObj('waschturm', 110, 190, { w: 65, d: 65, name: 'Waschturm OG (WM/TR)' }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v6',
+        name: 'V6: Gäste- & Komfortbad mit Sitzbank unterm Fenster',
+        breakthrough: false,
+        bullets: [
+          'Altersgerechte Sitzbank aus Eiche unterm Fenster: Sicheres Abtrocknen und Anziehen im Sitzen.',
+          'Große 120×85 cm Komfort-Dusche mit niedrigem Einstieg und viel Bewegungsfreiheit.',
+          'Freundliche, wohnliche Komfortbad-Atmosphäre trotz kompakter 4,7 m² Grundfläche.'
+        ],
+        objects: [
+          mkObj('dusche', 5, 170, { w: 120, d: 85, name: 'Komfort-Dusche (120×85)' }),
+          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
+          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
+          mkObj('sitzbank', 5, 80, { w: 38, d: 65, name: 'Bad-Sitzbank unterm Fenster' }),
+          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      }
+    ]
+  };
+}
+
+// ==================== TRADE DEFINITIONS ====================
+const TRADE_DEFINITIONS = [
+  {
+    id: 'rohbau',
+    name: 'Rohbau, Abbruch & Estrich',
+    shortName: 'Rohbau/Estrich',
+    color: '#52525b',
+    laborShare: 0.62,
+    baseItems: [
+      { id: 'rb_entkern', desc: 'Entkernung, Rückbau Altbäder/Küche & Entsorgung (Bauschutt-/Baumisch-Container)', cost: 2600 },
+      { id: 'rb_einr', desc: 'Baustelleneinrichtung, Staubschutztüren, Schutzvlies & Bautrockner-Miete', cost: 1150 },
+      { id: 'rb_boden_eg', desc: 'Neuer Bodenaufbau Wohnküche EG (22 m²) nach Stand d. Technik: Rückbau Altbestand, Schaumglasschotter, neue Stahlbeton-Bodenplatte, Abdichtung DIN 18533, GEG-Dämmung & Zementestrich', cost: 5900 },
+      { id: 'rb_boden_nr', desc: 'Neuer Bodenaufbau Nebenraum EG (18 m²) nach Stand d. Technik (DIN 18533 / GEG) inkl. Zementestrich', cost: 4200, onlyIfNebenraum: true },
+      { id: 'rb_durchbruch', desc: 'Wanddurchbruch (2,80 m) inkl. Statik-Nachweis, Abstützung & HEB-Stahlträger', cost: 3400, onlyIfBreakthrough: true },
+      { id: 'rb_kern', desc: '4× Kernbohrung Betondecke Bad EG in Keller (Abwasser DN 100 / Duschrinne / Steigstrang)', cost: 1200 }
+    ],
+    checklist: [
+      'Schürfloch im Küchenboden vor Baubeginn zur Prüfung Fundamenttiefe & Feuchte',
+      'Statik-Nachweis und Auflagerlänge für HEB-Stahlträger am Wanddurchbruch prüfen',
+      'Abdichtung gegen Bodenfeuchte nach DIN 18533 vollflächig & an aufgehende Wände hochgezogen',
+      'Randdämmstreifen umlaufend und Dehnungsfugen zwischen Wohnküche/Nebenraum eingeplant',
+      'Belegreife Estrich vor Bodenbelag per CM-Messung dokumentieren (Zementestrich ≤ 1,8 CM-% bei FBH)'
+    ],
+    defects: [
+      { title: 'Fehlende oder beschädigte Bodenabdichtung (DIN 18533)', desc: 'Aufsteigende Feuchte im EG führt später zu Parkettschäden und Schimmel am Wandsockel.' },
+      { title: 'Schallbrücken am Estrich', desc: 'Fehlender Randdämmstreifen oder Mörtelbrücken übertragen Trittschall ins gesamte Gebäude.' }
+    ],
+    requestNote: 'Wichtig: Kein gestampfter Boden – wir benötigen einen kompletten Neuaufbau nach Stand der Technik (DIN 18533 & GEG) mit kapillarbrechender Schicht, neuer Bodenplatte, Abdichtung, Dämmung und Zementestrich für Fußbodenheizung.'
+  },
+  {
+    id: 'sanitaer',
+    name: 'Sanitär, Heizung & FBH',
+    shortName: 'Sanitär/Heizung',
+    color: '#0284c7',
+    laborShare: 0.48,
+    baseItems: [
+      { id: 'shk_roh', desc: 'Sanitär-Rohmontage (KW/WW/Zirkulation, Abwasser DN 50/100, Vorwandgestelle EG+OG, Druckprüfung)', cost: 7600 },
+      { id: 'shk_fbh', desc: 'Fußbodenheizung-Fläche ca. 48 m² (Noppen-/Tackerplatten, Heizrohre, Heizkreisverteiler, Stellmotoren & hydraulischer Abgleich)', cost: 3850 }
+    ],
+    checklist: [
+      'Druckprüfung (Kalt-/Warmwasser & FBH) mit schriftlichem Protokoll VOR dem Schließen der Vorwände/Estrich',
+      'Gefälle der Abwasserleitungen (1–2 %) und bodengleiche Duschrinne im Bad EG über Kernbohrung prüfen',
+      'Schnittstelle Trockenbau klären: SHK stellt Vorwandgestelle, Trockenbauer beplankt doppelt mit GKBI + OSB',
+      'Hydraulischer Abgleich und Aufheizprotokoll (Funktions- & Belegreifheizen) für Estrich schriftlich vereinbaren'
+    ],
+    defects: [
+      { title: 'Zu geringes Abwassergefälle bei bodengleicher Dusche', desc: 'Führt zu stehendem Wasser in der Duschrinne und regelmäßigen Verstopfungen.' },
+      { title: 'Fehlendes Aufheizprotokoll der FBH', desc: 'Ohne dokumentiertes Aufheizprotokoll lehnen Parkett- und Fliesenleger häufig die Gewährleistung ab.' }
+    ],
+    requestNote: 'Schnittstellen-Hinweis: Bitte die Metall-Vorwandelemente (2× WC, Dusch-UP, Waschtisch) präzise ausrichten und vor Beplankung durch den Trockenbauer abdrücken.'
+  },
+  {
+    id: 'elektro',
+    name: 'Elektroinstallation',
+    shortName: 'Elektro',
+    color: '#ea580c',
+    laborShare: 0.55,
+    baseItems: [
+      { id: 'el_roh', desc: 'Elektro-Rohinstallation (Leitungen, Unterverteilung, FI/LS-Schalter, Potenzialausgleich)', cost: 4200 },
+      { id: 'el_zaehler', desc: 'Neuer Zählerschrank nach aktueller VDE-AR-N 4100 + Tiefenerder', cost: 4800, onlyIfZaehler: true }
+    ],
+    checklist: [
+      'Schutzbereiche nach VDE 0100-701 in beiden Bädern strikt einhalten (Schutzart IP44/IPX4)',
+      'Separate Absicherung für Induktionskochfeld (3×16A / 400V), Backofen, Geschirrspüler, WM & Trockner',
+      'Stromanschluss (230V) in der WC-Vorwand für späteres Dusch-WC vorsorglich vorsehen',
+      'Messprotokoll nach DIN VDE 0100-600 (Erstprüfung) bei Fertigstellung aushändigen lassen'
+    ],
+    defects: [
+      { title: 'Steckdosen im Schutzbereich 1 oder 2 im Bad', desc: 'Verstoß gegen VDE 0100-701 – akute Lebensgefahr und Abnahmeverweigerung.' },
+      { title: 'Fehlende Leitungsdokumentation (Fotos vor Putz)', desc: 'Spätere Bohrungen für Spiegel oder Haltegriffe treffen sonst leicht Stromleitungen.' }
+    ],
+    requestNote: 'Bitte alle reinen Installations- und Anschlussleistungen (ohne lose Leuchten/Accessoires) sowie die VDE-Erstprüfung anbieten.'
+  },
+  {
+    id: 'trockenbau',
+    name: 'Putz, Trockenbau & Maler',
+    shortName: 'Putz/Trockenbau',
+    color: '#0d9488',
+    laborShare: 0.65,
+    baseItems: [
+      { id: 'tb_putz', desc: 'Kalk-/Sanierputz Wohnküche EG (Wände) & abgehängte Feuchtraum-Trockenbaudecken (Bad EG & OG)', cost: 5400 },
+      { id: 'tb_vorwand', desc: 'Trockenbau-Vorwände Bäder: 2× WC-Vorwand (2×12,5 mm GKBI), Dusch-Vorwand/halbhohe Trennwand mit verstärkten UA-Profilen (Bad EG), Waschtisch-Vorwand (OG) inkl. altersgerechter OSB-Verstärkung für Haltegriffe/Duschsitz', cost: 1850 },
+      { id: 'tb_fb', desc: 'Innenfensterbänke (Eiche Wohnküche, Stein/Feuchtraum Bäder) inkl. Fensterlaibungen beiputzen', cost: 1350 },
+      { id: 'tb_maler', desc: 'Malerarbeiten (Q3-Spachtelung, diffusionsoffene Silikatfarbe EG & Bäder)', cost: 2600 }
+    ],
+    checklist: [
+      'WC- und Dusch-Vorwände erst NACH Sanitär-Druckprüfung doppelt mit 12,5 mm GKBI beplanken',
+      'Verstärkte UA-Profile in der halbhohen Duschwand (Bad EG) für sichere Befestigung der Glaswand',
+      'OSB-/Holz-Verstärkungsplatten hinter GKBI neben WC und in der Dusche für spätere Haltegriffe/Klappsitz',
+      'Brüstungshöhe Küchenfenster prüfen, damit 90–92 cm Arbeitsplatte sauber unter das Fenster passt'
+    ],
+    defects: [
+      { title: 'Einfach beplankte oder instabile WC-/Dusch-Vorwand', desc: 'Führt zu Rissen in den Fliesenfugen und wackelnden Glasabtrennungen.' },
+      { title: 'Gipsputz auf feuchtegefährdetem Altbau-Mauerwerk im EG', desc: 'Gips zieht Feuchtigkeit und quillt auf – im EG zwingend Kalk- oder Kalkzementputz verwenden.' }
+    ],
+    requestNote: 'Wichtig: Im Trockenbau-Umfang sind ausdrücklich die Vorwände für beide WCs, die halbhohe Duschwand (mit UA-Profilen) sowie OSB-Verstärkungen für altersgerechte Haltegriffe enthalten.'
+  },
+  {
+    id: 'fliesen',
+    name: 'Fliesen & Abdichtung',
+    shortName: 'Fliesenleger',
+    color: '#6366f1',
+    laborShare: 0.58,
+    baseItems: [
+      { id: 'fl_bader', desc: 'Verbundabdichtung nach DIN 18534 (W2-I / W3-I) & Großformat-Feinsteinzeug (60×60 cm) Bad EG + Bad OG inkl. Silikon-Wartungsfugen', cost: 6400 }
+    ],
+    checklist: [
+      'Flüssigabdichtung (2 Anstriche in Kontrastfarben) inkl. Dichtbändern in Ecken & Manschetten an Rohren',
+      'Rutschhemmung mind. R10/B im bodengleichen Duschbereich (altersgerecht)',
+      'Gefälleestrich/-spachtelung im Duschbereich sauber zur Duschrinne (mind. 1,5–2 %)',
+      'Dauerelastische Silikonfugen als Wartungsfugen sauber abziehen (kein Zementmörtel in Innenecken)'
+    ],
+    defects: [
+      { title: 'Lückenhafte Abdichtung nach DIN 18534 in der Dusche', desc: 'Wasser wandert hinter die Fliesen – besonders im OG (Holzbalkendecke) drohen schwere Bauschäden.' },
+      { title: 'Hohlliegende Großformatfliesen', desc: 'Unzureichendes Buttering-Floating-Verfahren führt zu Rissen bei Belastung.' }
+    ],
+    requestNote: 'Bitte Abdichtung nach DIN 18534 (inkl. Holzbalkendecken-Entkopplung im Bad OG) und rutschhemmende Bodenfliesen (R10/B) separat ausweisen.'
+  },
+  {
+    id: 'schreiner',
+    name: 'Küche, Böden & Türen (Schreiner)',
+    shortName: 'Küche/Schreiner',
+    color: '#b45309',
+    laborShare: 0.32,
+    baseItems: [
+      { id: 'sch_parkett', desc: 'Eichenparkett Wohnküche & Nebenraum (40 m²) vollflächig verklebt auf FBH inkl. Sockelleisten', cost: 4400 },
+      { id: 'sch_tueren', desc: '3× neue Innentüren inkl. Zargen & Drückergarnitur (altersgerecht ≥ 86 cm lichte Breite, schwellenlos)', cost: 2250 },
+      { id: 'sch_egeraete', desc: 'Küchen-Elektrogeräte-Paket (Induktion mit Muldenlüfter, Backofen, Geschirrspüler, Kühlschrank)', cost: 5800 }
+    ],
+    checklist: [
+      'Eichenparkett für Fußbodenheizung zugelassen und vollflächig elastisch verkleben (geringer Wärmedurchlasswiderstand)',
+      'Alle 3 Innentüren schwellenlos und mit mind. 86 cm lichter Durchgangsbreite (altersgerecht)',
+      'Küchen-Aufmaß erst nach Fertigstellung von Putz und Estrich durchführen'
+    ],
+    defects: [
+      { title: 'Parkettverlegung ohne dokumentierte CM-Messung', desc: 'Restfeuchte im Estrich führt zu Schüsseln und Fugenbildung.' },
+      { title: 'Zu schmale Badtür (< 80 cm)', desc: 'Erschwert später die Nutzung mit Rollator oder Pflegehilfe.' }
+    ],
+    requestNote: 'Bitte reine Renovierungs-/Einbauleistungen anbieten (Einbauküche, E-Geräte, Parkett vollflächig verklebt, 3 schwellenlose Innentüren). Lose Möbel sind nicht Teil der Anfrage.'
+  }
+];
+
+// ==================== DEFAULT RISKS ====================
+function getDefaultRisks() {
+  return [
+    { id: 'r1', trade: 'rohbau', title: 'Feuchte / mangelnde Fundamenttiefe im Küchen-Altboden', desc: 'Beim Auskoffern zeigt sich ggf. Bedarf an Unterfangung oder tieferer Schotterschicht.', prob: 40, cost: 2800, status: 'offen' },
+    { id: 'r2', trade: 'rohbau', title: 'Aufwendigere Stahlträger-Auflager am Wanddurchbruch', desc: 'Mauerwerk an den Auflagern muss evtl. mit Betonpolstern verstärkt werden.', prob: 35, cost: 1600, status: 'offen' },
+    { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
+    { id: 'r4', trade: 'elektro', title: 'Altbestand-Leitungen (klassische Nullung) im Nebenraum', desc: 'Zusätzliche Stemmarbeiten und Neuverlegung in angrenzenden Wandbereichen.', prob: 45, cost: 1500, status: 'offen' },
+    { id: 'r5', trade: 'trockenbau', title: 'Lose Putzschichten / schiefe Altbauwände (Mehrverbrauch Kalkputz)', desc: 'Höhere Putzstärken zum Ausgleich unebener Ziegelwände im EG.', prob: 60, cost: 1400, status: 'offen' },
+    { id: 'r6', trade: 'fliesen', title: 'Schadhafte Holzbalken / Fehlboden im Bad OG', desc: 'Nach Öffnen des alten Badbodens im OG müssen ggf. Balkenköpfe oder OSB-Lagen verstärkt werden.', prob: 40, cost: 2400, status: 'offen' },
+    { id: 'r7', trade: 'schreiner', title: 'Lieferzeit-Verzögerung Küche / Sondermaße Türzargen', desc: 'Altbau-Wandstärken erfordern ggf. Sonder-Zargenbreiten.', prob: 30, cost: 900, status: 'offen' }
+  ];
+}
+
+// ==================== DEFAULT SCHEDULE (FRÜHJAHR 2027) ====================
+function getDefaultSchedule() {
+  return [
+    { id: 't1', name: '1. Baustelleneinrichtung, Entkernung & Schürfloch EG', trade: 'rohbau', start: '2027-03-01', duration: 6, status: 'geplant', diy: true },
+    { id: 't2', name: '2. Wanddurchbruch Wohnküche & HEB-Stahlträger', trade: 'rohbau', start: '2027-03-08', duration: 5, status: 'geplant', diy: false },
+    { id: 't3', name: '3. Neuer Bodenaufbau EG (Stand d. Technik) & 4× Kernbohrung Bad EG', trade: 'rohbau', start: '2027-03-15', duration: 7, status: 'geplant', diy: false },
+    { id: 't4', name: '4. Rohinstallation Sanitär (KW/WW/Abwasser & Vorwandgestelle)', trade: 'sanitaer', start: '2027-03-24', duration: 8, status: 'geplant', diy: false },
+    { id: 't5', name: '5. Rohinstallation Elektro & ggf. neuer Zählerschrank', trade: 'elektro', start: '2027-03-29', duration: 7, status: 'geplant', diy: false },
+    { id: 't6', name: '6. Kalkputz EG, Trockenbaudecken & Bad-Vorwände (WCs/Dusche/OSB)', trade: 'trockenbau', start: '2027-04-07', duration: 8, status: 'geplant', diy: false },
+    { id: 't7', name: '7. Fußbodenheizung verlegen & Zementestrich einbringen', trade: 'sanitaer', start: '2027-04-19', duration: 5, status: 'geplant', diy: false },
+    { id: 't8', name: '8. Estrich-Trocknungszeit & FBH-Aufheizprotokoll (21 Tage)', trade: 'rohbau', start: '2027-04-26', duration: 21, status: 'geplant', diy: false },
+    { id: 't9', name: '9. Kellerdeckendämmung & Vorarbeiten (parallel in Eigenleistung)', trade: 'trockenbau', start: '2027-05-03', duration: 10, status: 'geplant', diy: true },
+    { id: 't10', name: '10. Abdichtung DIN 18534 & Fliesenarbeiten Bad EG + OG', trade: 'fliesen', start: '2027-05-18', duration: 10, status: 'geplant', diy: false },
+    { id: 't11', name: '11. Malerarbeiten (Silikatfarbe) & Fensterbänke', trade: 'trockenbau', start: '2027-05-26', duration: 6, status: 'geplant', diy: true },
+    { id: 't12', name: '12. Eichenparkett Wohnküche & Nebenraum (nach CM-Messung)', trade: 'schreiner', start: '2027-06-03', duration: 5, status: 'geplant', diy: false },
+    { id: 't13', name: '13. Feinmontage Sanitär, Elektro & 3 schwellenlose Innentüren', trade: 'sanitaer', start: '2027-06-10', duration: 6, status: 'geplant', diy: false },
+    { id: 't14', name: '14. Küchenmontage, E-Geräte & Endabnahme', trade: 'schreiner', start: '2027-06-18', duration: 5, status: 'geplant', diy: false }
+  ];
+}
+
+// ==================== APPLICATION STATE ====================
+function getDefaultState() {
+  return {
+    activeTab: '2d',
+    activeRoom: 'kueche',
+    variants: getDefaultVariants(),
+    activeVariantId: { kueche: 'k_v1', bad_eg: 'beg_v1', bad_og: 'bog_v1' },
+    layers: { architektur: true, moebel: true, sanitaer: true, elektro: true, schutz: false, fbh: false },
+    brutto: true,
+    puffer: 10,
+    useRiskBuffer: false,
+    nebenraumBoden: true,
+    zaehlerschrank: true,
+    diy: { rohbau: 15, sanitaer: 0, elektro: 0, trockenbau: 20, fliesen: 0, schreiner: 0 },
+    costOverrides: {},
+    customCostItems: [],
+    owner: { name: '', city: 'Pfarrkirchen', phone: '', timeline: 'Frühjahr 2027' },
+    activeTrade: 'rohbau',
+    activeRiskTrade: 'rohbau',
+    quotes: {},
+    checkedItems: {},
+    risks: getDefaultRisks(),
+    expenses: [],
+    trackingFilter: { trade: 'alle', status: 'alle' },
+    schedule: getDefaultSchedule(),
+    mat3d: 'warm',
+    light3d: 'day',
+    showFrontWalls: false
+  };
+}
+
+let state = loadState();
+let selectedObjId = null;
+let activeCatalogCat = 'moebel';
+let modalConfirmCb = null;
+
+function loadState() {
+  const def = getDefaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    const merged = { ...def, ...parsed };
+    merged.layers = { ...def.layers, ...(parsed.layers || {}) };
+    merged.diy = { ...def.diy, ...(parsed.diy || {}) };
+    merged.owner = { ...def.owner, ...(parsed.owner || {}) };
+    if (!merged.owner.timeline || merged.owner.timeline.includes('2026')) {
+      merged.owner.timeline = 'Frühjahr 2027';
+    }
+    // Ensure all rooms exist and append any newly added default variants (V4-V8 / V3-V6)
+    const defVars = getDefaultVariants();
+    merged.variants = merged.variants || {};
+    ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+      if (!Array.isArray(merged.variants[rid]) || !merged.variants[rid].length) {
+        merged.variants[rid] = defVars[rid];
+      } else {
+        const existingIds = new Set(merged.variants[rid].map(v => v.id));
+        defVars[rid].forEach(dv => {
+          if (!existingIds.has(dv.id)) merged.variants[rid].push(dv);
+        });
+      }
+      if (!merged.activeVariantId || !merged.variants[rid].some(v => v.id === merged.activeVariantId[rid])) {
+        merged.activeVariantId = merged.activeVariantId || {};
+        merged.activeVariantId[rid] = merged.variants[rid][0].id;
+      }
+    });
+    // Einmaliges Update der Eckbank-Varianten V2, V4 und V6 bei bestehendem localStorage
+    if (!merged._eckbankMigV1) {
+      ['k_v2', 'k_v4', 'k_v6'].forEach(vid => {
+        const defV = defVars.kueche.find(v => v.id === vid);
+        const idx = merged.variants.kueche.findIndex(v => v.id === vid);
+        if (defV && idx !== -1) merged.variants.kueche[idx] = defV;
+      });
+      merged._eckbankMigV1 = true;
+    }
+    // Einmaliges Planungs- & Barrierefreiheits-Update aller Standard-Varianten inkl. Stichpunkt-Steckbriefen
+    if (!merged._variantsPlanCheckV2) {
+      ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+        defVars[rid].forEach(defV => {
+          const idx = merged.variants[rid].findIndex(v => v.id === defV.id);
+          if (idx !== -1) merged.variants[rid][idx] = defV;
+          else merged.variants[rid].push(defV);
+        });
+      });
+      merged._variantsPlanCheckV2 = true;
+    }
+    return merged;
+  } catch (e) {
+    console.warn('Fehler beim Laden aus localStorage, nutze Standard:', e);
+    return def;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const el = document.getElementById('autosave-status');
+    if (el) {
+      const now = new Date();
+      el.textContent = 'Lokal gespeichert • ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+  } catch (e) {
+    console.warn('localStorage speichern fehlgeschlagen:', e);
+  }
+}
+
+// ==================== HELPERS & MODAL ====================
+function escHTML(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtEUR(val) {
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(Number(val) || 0));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+}
+
+function openModal({ title, body, inputVal, okText, onConfirm }) {
+  document.getElementById('modal-title').textContent = title || 'Hinweis';
+  document.getElementById('modal-body').textContent = body || '';
+  const inp = document.getElementById('modal-input');
+  if (inputVal !== undefined) {
+    inp.value = inputVal;
+    inp.classList.remove('hidden');
+  } else {
+    inp.classList.add('hidden');
+  }
+  document.getElementById('modal-ok').textContent = okText || 'OK';
+  modalConfirmCb = onConfirm || null;
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+  if (inputVal !== undefined) setTimeout(() => inp.focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+  modalConfirmCb = null;
+}
+
+function confirmModal() {
+  const inp = document.getElementById('modal-input');
+  const val = !inp.classList.contains('hidden') ? inp.value : undefined;
+  const cb = modalConfirmCb;
+  closeModal();
+  if (typeof cb === 'function') cb(val);
+}
+
+function getActiveVariant(roomId) {
+  const rid = roomId || state.activeRoom;
+  const list = state.variants[rid] || [];
+  const activeId = state.activeVariantId[rid];
+  return list.find(v => v.id === activeId) || list[0];
+}
+
+function getTradeDef(id) {
+  return TRADE_DEFINITIONS.find(t => t.id === id) || TRADE_DEFINITIONS[0];
+}
+

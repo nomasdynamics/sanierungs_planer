@@ -1,0 +1,17 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# Local backups exported during testing
+*.backup.json
+
+# Optional local tooling
+node_modules/
+.vscode/settings.local.json
