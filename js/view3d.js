@@ -1245,7 +1245,7 @@ function build3DScene() {
           }
         }
       } else {
-        // Kochinsel: Induktionskochfeld mit zentralem Muldenlüfter + Barhocker
+        // Kochinsel: Induktionskochfeld mit zentralem Muldenlüfter (ohne Barhocker)
         addBox(0.80, 0.016, 0.52, matMetalDark, cx, oh + 0.009, cz);
         // Muldenlüfter-Gitter in der Mitte
         addBox(0.14, 0.019, 0.36, matChrome, cx, oh + 0.011, cz, false);
@@ -1261,18 +1261,6 @@ function build3DScene() {
             scene3D.add(ring);
           });
         });
-
-        // Barhocker auf der Südseite (falls frei)
-        const stools = Math.max(2, Math.floor(ow / 0.72));
-        for (let s = 0; s < stools; s++) {
-          const sx = cx - ow / 2 + (s + 0.5) * (ow / stools);
-          const sz = cz + od / 2 + 0.22;
-          addBox(0.36, 0.045, 0.36, warm ? matWood : matMetalDark, sx, 0.65, sz);
-          addBox(0.34, 0.16, 0.035, warm ? matWood : matMetalDark, sx, 0.75, sz + 0.16);
-          addBox(0.038, 0.63, 0.038, matMetalDark, sx, 0.315, sz);
-          addBox(0.26, 0.02, 0.26, matMetalDark, sx, 0.20, sz, false);
-          addBox(0.32, 0.018, 0.32, matMetalDark, sx, 0.012, sz, false);
-        }
       }
     } else if (o.type === 'waschturm') {
       // Detaillierter Waschturm: Waschmaschine (unten) + Zwischenbaurahmen + Wäschetrockner (oben)

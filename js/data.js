@@ -82,7 +82,7 @@ const NON_RENOVATION_TYPES = new Set([
 const CATALOG = [
   // Küche & Möbel
   { type: 'zeile_top', cat: 'moebel', name: 'Küchenzeile (Unterschränke)', w: 240, d: 60, h: 90, cost: 3400, trade: 'schreiner' },
-  { type: 'insel', cat: 'moebel', name: 'Kücheninsel mit Barhockern', w: 220, d: 95, h: 90, cost: 4200, trade: 'schreiner' },
+  { type: 'insel', cat: 'moebel', name: 'Kücheninsel / Kochinsel', w: 220, d: 95, h: 90, cost: 4200, trade: 'schreiner' },
   { type: 'hochschrank', cat: 'moebel', name: 'Hochschrankwand (BO/KS/Vorrat)', w: 60, d: 240, h: 220, cost: 4600, trade: 'schreiner' },
   { type: 'eckbank', cat: 'moebel', name: 'Eckbank (L-Schenkel)', w: 180, d: 60, h: 85, cost: 0, trade: 'schreiner', nonRenovation: true },
   { type: 'esstisch', cat: 'moebel', name: 'Esstisch Eiche (1,80 m)', w: 100, d: 180, h: 76, cost: 0, trade: 'schreiner', nonRenovation: true },
@@ -152,7 +152,7 @@ function getDefaultVariants() {
         objects: [
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
           mkObj('hochschrank', 5, 70, { w: 60, d: 240, name: 'Hochschrankwand (BO/KS auf Griffhöhe)' }),
-          mkObj('insel', 190, 185, { w: 190, d: 90, name: 'Kochinsel mit Barhockern' }),
+          mkObj('insel', 190, 185, { w: 190, d: 90, name: 'Kochinsel' }),
           mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche (1,80 m)' }),
           mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
@@ -224,7 +224,7 @@ function getDefaultVariants() {
           mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord' }),
           mkObj('hochschrank', 5, 70, { w: 60, d: 210, name: 'Hochschrankwand West' }),
           mkObj('zeile_top', 335, 65, { w: 60, d: 160, name: 'Arbeitszeile Ost' }),
-          mkObj('insel', 190, 225, { w: 205, d: 85, name: 'Halbinsel mit Theke' }),
+          mkObj('insel', 190, 225, { w: 205, d: 85, name: 'Arbeits-Halbinsel' }),
           mkObj('eckbank', 340, 350, { w: 55, d: 180, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('eckbank', 205, 475, { w: 135, d: 55, rot: 180, name: 'L-Eckbank (Schenkel Süd)' }),
           mkObj('esstisch', 205, 365, { w: 125, d: 100, name: 'Esstisch Eiche' }),
@@ -316,7 +316,7 @@ function getDefaultVariants() {
         objects: [
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
           mkObj('hochschrank', 5, 70, { w: 60, d: 220, name: 'Hochschrankwand (BO/KS/Vorrat)' }),
-          mkObj('insel', 190, 165, { w: 195, d: 85, name: 'Kochinsel mit Theke' }),
+          mkObj('insel', 190, 165, { w: 195, d: 85, name: 'Kochinsel' }),
           mkObj('eckbank', 195, 320, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
           mkObj('eckbank', 340, 320, { w: 55, d: 205, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('esstisch', 195, 385, { w: 135, d: 125, name: 'Großer Esstisch Eiche' }),
@@ -936,6 +936,19 @@ function loadState() {
         merged.activeVariantId.bad_og = merged.variants.bad_og[0].id;
       }
       merged._badOgReworkV6 = true;
+    }
+    // Einmaliges Update: Keine Barhocker in keiner Variante (Bezeichnungen bereinigen)
+    if (!merged._noBarhockerMigV7) {
+      ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+        (merged.variants[rid] || []).forEach(v => {
+          (v.objects || []).forEach(o => {
+            if (typeof o.name === 'string' && /barhocker/i.test(o.name)) {
+              o.name = o.name.replace(/\s*mit\s+Barhockern/i, '').trim() || 'Kochinsel';
+            }
+          });
+        });
+      });
+      merged._noBarhockerMigV7 = true;
     }
     return merged;
   } catch (e) {
