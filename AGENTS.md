@@ -1,0 +1,49 @@
+---
+description: Projektregeln für BauPlaner – automatische Dokumentation aller Benutzer-Anforderungen im Pflichtenheft und Anti-Regressions-Leitlinien.
+---
+
+# Projektregeln: BauPlaner • Sanierung / Altersgerechter Umbau
+
+## 1. Automatische Dokumentation von Anforderungen (Pflicht!)
+
+Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktionsidee, Design-Vorgabe, fachliche Änderung, Einschränkung oder Fehlerkorrektur** formuliert, gilt verbindlich:
+
+1. **Sofort im Pflichtenheft festhalten:**
+   - Trage die Anforderung direkt in [pflichtenheft_alle_gesammelten_anforderungen_bauplaner.md](./pflichtenheft_alle_gesammelten_anforderungen_bauplaner.md) im passenden fachlichen Abschnitt (Abschnitt 1–9) als Checklistenpunkt ein:
+     - `- [ ] ...` solange die Anforderung noch offen / nur besprochen ist
+     - `- [x] ...` erst nachdem sie im Code umgesetzt und geprüft wurde
+2. **Chronologisches Protokoll pflegen (Abschnitt 10):**
+   - Ergänze für jede neue, geänderte oder verworfene Anforderung eine neue Zeile in der Tabelle **„10. Änderungs- & Anforderungsprotokoll“** am Ende von `pflichtenheft_alle_gesammelten_anforderungen_bauplaner.md` mit:
+     - **Datum** (`YYYY-MM-DD`)
+     - **Bereich** (z. B. `2D`, `3D`, `Kosten`, `Handwerker`, `Risiken`, `Tracking`, `Gantt`, `Deployment`, `Architektur`)
+     - **Anforderung / Entscheidung** (präzise Formulierung des Benutzerwunsches)
+     - **Status** (`Offen`, `Umgesetzt`, `Geändert`, `Verworfen`)
+3. **Konflikte mit älteren Anforderungen sichtbar machen:**
+   - Wenn eine neue Anforderung eine bestehende Vorgabe ändert oder ersetzt, aktualisiere den bestehenden Punkt im Pflichtenheft und dokumentiere die Änderung explizit in Abschnitt 10 (nicht stillschweigend überschreiben).
+4. **Auch bei reinen Planungs- oder Wunsch-Nachrichten:**
+   - Selbst wenn der Benutzer nur eine Idee oder Anforderung nennt, ohne sofort eine Code-Änderung zu verlangen („merk dir …“, „später möchte ich …“, „wir brauchen auch …“), halte sie sofort als `- [ ]` im Pflichtenheft und als `Offen` in Abschnitt 10 fest und bestätige kurz, dass sie notiert wurde.
+5. **Ausnahmen (nicht protokollieren):**
+   - Reine Verständnisfragen ohne Anforderungscharakter (z. B. „Wie funktioniert …?“) müssen nicht ins Pflichtenheft eingetragen werden.
+
+---
+
+## 2. Architektur- & Anti-Regressions-Regeln
+
+- **Kein Build-Zwang:** Die App bleibt direkt über `index.html` (HTML/CSS/JS, Tailwind CSS, Three.js) lauffähig.
+- **Modulare Dateistruktur beibehalten:**
+  - `index.html` (Markup & Layout)
+  - `css/styles.css` (Styling & Print-CSS)
+  - `js/data.js` (Stammdaten, Räume, Katalog, Varianten, Gewerke, State, Helpers)
+  - `js/plan2d.js` (Tab 1: 2D-Grundriss)
+  - `js/view3d.js` (Tab 2: Three.js 3D-Ansicht)
+  - `js/costs.js` (Tabs 3–6: Kostenschätzung, Druck/PDF, Handwerker, Risiken, Kostennachverfolgung)
+  - `js/gantt.js` (Tab 7: Ablaufplan / Gantt-Chart)
+  - `js/app.js` (Navigation, Raum-/Varianten-Steuerung, Import/Export, Boot)
+- **Keine literalen `</head>`-, `</body>`- oder `</script>`-Tags in JS-Strings:** Immer aufteilen (z. B. `'<' + '/body>'`).
+- **Zwingende 3D- & Fach-Vorgaben niemals brechen:**
+  - Bad EG & OG: Halbhohe Duschwand (inkl. Ablage) und WC-Vorwandkasten (inkl. Ablage & 2-Tasten-Drückerplatte) immer in **reinem Weiß (`#ffffff`)** – auch im Modus *„Warm mit Eiche“*.
+  - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard.
+  - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
+  - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.
+  - Kostenkalkulation: Lose Möbel (`sofa`, `esstisch`, `eckbank`, `couchtisch`, `lowboard`, `sitzbank`), `kaminofen` sowie Leuchten/Accessoires bleiben in 2D/3D sichtbar, fließen aber nicht in die Renovierungskosten ein.
+- **Saubere Git-Commits:** Nach abgeschlossenen Änderungen Syntax prüfen (`node --check js/*.js`), das Pflichtenheft mitaktualisieren und sauber committen.

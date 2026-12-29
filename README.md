@@ -25,7 +25,8 @@ sanierung_uga/
 │   ├── costs.js                                         # Tab 3–6: Kostenschätzung, Druck/PDF, Handwerker & Angebote, Risiken, Kostentracking
 │   ├── gantt.js                                         # Tab 7: Interaktives Gantt-Chart (Maus & Touch) & Phasen-Tabelle
 │   └── app.js                                           # Navigation, Raum-/Varianten-Steuerung, JSON/CSV-Import/Export & Boot
-├── pflichtenheft_alle_gesammelten_anforderungen_bauplaner.md  # Fachliches Pflichtenheft & Checkliste
+├── AGENTS.md                                            # Projektregeln (automatische Dokumentation neuer Anforderungen & Anti-Regressions-Regeln)
+├── pflichtenheft_alle_gesammelten_anforderungen_bauplaner.md  # Fachliches Pflichtenheft, Checkliste & Änderungsprotokoll
 └── bauplaner_sanierung_altersgerechter_umbau.html       # Ursprüngliche Monolith-Basisversion (Archiv)
 ```
 

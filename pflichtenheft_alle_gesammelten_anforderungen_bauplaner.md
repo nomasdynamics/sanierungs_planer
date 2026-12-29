@@ -106,3 +106,14 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 1. **Keine literalen `</head>`- oder `</body>`-Tags in JavaScript-Strings** (z. B. beim HTML-Druckexport) – immer aufteilen wie `'<' + '/body>'`, sonst brechen HTML-Parser oder Live-Reload-Skripte den `<script>`-Block ab.
 2. **Code in VS Code aufteilen:** Statt einer 1.600-Zeilen-Monolithdatei am besten in `index.html` + separate Dateien (`js/data.js`, `js/plan2d.js`, `js/view3d.js`, `js/costs.js`, `js/gantt.js`) splitten – dann zerstört eine 3D-Änderung nie wieder den 2D-Editor oder die Druckfunktion.
 3. **Git-Commits nach jedem abgehakten Abschnitt:** Zuerst die stabile alte Basisversion committen, dann Abschnitt für Abschnitt aus diesem Pflichtenheft abarbeiten und nach jedem erfolgreichen Test im Browser committen.
+
+---
+
+## 10. Änderungs- & Anforderungsprotokoll
+
+Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den obigen Abschnitten als auch chronologisch in dieser Tabelle festgehalten (gesteuert über `AGENTS.md`).
+
+| Datum | Bereich | Anforderung / Entscheidung | Status |
+| :--- | :--- | :--- | :--- |
+| 2026-12-29 | Architektur | Projekt in modulare Struktur (`index.html`, `css/styles.css`, `js/*.js`) ohne Build-Zwang überführt und alle offenen Pflichtenheft-Punkte umgesetzt. | Umgesetzt |
+| 2026-12-29 | Prozess | Automatische textuelle Dokumentation aller künftigen Chat-Anforderungen im Pflichtenheft inkl. Änderungsprotokoll über `AGENTS.md` eingerichtet. | Umgesetzt |
