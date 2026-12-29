@@ -85,7 +85,7 @@ const CATALOG = [
   // Sanitär
   { type: 'dusche', cat: 'sanitaer', name: 'Walk-In Dusche (bodengleich)', w: 120, d: 100, h: 215, cost: 2650, trade: 'sanitaer' },
   { type: 'dusche_eck', cat: 'sanitaer', name: 'Eckdusche (90×90 cm)', w: 90, d: 90, h: 210, cost: 1950, trade: 'sanitaer' },
-  { type: 'halbhohe_mauer', cat: 'sanitaer', name: 'Halbhohe Duschwand + Glas', w: 15, d: 115, h: 205, cost: 980, trade: 'sanitaer' },
+  { type: 'halbhohe_mauer', cat: 'sanitaer', name: 'Halbhohe Duschwand + Glas', w: 115, d: 15, h: 205, cost: 980, trade: 'sanitaer' },
   { type: 'wanne', cat: 'sanitaer', name: 'Badewanne (170×75 cm)', w: 170, d: 75, h: 58, cost: 2200, trade: 'sanitaer' },
   { type: 'waschtisch', cat: 'sanitaer', name: 'Waschtisch + Unterschrank (90 cm)', w: 50, d: 90, h: 85, cost: 1450, trade: 'sanitaer' },
   { type: 'doppelwaschtisch', cat: 'sanitaer', name: 'Doppelwaschtisch (140 cm)', w: 50, d: 140, h: 85, cost: 2350, trade: 'sanitaer' },
@@ -330,14 +330,14 @@ function getDefaultVariants() {
         name: 'V1: Walk-In Dusche & halbhohe Wand (Favorit)',
         breakthrough: false,
         bullets: [
-          'Bodengleiche Walk-In-Dusche (115×125 cm) ohne Stolperkante – ideal für Pflege oder Duschsitz.',
-          'Weiße halbhohe Trennwand (UA-Profile) schützt WC/Waschtisch vor Spritzwasser & lässt Tageslicht durch.',
+          'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – ideal für Pflege oder Duschsitz.',
+          'Weiße halbhohe Trennwand (parallel zum Nordfenster, UA-Profile) trennt Dusche & WC sauber ab und lässt Tageslicht frei einfallen.',
           'Über 140 cm freie Bewegungsfläche in der Raummitte; Tür und Fenster bleiben komplett unverbaut.'
         ],
         objects: [
-          mkObj('dusche', 150, 5, { w: 115, d: 125, name: 'Walk-In Dusche (bodengleich)' }),
-          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 115, name: 'Halbhohe Duschwand + Glas' }),
-          mkObj('wand_wc', 207, 170, { w: 58, d: 45, rot: 0, name: 'Wand-WC (Vorwand Ost + OSB)' }),
+          mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
+          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
+          mkObj('wand_wc', 207, 175, { w: 58, d: 45, rot: 0, name: 'Wand-WC (Vorwand Ost + OSB)' }),
           mkObj('waschtisch', 5, 110, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
           mkObj('hthk', 5, 20, { w: 12, d: 60 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
@@ -350,14 +350,14 @@ function getDefaultVariants() {
         name: 'V2: Altersgerecht Plus (Dusch-WC & Stauraum)',
         breakthrough: false,
         bullets: [
-          'Komfort-Dusch-WC (inkl. 230V-Anschluss in der Vorwand) für maximale Selbstständigkeit im Alter.',
+          'Komfort-Dusch-WC (inkl. 230V-Anschluss in der Vorwand) durch halbhohe Wand parallel zum Fenster sauber von der Dusche abgetrennt.',
           'Griffgünstiger Bad-Hochschrank an der Westwand für Handtücher & Pflegeutensilien ohne Bücken.',
           'Handtuchheizkörper optimal zwischen Tür und Kamin platziert – kurze Wege aus der Dusche.'
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
-          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 110 }),
-          mkObj('dusch_wc', 205, 170, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht)' }),
+          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
+          mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht)' }),
           mkObj('waschtisch', 5, 115, { w: 50, d: 95 }),
           mkObj('einbauschrank', 5, 15, { w: 38, d: 75, name: 'Bad-Hochschrank' }),
           mkObj('hthk', 140, 293, { w: 60, d: 12 }),
@@ -371,13 +371,13 @@ function getDefaultVariants() {
         breakthrough: false,
         bullets: [
           'Großzügiger 1,35 m Doppelwaschtisch für entspannte gleichzeitige Nutzung durch zwei Personen.',
-          'Bodengleiche Walk-In-Dusche mit komfortablem Einstieg (≥ 95 cm) und Tageslicht vom Nordfenster.',
+          'Bodengleiche Walk-In-Dusche mit freiem Einstieg von Westen und Trennwand parallel zum Nordfenster zum WC.',
           'Klare Trennung von Nass- und Trockenzone bei vollständig freiem Türschwenkbereich.'
         ],
         objects: [
-          mkObj('dusche', 150, 5, { w: 115, d: 125 }),
-          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 115 }),
-          mkObj('wand_wc', 207, 170, { w: 58, d: 45 }),
+          mkObj('dusche', 150, 5, { w: 115, d: 120 }),
+          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
+          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
           mkObj('doppelwaschtisch', 5, 80, { w: 50, d: 135, name: 'Doppelwaschtisch (135 cm)' }),
           mkObj('hthk', 140, 293, { w: 60, d: 12 }),
           mkObj('led_spot', 125, 155, { name: 'Decken-LED IP44' }),
@@ -390,13 +390,13 @@ function getDefaultVariants() {
         breakthrough: false,
         bullets: [
           'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
-          'Waschtisch geschickt in der Nische zwischen Tür und Kamin platziert – Tür schwenkt komplett frei.',
+          'Halbhohe Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
           'Hoher Wohn- und Wiederverkaufswert durch vollwertiges Komfortbad im Erdgeschoss.'
         ],
         objects: [
           mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
           mkObj('dusche', 160, 5, { w: 105, d: 105, name: 'Walk-In Dusche (105×105)' }),
-          mkObj('halbhohe_mauer', 145, 5, { w: 15, d: 95 }),
+          mkObj('halbhohe_mauer', 160, 110, { w: 105, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
           mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
           mkObj('waschtisch', 130, 255, { w: 80, d: 48, name: 'Waschtisch Süd-Nische (80 cm)' }),
           mkObj('hthk', 5, 185, { w: 12, d: 50 }),
@@ -429,13 +429,13 @@ function getDefaultVariants() {
         breakthrough: false,
         bullets: [
           'Wäschewaschen ohne Kellertreppe: Integrierter Waschturm (WM/Trockner) direkt im EG-Bad.',
-          'Kurze Wasser- und Abwasseranschlüsse bündeln alle Nassgeräte wirtschaftlich im selben Raum.',
+          'Kurze Wasser- und Abwasseranschlüsse; Duschwand parallel zum Nordfenster trennt Dusche & WC sauber ab.',
           'Volle Walk-In-Dusche (115×120 cm) und über 130 cm Bewegungsfläche bleiben erhalten.'
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120 }),
-          mkObj('halbhohe_mauer', 135, 5, { w: 15, d: 110 }),
-          mkObj('wand_wc', 207, 170, { w: 58, d: 45 }),
+          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
+          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
           mkObj('waschtisch', 5, 120, { w: 50, d: 95 }),
           mkObj('waschturm', 5, 15, { w: 65, d: 65, name: 'Waschturm (WM/Trockner)' }),
           mkObj('hthk', 140, 293, { w: 60, d: 12 }),
@@ -819,6 +819,14 @@ function loadState() {
         });
       });
       merged._variantsPlanCheckV2 = true;
+    }
+    // Einmaliges Update der Duschwand-Ausrichtung im Bad EG (parallel zum Nordfenster, trennt Dusche vom WC)
+    if (!merged._badEgShowerWallV3) {
+      defVars.bad_eg.forEach(defV => {
+        const idx = merged.variants.bad_eg.findIndex(v => v.id === defV.id);
+        if (idx !== -1) merged.variants.bad_eg[idx] = defV;
+      });
+      merged._badEgShowerWallV3 = true;
     }
     return merged;
   } catch (e) {

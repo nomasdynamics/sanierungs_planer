@@ -30,7 +30,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **Planerisch geprüfte Varianten (altersgerecht / DIN 18040):**
   - **Keine Planungsfehler:** Keine Möbel/Kaminöfen in Türschwenkbereichen, keine Hochschränke oder Duschen vor Fenstern, Durchgänge ≥ 120 cm (bzw. 150 cm Wendekreis in Rollstuhl-Varianten).
   - **Wohnküche EG (8 Varianten, V1–V8):** Insel-Wohnküche, L-Küche mit **L-Eckbank**, Wohnküche mit ebenerdiger Hauswirtschaft (WM/TR), U-Küche mit Halbinsel & **L-Eckbank**, rollstuhlgerechter Zweizeiler (DIN 18040), getrennte Räume **ohne Wanddurchbruch** + **L-Eckbank**, große Kochinsel + Kamin-Lounge, Kochinsel + große **L-Eckbank** & Kamin-Stube.
-  - **Bad EG (6 Varianten, V1–V6):** Walk-In + halbhohe Wand, Altersgerecht Plus (Dusch-WC & Hochschrank), Doppelwaschtisch, Vollbad (Badewanne + Walk-In kollisionsfrei), rollstuhlgerecht nach DIN 18040 (150 cm Wendekreis), Bad mit Waschturm.
+  - **Bad EG (6 Varianten, V1–V6):** Walk-In + halbhohe Wand (falls vorhanden, immer **parallel zum Nordfenster** zwischen Dusche und WC), Altersgerecht Plus (Dusch-WC & Hochschrank), Doppelwaschtisch, Vollbad (Badewanne + Walk-In kollisionsfrei), rollstuhlgerecht nach DIN 18040 (150 cm Wendekreis), Bad mit Waschturm.
   - **Bad OG (6 Varianten, V1–V6):** Kompakt-Eckdusche, breite Walk-In Süd (fensterschonend), Walk-In mit weißer Trennwand & ESG-Glas, Komfort mit Dusch-WC & Wäscheschrank, Funktionsbad mit Waschturm, Gäste-/Komfortbad mit Eichen-Sitzbank unterm Fenster.
 - [x] **Planungs-Steckbrief (Stichpunkte):** Zu jeder Variante ein kurzer 3-Punkte-Steckbrief, der die planerischen und altersgerechten Vorteile erklärt (angezeigt in Tab 1 und Tab 2).
 
@@ -48,7 +48,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
   - **HEB-Doppel-T-Stahlträger** am Wanddurchbruch (mit Wandpfeilern) bzw. geschlossene Trennwand mit Türzarge, wenn Durchbruch deaktiviert ist.
   - Umlaufende Sockelleisten und Kaminblock im Bad EG.
 - [x] **Zwingende Einzel-Wünsche (oft von Regressionen betroffen!):**
-  - [x] **Bad EG & Bad OG – Duschwand:** Halbhohe Duschwand inkl. oberer Ablage in **reinem Weiß (`#ffffff`)** (auch im Holzoptik-Modus) + ESG-Glasaufsatz.
+  - [x] **Bad EG & Bad OG – Duschwand:** Halbhohe Duschwand inkl. oberer Ablage in **reinem Weiß (`#ffffff`)** (auch im Holzoptik-Modus) + ESG-Glasaufsatz. Im **Bad EG (UG)** verläuft die Duschwand – falls vorhanden – zwingend **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
   - [x] **Bad EG & Bad OG – WC-Vorwandkasten („Klokasten“):** Ebenfalls in **reinem Weiß (`#ffffff`)** inkl. Ablage und 2-Tasten-Drückerplatte.
   - [x] **Wohnküche – KEIN Fernseher:** Lowboard / Sideboard ohne TV (z. B. Vase, Bücher, Tischleuchte).
   - [x] **Holzoptik („Warm mit Eiche“) – Holztisch:** Großer Esstisch (und Couchtisch) mit **massiven Eichenholz-Beinen** (und Holz-Zarge) statt schwarzer Metallbeine.
@@ -117,3 +117,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | :--- | :--- | :--- | :--- |
 | 2026-12-29 | Architektur | Projekt in modulare Struktur (`index.html`, `css/styles.css`, `js/*.js`) ohne Build-Zwang überführt und alle offenen Pflichtenheft-Punkte umgesetzt. | Umgesetzt |
 | 2026-12-29 | Prozess | Automatische textuelle Dokumentation aller künftigen Chat-Anforderungen im Pflichtenheft inkl. Änderungsprotokoll über `AGENTS.md` eingerichtet. | Umgesetzt |
+| 2026-12-29 | 2D / 3D | Bad EG (UG): Falls eine Dusche eine Trennwand hat, verläuft diese parallel zum Nordfenster (West–Ost) und trennt die Dusche vom WC ab (umgesetzt in V1, V2, V3, V4, V6 inkl. localStorage-Migration). | Umgesetzt |

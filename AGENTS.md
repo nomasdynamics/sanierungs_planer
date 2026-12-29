@@ -42,6 +42,7 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
 - **Keine literalen `</head>`-, `</body>`- oder `</script>`-Tags in JS-Strings:** Immer aufteilen (z. B. `'<' + '/body>'`).
 - **Zwingende 3D- & Fach-Vorgaben niemals brechen:**
   - Bad EG & OG: Halbhohe Duschwand (inkl. Ablage) und WC-Vorwandkasten (inkl. Ablage & 2-Tasten-Drückerplatte) immer in **reinem Weiß (`#ffffff`)** – auch im Modus *„Warm mit Eiche“*.
+  - Bad EG (UG): Falls eine Dusche eine Trennwand (`halbhohe_mauer`) hat, verläuft sie immer **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
   - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard.
   - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
   - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.
