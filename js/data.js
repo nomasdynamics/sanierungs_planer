@@ -110,8 +110,7 @@ const CATALOG = [
   { type: 'induktion', cat: 'elektro', name: 'Herdanschluss 400V (Induktion)', w: 30, d: 30, h: 10, cost: 280, trade: 'elektro' },
   { type: 'steckdose', cat: 'elektro', name: 'Doppelsteckdose (16A)', w: 20, d: 20, h: 10, cost: 110, trade: 'elektro' },
   { type: 'schalter', cat: 'elektro', name: 'Lichtschalter / Dimmer', w: 18, d: 18, h: 10, cost: 95, trade: 'elektro' },
-  { type: 'led_spot', cat: 'elektro', name: 'LED-Deckenauslass / Spotgruppe', w: 24, d: 24, h: 10, cost: 190, trade: 'elektro' },
-  { type: 'lan_dose', cat: 'elektro', name: 'Netzwerkdose (Cat7)', w: 18, d: 18, h: 10, cost: 140, trade: 'elektro' }
+  { type: 'led_spot', cat: 'elektro', name: 'LED-Deckenauslass / Spotgruppe', w: 24, d: 24, h: 10, cost: 190, trade: 'elektro' }
 ];
 
 function getCatDef(type) {
@@ -162,8 +161,7 @@ function getDefaultVariants() {
           mkObj('induktion', 270, 215, { name: '400V Kochinsel' }),
           mkObj('led_spot', 275, 225, { name: 'Pendel-Auslass Insel' }),
           mkObj('led_spot', 245, 415, { name: 'Deckenauslass Esstisch' }),
-          mkObj('steckdose', 10, 340, { name: 'Doppelsteckdose Wand' }),
-          mkObj('lan_dose', 360, 760, { name: 'Netzwerkdose Wohnbereich' })
+          mkObj('steckdose', 10, 340, { name: 'Doppelsteckdose Wand' })
         ]
       },
       {
@@ -187,8 +185,7 @@ function getDefaultVariants() {
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
           mkObj('induktion', 280, 20, { name: '400V Wandzeile' }),
           mkObj('led_spot', 255, 330, { name: 'Deckenauslass Esstisch' }),
-          mkObj('steckdose', 10, 320),
-          mkObj('lan_dose', 360, 750)
+          mkObj('steckdose', 10, 320)
         ]
       },
       {
@@ -236,8 +233,7 @@ function getDefaultVariants() {
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
           mkObj('induktion', 275, 255, { name: '400V Halbinsel' }),
-          mkObj('led_spot', 260, 410, { name: 'Deckenauslass Eckbank' }),
-          mkObj('lan_dose', 360, 760)
+          mkObj('led_spot', 260, 410, { name: 'Deckenauslass Eckbank' })
         ]
       },
       {
@@ -282,8 +278,7 @@ function getDefaultVariants() {
           mkObj('couchtisch', 155, 720),
           mkObj('lowboard', 130, 945, { w: 180, d: 45 }),
           mkObj('induktion', 240, 20),
-          mkObj('led_spot', 265, 385, { name: 'Deckenauslass Esstisch' }),
-          mkObj('lan_dose', 360, 760)
+          mkObj('led_spot', 265, 385, { name: 'Deckenauslass Esstisch' })
         ]
       },
       {
@@ -306,8 +301,7 @@ function getDefaultVariants() {
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
           mkObj('induktion', 260, 220, { name: '400V Kochinsel' }),
           mkObj('led_spot', 265, 230, { name: 'Pendel-Auslass Insel' }),
-          mkObj('led_spot', 240, 415, { name: 'Deckenauslass Esstisch' }),
-          mkObj('lan_dose', 360, 760)
+          mkObj('led_spot', 240, 415, { name: 'Deckenauslass Esstisch' })
         ]
       },
       {
@@ -332,8 +326,7 @@ function getDefaultVariants() {
           mkObj('lowboard', 130, 945, { w: 175, d: 45, name: 'Sideboard Süd' }),
           mkObj('induktion', 275, 195, { name: '400V Kochinsel' }),
           mkObj('led_spot', 280, 200, { name: 'Pendel-Auslass Insel' }),
-          mkObj('led_spot', 255, 445, { name: 'Deckenauslass Eckbank' }),
-          mkObj('lan_dose', 360, 760, { name: 'Netzwerkdose Wohnbereich' })
+          mkObj('led_spot', 255, 445, { name: 'Deckenauslass Eckbank' })
         ]
       }
     ],
@@ -915,6 +908,15 @@ function loadState() {
         if (idx !== -1) merged.variants.bad_eg[idx] = defV;
       });
       merged._badEgWaschturmV4 = true;
+    }
+    // Einmaliges Update: Alle LAN/Netzwerkdosen entfernen (kein LAN gewünscht)
+    if (!merged._noLanMigV5) {
+      ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+        (merged.variants[rid] || []).forEach(v => {
+          v.objects = (v.objects || []).filter(o => o.type !== 'lan_dose');
+        });
+      });
+      merged._noLanMigV5 = true;
     }
     return merged;
   } catch (e) {

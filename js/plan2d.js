@@ -1107,7 +1107,6 @@ function draw2DObject(ctx, o, tx, ty, ts) {
     if (o.type === 'induktion') { color = '#a21caf'; lbl = '400V'; }
     else if (o.type === 'schalter') { color = '#d97706'; lbl = 'S'; }
     else if (o.type === 'led_spot') { color = '#eab308'; lbl = 'LED'; }
-    else if (o.type === 'lan_dose') { color = '#7c3aed'; lbl = 'LAN'; }
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
@@ -1284,8 +1283,6 @@ function draw2DElectricalRoutes(ctx, room, objs, tx, ty, ts) {
       ctx.strokeStyle = '#a21caf'; ctx.setLineDash([]);
     } else if (o.type === 'schalter' || o.type === 'led_spot') {
       ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 3]);
-    } else if (o.type === 'lan_dose') {
-      ctx.strokeStyle = '#7c3aed'; ctx.setLineDash([2, 3]);
     } else {
       ctx.strokeStyle = '#f97316'; ctx.setLineDash([]);
     }

@@ -23,7 +23,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
   - Architektur & Wände (inkl. Bemaßung, Fenster, Türschwenkbereiche, HEB-Stahlträger, Kamin)
   - Küche & Möbel
   - Sanitär & Leitungen (KW DN 15, WW DN 15, Abwasser DN 50/100)
-  - Elektro & Geräte-Anschlüsse (400V, 16A, Schaltleitung, Cat7/LAN)
+  - Elektro & Geräte-Anschlüsse (400V, 16A, Schaltleitung – **kein LAN/Cat7**)
   - Schutzbereiche im Bad nach VDE 0100-701 (Zone 1 & 2)
   - Fußbodenheizung (Heizkreise)
 - [x] **TGA-Planlegende** unter dem Grundriss.
@@ -124,3 +124,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | 2D / 3D | Bad EG (unten): Waschturm (Waschmaschine + Trockner übereinander, 65×65 cm) in allen Bad-EG-Varianten außer Vollbad V4 ergänzt inkl. 2D-Trommelsymbol, detaillierter 3D-Doppelgeräte-Darstellung & localStorage-Migration. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Bad OG: 2 neue Varianten mit Dusche oben (Nord-Ost) ergänzt – V7 (Walk-In Nord-Ost + weiße Trennwand + Waschtisch Süd) & V8 (Eckdusche Nord-Ost + Dusch-WC Süd + Sitzbank unterm Fenster) inkl. Süd-Wand-Ausrichtung für WC/Waschtisch in 3D. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Raum-Außenmaße (Breite/Tiefe/Trennwand) sowie Position, Wand & Breite von Fenstern und Türen inkl. sichtbarer Maßangaben direkt im 2D-Plan (per Maus/Touch-Ziehen & numerischem Editor) editierbar – live synchronisiert mit 3D, `localStorage` & JSON-Backup. | Umgesetzt |
+| 2026-12-29 | 2D / Elektro / Kosten | Kein LAN/Cat7 gewünscht: Netzwerkdosen aus Katalog, allen Raumvarianten, TGA-Legende und Bestandsdaten (`localStorage`-Migration) entfernt. | Geändert / Umgesetzt |

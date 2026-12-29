@@ -45,6 +45,7 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
   - Bad EG (UG): Falls eine Dusche eine Trennwand (`halbhohe_mauer`) hat, verläuft sie immer **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
   - Bad EG (UG): Alle Standard-Varianten ohne Badewanne (V1, V2, V3, V5, V6) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
   - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard.
+  - Elektro: **Kein LAN / Cat7** (keine Netzwerkdosen im Katalog, in Varianten oder in der TGA-Legende).
   - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
   - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.
   - Kostenkalkulation: Lose Möbel (`sofa`, `esstisch`, `eckbank`, `couchtisch`, `lowboard`, `sitzbank`), `kaminofen` sowie Leuchten/Accessoires bleiben in 2D/3D sichtbar, fließen aber nicht in die Renovierungskosten ein.
