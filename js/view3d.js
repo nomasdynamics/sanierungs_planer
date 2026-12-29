@@ -80,14 +80,14 @@ function computeSunState(hour, roomId, season) {
   }
 
   const sunIntensity = altDeg <= -2
-    ? 0.20
-    : lerp(0.32, 1.15, Math.min(1, (altDeg + 2) / 42));
+    ? 0.16
+    : lerp(0.45, 1.55, Math.min(1, (altDeg + 2) / 38));
 
-  const hemiSky = lerpHex('#475569', '#ffffff', dayFactor);
-  const hemiGround = lerpHex('#0f172a', '#d6d3d1', dayFactor);
-  const hemiIntensity = lerp(0.26, 0.84, dayFactor);
-  const fillColor = lerpHex('#1e3a8a', '#e0f2fe', dayFactor);
-  const fillIntensity = lerp(0.14, 0.34, dayFactor);
+  const hemiSky = lerpHex('#334155', '#e2e8f0', dayFactor);
+  const hemiGround = lerpHex('#0f172a', '#c7c2bc', dayFactor);
+  const hemiIntensity = lerp(0.20, 0.44, dayFactor);
+  const fillColor = lerpHex('#1e3a8a', '#dbeafe', dayFactor);
+  const fillIntensity = lerp(0.05, 0.08, dayFactor);
 
   const orientText = isKueche
     ? 'Küche: Oben = Süd • Rechts = West'
@@ -439,7 +439,7 @@ function update3DSunLighting() {
   }
 
   // Haupt-Sonnenlicht (bzw. Mondlicht nachts)
-  const { dir, hemi, fill, sunOrb, orbDist, matWindowGlass, matGlass, matCutWall, interiorLights, emissives } = sunSceneRefs;
+  const { dir, hemi, fill, sunOrb, orbDist, matWindowGlass, matGlass, matCutWall, interiorLights, windowLights, emissives } = sunSceneRefs;
   const dirDist = orbDist * 1.45;
   if (sun.altDeg > -2) {
     dir.position.set(
@@ -454,12 +454,23 @@ function update3DSunLighting() {
   if (dir.color && dir.color.set) dir.color.set(sun.sunColor);
   dir.intensity = sun.sunIntensity;
 
-  // Hemisphere & Fill
+  // Hemisphere & Fill (sanftes indirektes Raum-Umgebungslicht)
   if (hemi.color && hemi.color.set) hemi.color.set(sun.hemiSky);
   if (hemi.groundColor && hemi.groundColor.set) hemi.groundColor.set(sun.hemiGround);
   hemi.intensity = sun.hemiIntensity;
   if (fill.color && fill.color.set) fill.color.set(sun.fillColor);
   fill.intensity = sun.fillIntensity;
+
+  // Indirektes Tageslicht (Himmelslicht), das ausschließlich über die echten Fensteröffnungen in den Raum fällt
+  (windowLights || []).forEach(wl => {
+    const facingSun = Math.max(0, wl.nx * sun.sceneDir.x + wl.nz * sun.sceneDir.z);
+    const bounce = sun.dayFactor * (wl.baseIntensity + facingSun * 0.48 * Math.max(0, sun.sceneDir.y + 0.15));
+    wl.light.intensity = bounce;
+    wl.light.visible = bounce > 0.02;
+    if (wl.light.color && wl.light.color.set) {
+      wl.light.color.set(facingSun > 0.25 && sun.altDeg > 0 ? sun.sunColor : '#e0f2fe');
+    }
+  });
 
   // Sichtbare 3D-Sonne am Himmel
   if (sunOrb) {
@@ -526,6 +537,7 @@ function updateWallCutaway() {
       if (!wallGroups3D[side]) return;
       wallGroups3D[side].full.visible = true;
       wallGroups3D[side].cut.visible = false;
+      if (wallGroups3D[side].shadowProxy) wallGroups3D[side].shadowProxy.visible = false;
     });
     return;
   }
@@ -545,6 +557,8 @@ function updateWallCutaway() {
     if (!wallGroups3D[side]) return;
     wallGroups3D[side].full.visible = !map[side];
     wallGroups3D[side].cut.visible = !!map[side];
+    // Auch ausgeblendete Cutaway-Wände werfen weiterhin Schatten (nur Fenster bleiben offen!)
+    if (wallGroups3D[side].shadowProxy) wallGroups3D[side].shadowProxy.visible = !!map[side];
   });
 }
 
@@ -655,8 +669,8 @@ function build3DScene() {
   dir.shadow.camera.right = sc;
   dir.shadow.camera.top = sc;
   dir.shadow.camera.bottom = -sc;
-  dir.shadow.bias = -0.0004;
-  dir.shadow.normalBias = 0.035;
+  dir.shadow.bias = -0.0003;
+  dir.shadow.normalBias = 0.02;
   scene3D.add(dir);
 
   const fill = new THREE.DirectionalLight('#e0f2fe', 0.34);
@@ -721,9 +735,10 @@ function build3DScene() {
   const doorLeafMat = warm ? matWood : new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.4 });
 
   const interiorLights = [];
+  const windowLights = [];
   const emissives = [{ mat: matLedWarm, dayIntensity: 0.25, nightIntensity: 1.85 }];
   const addInteriorLight = (color, baseIntensity, distance, decay, x, y, z) => {
-    if (interiorLights.length >= 6) return;
+    if (interiorLights.length >= 5) return;
     const pt = new THREE.PointLight(color, 0, distance, decay);
     pt.position.set(x, y, z);
     pt.visible = false;
@@ -731,10 +746,49 @@ function build3DScene() {
     interiorLights.push({ light: pt, baseIntensity });
   };
 
+  // Unsichtbares Schatten-Material: für Kamera komplett durchsichtig, für Sonnenlicht aber 100% lichtdicht!
+  const matShadowOnly = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const addShadowBoxTo = (parent, w, h, d, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matShadowOnly);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = false;
+    parent.add(m);
+    return m;
+  };
+
+  // Lichtdichte, für die Kamera unsichtbare Geschossdecke: verhindert Lichteinfall durch die Decke!
+  addShadowBoxTo(scene3D, rw + wt * 2 + 0.06, 0.16, rd + wt * 2 + 0.06, 0, rh + 0.06, 0);
+
+  // Indirekte Tageslicht-Quellen direkt an den realen Fensterwänden (max. 2 Punktlichter für hohe iPad-Performance)
+  const windowsByWall = {};
+  (room.windows || []).forEach(w => {
+    windowsByWall[w.wall] = windowsByWall[w.wall] || [];
+    windowsByWall[w.wall].push(w);
+  });
+  Object.keys(windowsByWall).slice(0, 2).forEach(wallKey => {
+    const wList = windowsByWall[wallKey];
+    const avgPosM = wList.reduce((s, w) => s + (w.pos + w.len / 2) / 100, 0) / wList.length;
+    let wx = 0, wz = 0, nx = 0, nz = 0;
+    if (wallKey === 'top') { wx = avgPosM - rw / 2; wz = -rd / 2 + 0.35; nz = -1; }
+    else if (wallKey === 'bottom') { wx = avgPosM - rw / 2; wz = rd / 2 - 0.35; nz = 1; }
+    else if (wallKey === 'left') { wx = -rw / 2 + 0.35; wz = avgPosM - rd / 2; nx = -1; }
+    else if (wallKey === 'right') { wx = rw / 2 - 0.35; wz = avgPosM - rd / 2; nx = 1; }
+    const dist = Math.max(rw, rd) * 1.15;
+    const wl = new THREE.PointLight('#e0f2fe', 0, dist, 1.5);
+    wl.position.set(wx, 1.55, wz);
+    scene3D.add(wl);
+    windowLights.push({ light: wl, nx, nz, baseIntensity: wList.length >= 2 ? 0.55 : 0.42 });
+  });
+
   sunSceneRefs = {
     dir, hemi, fill, sunOrb, orbDist,
     matWindowGlass, matGlass, matCutWall,
-    interiorLights, emissives
+    interiorLights, windowLights, emissives
   };
 
   const addBoxTo = (parent, w, h, d, mat, x, y, z, shadow = true) => {
@@ -778,22 +832,25 @@ function build3DScene() {
   floorMesh.receiveShadow = true;
   scene3D.add(floorMesh);
 
-  // ==================== PIERCED 4 WALLS WITH AUTO-CUTAWAY ====================
-  // Build each wall with REAL openings for windows & doors + full frame/mullion/sill/handle/glass + door frame & ajar leaf
+  // ==================== PIERCED 4 WALLS WITH AUTO-CUTAWAY & SHADOW OCCLUDERS ====================
+  // Build each wall with REAL openings for windows & doors + shadowProxy so cutaway walls still block sun everywhere except windows!
   wallGroups3D = {
-    north: { full: new THREE.Group(), cut: new THREE.Group() },
-    south: { full: new THREE.Group(), cut: new THREE.Group() },
-    west: { full: new THREE.Group(), cut: new THREE.Group() },
-    east: { full: new THREE.Group(), cut: new THREE.Group() }
+    north: { full: new THREE.Group(), cut: new THREE.Group(), shadowProxy: new THREE.Group() },
+    south: { full: new THREE.Group(), cut: new THREE.Group(), shadowProxy: new THREE.Group() },
+    west: { full: new THREE.Group(), cut: new THREE.Group(), shadowProxy: new THREE.Group() },
+    east: { full: new THREE.Group(), cut: new THREE.Group(), shadowProxy: new THREE.Group() }
   };
   Object.values(wallGroups3D).forEach(g => {
     scene3D.add(g.full);
     scene3D.add(g.cut);
+    g.shadowProxy.visible = false;
+    scene3D.add(g.shadowProxy);
   });
 
   function buildPiercedWall(side, wallKey, wallLen, isHorizontal, coordFixed, inwardSign) {
     const fullGrp = wallGroups3D[side].full;
     const cutGrp = wallGroups3D[side].cut;
+    const shadowGrp = wallGroups3D[side].shadowProxy;
 
     // Collect openings along this wall in meters from start of inner span [0..wallLen]
     const openings = [];
@@ -831,6 +888,19 @@ function build3DScene() {
       }
     };
 
+    const addShadowSeg = (grp, uStart, uEnd, yBottom, yTop, thickness = wt) => {
+      const segLen = uEnd - uStart;
+      const segH = yTop - yBottom;
+      if (segLen <= 0.002 || segH <= 0.002) return;
+      const uMid = (uStart + uEnd) / 2 - wallLen / 2;
+      const yMid = (yBottom + yTop) / 2;
+      if (isHorizontal) {
+        addShadowBoxTo(grp, segLen, segH, thickness, uMid, yMid, coordFixed);
+      } else {
+        addShadowBoxTo(grp, thickness, segH, segLen, coordFixed, yMid, uMid);
+      }
+    };
+
     // Corner overlaps for North/South (extend by wt at both ends)
     const extStart = isHorizontal ? -wt : 0;
     const extEnd = isHorizontal ? wallLen + wt : wallLen;
@@ -845,19 +915,22 @@ function build3DScene() {
       }
     });
 
-    // Full pierced wall segments
+    // Full pierced wall segments + shadowProxy (nur Fenster lassen Licht herein; Innentüren & Wände bleiben lichtdicht!)
     let cursor = extStart;
     openings.forEach(op => {
       if (op.start > cursor) {
         addSeg(fullGrp, cursor, op.start, 0, rh, matPlaster);
+        addShadowSeg(shadowGrp, cursor, op.start, 0, rh);
       }
       // Below opening (spandrel / Brüstung)
       if (op.bottom > 0.005) {
         addSeg(fullGrp, op.start, op.end, 0, op.bottom, matPlaster);
+        addShadowSeg(shadowGrp, op.start, op.end, 0, op.bottom);
       }
       // Above opening (lintel / Sturz)
       if (op.top < rh - 0.005) {
         addSeg(fullGrp, op.start, op.end, op.top, rh, matPlaster);
+        addShadowSeg(shadowGrp, op.start, op.end, op.top, rh);
       }
 
       const opLen = op.end - op.start;
@@ -872,6 +945,8 @@ function build3DScene() {
         addSeg(fullGrp, op.end - 0.055, op.end, op.bottom, op.top, matWinFrame, 0.075, 0, true);
         // Center mullion (Mittelpfosten)
         addSeg(fullGrp, (op.start + op.end) / 2 - 0.02, (op.start + op.end) / 2 + 0.02, op.bottom + 0.05, op.top - 0.05, matWinFrame, 0.065, 0, true);
+        // Auch bei ausgeblendeter Cutaway-Wand wirft der Fensterrahmen/Mittelpfosten Schatten
+        addShadowSeg(shadowGrp, (op.start + op.end) / 2 - 0.02, (op.start + op.end) / 2 + 0.02, op.bottom + 0.05, op.top - 0.05, 0.065);
         // Interior windowsill (Fensterbank)
         addSeg(fullGrp, op.start - 0.05, op.end + 0.05, op.bottom - 0.035, op.bottom + 0.005, sillMat, wt + 0.08, inwardSign * 0.04, true);
         // Transparent window glass
@@ -884,6 +959,9 @@ function build3DScene() {
           addBoxTo(fullGrp, 0.03, 0.10, 0.02, matChrome, coordFixed + handleOff, op.bottom + opH * 0.45, uMid + 0.045, false);
         }
       } else if (op.kind === 'door') {
+        // Innentür-Öffnung: lichtdichter Schatten-Blocker (Flur dahinter, kein direktes Sonnenlicht!)
+        addShadowSeg(fullGrp, op.start, op.end, 0, op.top, 0.04);
+        addShadowSeg(shadowGrp, op.start, op.end, 0, op.top, wt);
         // Door Zarge (frame left, right, top)
         addSeg(fullGrp, op.start, op.start + 0.045, 0, op.top, matWhitePure, wt + 0.03, 0, true);
         addSeg(fullGrp, op.end - 0.045, op.end, 0, op.top, matWhitePure, wt + 0.03, 0, true);
@@ -896,11 +974,9 @@ function build3DScene() {
         const innerFace = coordFixed + inwardSign * (wt / 2);
         if (isHorizontal) {
           hingeGroup.position.set(op.start + 0.04 - wallLen / 2, 0, innerFace);
-          const leaf = addBoxTo(hingeGroup, leafW, leafH, 0.04, doorLeafMat, leafW / 2, leafH / 2 + 0.005, 0, true);
-          // Door handle on both sides
+          addBoxTo(hingeGroup, leafW, leafH, 0.04, doorLeafMat, leafW / 2, leafH / 2 + 0.005, 0, true);
           addBoxTo(hingeGroup, 0.11, 0.025, 0.09, matMetalDark, leafW - 0.10, 1.02, 0, false);
           hingeGroup.rotation.y = inwardSign > 0 ? -0.45 : 0.45;
-          void leaf;
         } else {
           hingeGroup.position.set(innerFace, 0, op.start + 0.04 - wallLen / 2);
           addBoxTo(hingeGroup, 0.04, leafH, leafW, doorLeafMat, 0, leafH / 2 + 0.005, leafW / 2, true);
@@ -915,6 +991,7 @@ function build3DScene() {
 
     if (cursor < extEnd) {
       addSeg(fullGrp, cursor, extEnd, 0, rh, matPlaster);
+      addShadowSeg(shadowGrp, cursor, extEnd, 0, rh);
     }
 
     // Umlaufende Sockelleiste (baseboard) on interior face, skipping door openings

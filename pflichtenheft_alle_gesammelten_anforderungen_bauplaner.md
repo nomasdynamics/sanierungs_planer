@@ -46,6 +46,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
     - **Exakte Himmelsrichtungen (inkl. 3D-Kompassmarkierungen N/O/S/W & HUD):**
       - **Wohnküche EG:** Oberes Fenster = **Süden**, 3 Seitenfenster rechts = **Westen**, unteres Fenster = **Norden**, Türseite links = **Osten**.
       - **Bad EG & Bad OG:** Oberes Fenster/Wand = **Norden** (Bad EG Nordfenster), linkes Fenster (Bad OG) = **Westen**, rechts = **Osten**, unten = **Süden**.
+    - **Physikalisch korrekter Lichteinfall (nur durch Fenster, nicht durch Decke/Wände):** Unsichtbare, aber 100 % schattenwerfende Geschossdecke + Schatten-Proxys für ausgeblendete Cutaway-Wände & Innentüren stellen sicher, dass direktes Sonnenlicht und indirektes Himmelslicht ausschließlich durch die realen Fensteröffnungen einfallen (inkl. Fensterkreuz-Schatten) – bei gleichzeitig freiem Einblick von oben.
   - **Material-Stile:** *„Minimalistisch Weiß“* vs. *„Warm mit Eiche“* (Holzoptik) mit detaillierten Texturen (Eichenparkett mit Dielenstößen, 60×60-Fliesen, Kalkputz, Webstoff).
 - [x] **Architektur-Details:**
   - **Echte durchbrochene Fenster- & Türöffnungen** in allen Wänden (Rahmen, Mittelpfosten, Fensterbank, Griff, transparentes Glas; Türen mit Zarge & angelehntem Blatt).
@@ -129,3 +130,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | 2D / 3D | Raum-Außenmaße (Breite/Tiefe/Trennwand) sowie Position, Wand & Breite von Fenstern und Türen inkl. sichtbarer Maßangaben direkt im 2D-Plan (per Maus/Touch-Ziehen & numerischem Editor) editierbar – live synchronisiert mit 3D, `localStorage` & JSON-Backup. | Umgesetzt |
 | 2026-12-29 | 2D / Elektro / Kosten | Kein LAN/Cat7 gewünscht: Netzwerkdosen aus Katalog, allen Raumvarianten, TGA-Legende und Bestandsdaten (`localStorage`-Migration) entfernt. | Geändert / Umgesetzt |
 | 2026-12-29 | 3D | Tagesverlauf-Lichtsimulation (0–24 Uhr Slider, `▶ Tagesverlauf`-Animation, Frühjahr/Sommer/Winter, 3D-Sonne, N/O/S/W-Kompass) eingebaut; Ausrichtung: Wohnküche oberes Fenster = Süden (Seitenfenster = Westen), Bäder oberes Fenster = Norden. | Umgesetzt |
+| 2026-12-29 | 3D | Lichteinfall physikalisch auf reale Fensteröffnungen beschränkt: unsichtbare schattenwerfende Decke sowie Schatten-Proxys für Cutaway-Wände und Innentüren verhindern Lichteinfall durch Decke oder ausgeblendete Wände. | Umgesetzt |
