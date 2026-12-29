@@ -79,7 +79,7 @@ const CATALOG = [
   { type: 'kaminofen', cat: 'moebel', name: 'Kaminofen', w: 55, d: 55, h: 115, cost: 0, trade: 'rohbau', nonRenovation: true },
   { type: 'einbauschrank', cat: 'moebel', name: 'Einbauschrank deckenhoch', w: 85, d: 55, h: 220, cost: 1650, trade: 'schreiner' },
   { type: 'hauswirtschaft', cat: 'moebel', name: 'Hauswirtschaftsschrank (WM/TR)', w: 120, d: 65, h: 220, cost: 1950, trade: 'schreiner' },
-  { type: 'waschturm', cat: 'moebel', name: 'Waschturm-Schrank (65 cm)', w: 65, d: 65, h: 220, cost: 1250, trade: 'schreiner' },
+  { type: 'waschturm', cat: 'moebel', name: 'Waschturm (WM + Trockner)', w: 65, d: 65, h: 175, cost: 1250, trade: 'schreiner' },
   { type: 'sitzbank', cat: 'moebel', name: 'Bad-Sitzbank Eiche', w: 80, d: 40, h: 46, cost: 0, trade: 'schreiner', nonRenovation: true },
 
   // Sanitär
@@ -327,50 +327,54 @@ function getDefaultVariants() {
     bad_eg: [
       {
         id: 'beg_v1',
-        name: 'V1: Walk-In Dusche & halbhohe Wand (Favorit)',
+        name: 'V1: Walk-In Dusche, halbhohe Wand & Waschturm (Favorit)',
         breakthrough: false,
         bullets: [
-          'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – ideal für Pflege oder Duschsitz.',
-          'Weiße halbhohe Trennwand (parallel zum Nordfenster, UA-Profile) trennt Dusche & WC sauber ab und lässt Tageslicht frei einfallen.',
-          'Über 140 cm freie Bewegungsfläche in der Raummitte; Tür und Fenster bleiben komplett unverbaut.'
+          'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – weiße Trennwand parallel zum Nordfenster trennt Dusche & WC ab.',
+          'Platzsparender Waschturm (WM + Trockner übereinander, 65×65 cm) direkt im EG-Bad – kein Wäschetragen in den Keller.',
+          'Über 135 cm freie Bewegungsfläche in der Raummitte; Tür und Nordfenster bleiben komplett unverbaut.'
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
           mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
           mkObj('wand_wc', 207, 175, { w: 58, d: 45, rot: 0, name: 'Wand-WC (Vorwand Ost + OSB)' }),
-          mkObj('waschtisch', 5, 110, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
-          mkObj('hthk', 5, 20, { w: 12, d: 60 }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
+          mkObj('waschtisch', 5, 105, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
+          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
           mkObj('schalter', 125, 285),
-          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       },
       {
         id: 'beg_v2',
-        name: 'V2: Altersgerecht Plus (Dusch-WC & Stauraum)',
+        name: 'V2: Altersgerecht Plus (Dusch-WC, Waschturm & Stauraum)',
         breakthrough: false,
         bullets: [
-          'Komfort-Dusch-WC (inkl. 230V-Anschluss in der Vorwand) durch halbhohe Wand parallel zum Fenster sauber von der Dusche abgetrennt.',
-          'Griffgünstiger Bad-Hochschrank an der Westwand für Handtücher & Pflegeutensilien ohne Bücken.',
-          'Handtuchheizkörper optimal zwischen Tür und Kamin platziert – kurze Wege aus der Dusche.'
+          'Komfort-Dusch-WC (inkl. 230V-Anschluss) durch halbhohe Wand parallel zum Fenster sauber von der Dusche abgetrennt.',
+          'Waschturm (WM + Trockner) in der Nord-West-Ecke und Bad-Hochschrank bündig neben dem Kamin.',
+          'Alle Wege ebenerdig, kurze Sanitär-Anbindungen und komplett freier Türschwenkbereich.'
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
           mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
           mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht)' }),
-          mkObj('waschtisch', 5, 115, { w: 50, d: 95 }),
-          mkObj('einbauschrank', 5, 15, { w: 38, d: 75, name: 'Bad-Hochschrank' }),
-          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
+          mkObj('waschtisch', 5, 105, { w: 50, d: 95 }),
+          mkObj('einbauschrank', 180, 267, { w: 40, d: 38, name: 'Bad-Hochschrank (am Kamin)' }),
+          mkObj('hthk', 125, 293, { w: 48, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       },
       {
         id: 'beg_v3',
-        name: 'V3: Doppelwaschtisch (1,35 m) & Walk-In',
+        name: 'V3: Doppelwaschtisch (1,25 m), Walk-In & Waschturm',
         breakthrough: false,
         bullets: [
-          'Großzügiger 1,35 m Doppelwaschtisch für entspannte gleichzeitige Nutzung durch zwei Personen.',
+          'Großzügiger 1,25 m Doppelwaschtisch plus platzsparender Waschturm (WM + Trockner) an der Westwand.',
           'Bodengleiche Walk-In-Dusche mit freiem Einstieg von Westen und Trennwand parallel zum Nordfenster zum WC.',
           'Klare Trennung von Nass- und Trockenzone bei vollständig freiem Türschwenkbereich.'
         ],
@@ -378,10 +382,12 @@ function getDefaultVariants() {
           mkObj('dusche', 150, 5, { w: 115, d: 120 }),
           mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
           mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
-          mkObj('doppelwaschtisch', 5, 80, { w: 50, d: 135, name: 'Doppelwaschtisch (135 cm)' }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
+          mkObj('doppelwaschtisch', 5, 90, { w: 50, d: 125, name: 'Doppelwaschtisch (125 cm)' }),
           mkObj('hthk', 140, 293, { w: 60, d: 12 }),
           mkObj('led_spot', 125, 155, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 145, { name: '2× Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 5, 145, { name: '2× Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       },
       {
@@ -391,7 +397,7 @@ function getDefaultVariants() {
         bullets: [
           'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
           'Halbhohe Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
-          'Hoher Wohn- und Wiederverkaufswert durch vollwertiges Komfortbad im Erdgeschoss.'
+          'Ohne Waschturm zugunsten der Badewanne (WM/Trockner dann z. B. in Wohnküche V3 oder Bad OG V5).'
         ],
         objects: [
           mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
@@ -406,29 +412,31 @@ function getDefaultVariants() {
       },
       {
         id: 'beg_v5',
-        name: 'V5: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis)',
+        name: 'V5: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis) + Waschturm',
         breakthrough: false,
         bullets: [
-          'Konsequent nach DIN 18040 geplant: Voller 150 cm Rollstuhl-Wendekreis in der Raummitte.',
+          'Konsequent nach DIN 18040 geplant: Voller 150 cm Rollstuhl-Wendekreis trotz Waschturm (WM + Trockner) im EG.',
           'Befahrbare 120×120 cm Dusche ohne starre Mauer (mit wegklappbarer Falt-Glaswand) & Dusch-WC.',
           'Unterfahrbarer Waschtisch (UP-Siphon) und verstärkte OSB-Vorwand für Stützklappgriffe.'
         ],
         objects: [
           mkObj('dusche', 145, 5, { w: 120, d: 120, name: 'Befahrbare Dusche (120×120, Faltwand)' }),
           mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC barrierefrei (+ OSB)' }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
           mkObj('waschtisch', 5, 110, { w: 50, d: 90, name: 'Unterfahrbarer Waschtisch (UP-Siphon)' }),
-          mkObj('hthk', 5, 20, { w: 12, d: 60 }),
+          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
           mkObj('schalter', 125, 285),
-          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       },
       {
         id: 'beg_v6',
-        name: 'V6: Bad EG mit Waschturm (WM/Trockner)',
+        name: 'V6: Bad EG mit Waschturm & Wäscheschrank',
         breakthrough: false,
         bullets: [
-          'Wäschewaschen ohne Kellertreppe: Integrierter Waschturm (WM/Trockner) direkt im EG-Bad.',
+          'Wäschewaschen ohne Kellertreppe: Waschturm (WM + Trockner) direkt im EG-Bad plus eigener Wäscheschrank am Kamin.',
           'Kurze Wasser- und Abwasseranschlüsse; Duschwand parallel zum Nordfenster trennt Dusche & WC sauber ab.',
           'Volle Walk-In-Dusche (115×120 cm) und über 130 cm Bewegungsfläche bleiben erhalten.'
         ],
@@ -436,11 +444,13 @@ function getDefaultVariants() {
           mkObj('dusche', 150, 5, { w: 115, d: 120 }),
           mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
           mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
-          mkObj('waschtisch', 5, 120, { w: 50, d: 95 }),
-          mkObj('waschturm', 5, 15, { w: 65, d: 65, name: 'Waschturm (WM/Trockner)' }),
-          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('waschtisch', 5, 115, { w: 50, d: 95 }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
+          mkObj('einbauschrank', 180, 267, { w: 40, d: 38, name: 'Wäscheschrank (am Kamin)' }),
+          mkObj('hthk', 125, 293, { w: 48, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 150, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 5, 150, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       }
     ],
@@ -827,6 +837,14 @@ function loadState() {
         if (idx !== -1) merged.variants.bad_eg[idx] = defV;
       });
       merged._badEgShowerWallV3 = true;
+    }
+    // Einmaliges Update: Waschturm (WM + Trockner) in allen Bad-EG-Varianten (außer Vollbad V4)
+    if (!merged._badEgWaschturmV4) {
+      defVars.bad_eg.forEach(defV => {
+        const idx = merged.variants.bad_eg.findIndex(v => v.id === defV.id);
+        if (idx !== -1) merged.variants.bad_eg[idx] = defV;
+      });
+      merged._badEgWaschturmV4 = true;
     }
     return merged;
   } catch (e) {

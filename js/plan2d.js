@@ -731,6 +731,17 @@ function draw2DObject(ctx, o, tx, ty, ts) {
     ctx.fillStyle = '#27272a';
     const kw = Math.min(w * 0.42, ts(75)), kd = Math.min(d * 0.55, ts(50));
     ctx.fillRect(x + (w - kw) / 2, y + (d - kd) / 2, kw, kd);
+  } else if (o.type === 'waschturm' || o.type === 'hauswirtschaft') {
+    // Trommel-Symbol für Waschmaschine / Trockner
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.2;
+    const r = Math.min(w, d) * 0.30;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + d / 2, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + d / 2, r * 0.62, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   // Beschriftung (wenn genügend Platz)

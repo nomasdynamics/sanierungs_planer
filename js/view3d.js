@@ -841,7 +841,56 @@ function build3DScene() {
           addBox(0.32, 0.018, 0.32, matMetalDark, sx, 0.012, sz, false);
         }
       }
-    } else if (o.type === 'hochschrank' || o.type === 'einbauschrank' || o.type === 'hauswirtschaft' || o.type === 'waschturm') {
+    } else if (o.type === 'waschturm') {
+      // Detaillierter Waschturm: Waschmaschine (unten) + Zwischenbaurahmen + Wäschetrockner (oben)
+      const wtGrp = new THREE.Group();
+      wtGrp.position.set(cx, 0, cz);
+      // Automatische Ausrichtung in den Raum (+Z ist lokal die Gerätefront)
+      if (o.x <= 25) wtGrp.rotation.y = Math.PI / 2;            // steht an Westwand → Front nach Ost
+      else if (o.x + o.w >= room.w - 25) wtGrp.rotation.y = -Math.PI / 2; // steht an Ostwand → Front nach West
+      else if (o.y + o.d >= room.d - 25) wtGrp.rotation.y = Math.PI;      // steht an Südwand → Front nach Nord
+      else wtGrp.rotation.y = 0;                                // steht an Nordwand → Front nach Süd
+
+      const bw = Math.min(ow, od) - 0.02;
+      const bd = Math.min(ow, od) - 0.02;
+      const fz = bd / 2;
+      const matDrum = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.2, metalness: 0.35 });
+      const matDisp = new THREE.MeshStandardMaterial({ color: '#09090b', emissive: '#38bdf8', emissiveIntensity: isNight ? 0.9 : 0.4 });
+
+      const buildMachine = (baseY, isDryer) => {
+        // Weißes Gehäuse (85 cm hoch)
+        addBoxTo(wtGrp, bw, 0.85, bd, matWhitePure, 0, baseY + 0.425, 0);
+        // Bedienblende oben
+        addBoxTo(wtGrp, bw - 0.01, 0.13, 0.012, matCabinet, 0, baseY + 0.77, fz + 0.005, false);
+        // Waschmittelschublade / Kondensatbehälter links
+        addBoxTo(wtGrp, bw * 0.28, 0.09, 0.016, matWhitePure, -bw * 0.30, baseY + 0.77, fz + 0.009, false);
+        addBoxTo(wtGrp, bw * 0.20, 0.015, 0.020, matGroove, -bw * 0.30, baseY + 0.74, fz + 0.012, false);
+        // Programmwahlschalter mittig
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.022, 16), matChrome);
+        dial.rotation.x = Math.PI / 2;
+        dial.position.set(0, baseY + 0.77, fz + 0.014);
+        wtGrp.add(dial);
+        // Kleines LED-Display rechts
+        addBoxTo(wtGrp, 0.13, 0.048, 0.014, matDisp, bw * 0.26, baseY + 0.77, fz + 0.01, false);
+        // Bullauge (Chrom-Ring + dunkle Glastür)
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.026, 24), isDryer ? matMetalDark : matChrome);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(0, baseY + 0.40, fz + 0.012);
+        wtGrp.add(rim);
+        const glassDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.032, 24), matDrum);
+        glassDoor.rotation.x = Math.PI / 2;
+        glassDoor.position.set(0, baseY + 0.40, fz + 0.015);
+        wtGrp.add(glassDoor);
+      };
+
+      // Sockel (3 cm) + Waschmaschine (0.03..0.88) + Zwischenbaurahmen (0.88..0.93) + Trockner (0.93..1.78)
+      addBoxTo(wtGrp, bw - 0.04, 0.03, bd - 0.04, matMetalDark, 0, 0.015, 0, false);
+      buildMachine(0.03, false);
+      addBoxTo(wtGrp, bw, 0.05, bd + 0.01, matGroove, 0, 0.905, 0);
+      addBoxTo(wtGrp, 0.18, 0.015, 0.02, matChrome, 0, 0.905, fz + 0.012, false); // Auszugsgriff
+      buildMachine(0.93, true);
+      scene3D.add(wtGrp);
+    } else if (o.type === 'hochschrank' || o.type === 'einbauschrank' || o.type === 'hauswirtschaft') {
       addBox(ow, oh, od, matCabinet, cx, oh / 2, cz);
       // Schrankfugen & Griffe
       const faceEast = ow < od && o.x < 30;
@@ -871,7 +920,7 @@ function build3DScene() {
           addBox(0.58, 0.58, 0.022, matMetalDark, ox, 1.18, oz);
           addBox(0.46, 0.025, 0.028, matChrome, ox, 1.38, oz + 0.018, false);
         }
-      } else if (o.type === 'hauswirtschaft' || o.type === 'waschturm') {
+      } else if (o.type === 'hauswirtschaft') {
         // Bullauge für hochgebaute WM/TR andeuten
         const bx = faceEast ? cx + ow / 2 + 0.012 : (faceWest ? cx - ow / 2 - 0.012 : cx);
         const bz = alongZ ? cz : cz + od / 2 + 0.012;
