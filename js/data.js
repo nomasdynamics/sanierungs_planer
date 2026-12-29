@@ -564,6 +564,44 @@ function getDefaultVariants() {
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
           mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
         ]
+      },
+      {
+        id: 'bog_v7',
+        name: 'V7: Walk-In Dusche oben (Nord-Ost) & weiße Trennwand',
+        breakthrough: false,
+        bullets: [
+          'Walk-In-Dusche oben (Nord-Ost, 100×85 cm) mit reinweißer Trennwand + ESG-Glas neben der Tür – Westfenster bleibt komplett spritzwasserfrei.',
+          'Großzügiger 85 cm Waschtisch mit LED-Spiegel an der Südwand; Wand-WC geschützt an der Westwand unterhalb des Fensters.',
+          'Handtuchheizkörper direkt am Duschausstieg an der Nordwand; Tür (Ost) schwenkt komplett kollisionsfrei.'
+        ],
+        objects: [
+          mkObj('dusche', 75, 5, { w: 100, d: 85, name: 'Walk-In Dusche Nord-Ost (100×85)' }),
+          mkObj('halbhohe_mauer', 95, 90, { w: 80, d: 12, name: 'Duschwand + ESG-Glas' }),
+          mkObj('hthk', 10, 5, { w: 55, d: 12 }),
+          mkObj('wand_wc', 5, 175, { w: 58, d: 45, name: 'Wand-WC West (+ OSB)' }),
+          mkObj('waschtisch', 85, 207, { w: 85, d: 48, name: 'Waschtisch Süd (85 cm)' }),
+          mkObj('led_spot', 80, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 120, 235, { name: 'Doppelsteckdose Waschtisch' })
+        ]
+      },
+      {
+        id: 'bog_v8',
+        name: 'V8: Eckdusche oben (Nord-Ost), Dusch-WC Süd & Sitzbank',
+        breakthrough: false,
+        bullets: [
+          'Flache 90×90 cm Eckdusche oben (Nord-Ost) fernab vom Westfenster – Türschwenkbereich (Ost) bleibt vollständig frei.',
+          'Altersgerechtes Dusch-WC an der Südwand, 85 cm Waschtisch an der Westwand und Eichen-Sitzbank direkt unterm Tageslichtfenster.',
+          'Kurze Wege zwischen Dusche, Handtuchheizkörper (Nord) und Sitzbank auf kompakten 4,7 m².'
+        ],
+        objects: [
+          mkObj('dusche_eck', 85, 5, { w: 90, d: 90, name: 'Eckdusche Nord-Ost (90×90 cm)' }),
+          mkObj('hthk', 15, 5, { w: 55, d: 12 }),
+          mkObj('sitzbank', 5, 65, { w: 36, d: 65, name: 'Bad-Sitzbank unterm Fenster' }),
+          mkObj('waschtisch', 5, 160, { w: 48, d: 85, name: 'Waschtisch West (85 cm)' }),
+          mkObj('dusch_wc', 110, 195, { w: 45, d: 60, name: 'Dusch-WC Süd (+ OSB)' }),
+          mkObj('led_spot', 80, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 10, 195, { name: 'Doppelsteckdose Waschtisch' })
+        ]
       }
     ]
   };

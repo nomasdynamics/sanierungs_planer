@@ -1187,9 +1187,10 @@ function build3DScene() {
       addBox(gW, 0.80, gD, matGlass, cx, wallH + 0.44, cz, false);
     } else if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
       // ZWINGEND: WC-Vorwandkasten („Klokasten“) in REINEM WEISS (#ffffff) inkl. Ablage & 2-Tasten-Drückerplatte!
-      const againstRight = (o.x + o.w) >= (room.w - 25);
-      const againstTop = o.y <= 25;
-      const againstLeft = o.x <= 25;
+      const againstTop = o.y <= 25 && o.d >= o.w;
+      const againstBottom = (o.y + o.d) >= (room.d - 25) && o.d >= o.w;
+      const againstRight = !againstTop && !againstBottom && (o.x + o.w) >= (room.w - 25);
+      const againstLeft = !againstTop && !againstBottom && o.x <= 25;
       const boxH = 1.16;
 
       const buildFlushPlate = (px, py, pz, alongZ) => {
@@ -1224,6 +1225,12 @@ function build3DScene() {
         addBox(0.225, 0.028, od + 0.26, matWhitePure, vx, boxH + 0.014, cz); // Reinweiße Ablage
         buildFlushPlate(vx - 0.106, 0.96, cz, true);
         buildBowl(cx - 0.07, cz);
+      } else if (againstBottom) {
+        const vz = cz + od / 2 - 0.10;
+        addBox(ow + 0.24, boxH, 0.20, matWhitePure, cx, boxH / 2, vz);
+        addBox(ow + 0.26, 0.028, 0.225, matWhitePure, cx, boxH + 0.014, vz); // Reinweiße Ablage
+        buildFlushPlate(cx, 0.96, vz - 0.106, false);
+        buildBowl(cx, cz - 0.07);
       } else if (againstTop) {
         const vz = cz - od / 2 + 0.10;
         addBox(ow + 0.24, boxH, 0.20, matWhitePure, cx, boxH / 2, vz);
@@ -1248,15 +1255,16 @@ function build3DScene() {
       const isDouble = o.type === 'doppelwaschtisch';
       const vanMat = warm ? matWood : matCabinet;
       addBox(ow, 0.48, od, vanMat, cx, 0.59, cz);
-      const againstLeft = o.x <= 25;
-      const againstRight = (o.x + o.w) >= (room.w - 25);
+      const againstLeft = o.x <= 25 && o.d > o.w;
+      const againstRight = (o.x + o.w) >= (room.w - 25) && o.d > o.w;
+      const againstBottom = !againstLeft && !againstRight && (o.y + o.d) > (room.d - 25);
       const alongZ = againstLeft || againstRight;
 
       // Schubladenfuge
       if (alongZ) {
         addBox(0.008, 0.008, od - 0.02, matGroove, cx + (againstLeft ? ow / 2 + 0.003 : -ow / 2 - 0.003), 0.59, cz, false);
       } else {
-        addBox(ow - 0.02, 0.008, 0.008, matGroove, cx, 0.59, cz + od / 2 + 0.003, false);
+        addBox(ow - 0.02, 0.008, 0.008, matGroove, cx, 0.59, cz + (againstBottom ? -od / 2 - 0.003 : od / 2 + 0.003), false);
       }
 
       // Becken + Armaturen (1 oder 2)
@@ -1270,9 +1278,9 @@ function build3DScene() {
         addBox(bw - 0.08, 0.015, bd - 0.08, new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.25 }), bx, 0.935, bz, false);
         // Chrom-Armatur
         const tx = againstLeft ? bx - bw * 0.34 : (againstRight ? bx + bw * 0.34 : bx);
-        const tz = alongZ ? bz : bz - bd * 0.34;
+        const tz = alongZ ? bz : (againstBottom ? bz + bd * 0.34 : bz - bd * 0.34);
         addBox(0.025, 0.12, 0.025, matChrome, tx, 0.99, tz, false);
-        addBox(alongZ ? 0.09 : 0.022, 0.022, alongZ ? 0.022 : 0.09, matChrome, tx + (againstLeft ? 0.04 : (againstRight ? -0.04 : 0)), 1.04, tz + (alongZ ? 0 : 0.04), false);
+        addBox(alongZ ? 0.09 : 0.022, 0.022, alongZ ? 0.022 : 0.09, matChrome, tx + (againstLeft ? 0.04 : (againstRight ? -0.04 : 0)), 1.04, tz + (alongZ ? 0 : (againstBottom ? -0.04 : 0.04)), false);
       });
 
       // Hinterleuchteter LED-Spiegel
@@ -1350,7 +1358,7 @@ function build3DScene() {
           addBox(span - 0.04, 0.022, 0.022, tubeMat, cx, ry, cz, false);
         }
         const towelMat = new THREE.MeshStandardMaterial({ color: warm ? '#e7e5e4' : '#f1f5f9', roughness: 0.92 });
-        addBox(span * 0.56, 0.42, 0.055, towelMat, cx, baseY + oh * 0.56, cz - 0.025);
+        addBox(span * 0.56, 0.42, 0.055, towelMat, cx, baseY + oh * 0.56, cz + (o.y <= 25 ? 0.025 : -0.025));
       }
     }
   });
