@@ -46,7 +46,8 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
   - Bad EG (UG): Alle Standard-Varianten ohne Badewanne (V1, V2, V3, V5, V6) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
   - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard.
   - Elektro: **Kein LAN / Cat7** (keine Netzwerkdosen im Katalog, in Varianten oder in der TGA-Legende).
-  - 3D-Tageslicht-Ausrichtung: **Wohnküche** oberes Fenster = **Süden** (3 Seitenfenster rechts = Westen), **Bäder EG & OG** oberes Fenster = **Norden** (Bad OG Seitenfenster links = Westen); Sonnenlicht darf **nur durch die realen Fensteröffnungen** und **niemals durch die Decke, Innentüren oder ausgeblendete Cutaway-Wände** einfallen.
+  - Bad OG: Genau **5 Varianten** (nur **2 mit Dusche**, **3 ohne Dusche**); in jeder Variante sitzt das **WC an der oberen Wand (rechts vom linken Nord-Fenster)** und der **Waschtisch gegenüber an der unteren Wand**.
+  - 3D-Tageslicht-Ausrichtung: **Wohnküche** oberes Fenster = **Süden** (3 Seitenfenster rechts = Westen), **Bad EG** oberes Fenster = **Norden**, **Bad OG** linkes Fenster = **Norden** (oben/WC = Osten, unten/Waschtisch = Westen, rechts/Tür = Süden); Sonnenlicht darf **nur durch die realen Fensteröffnungen** und **niemals durch die Decke, Innentüren oder ausgeblendete Cutaway-Wände** einfallen.
   - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
   - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.
   - Kostenkalkulation: Lose Möbel (`sofa`, `esstisch`, `eckbank`, `couchtisch`, `lowboard`, `sitzbank`), `kaminofen` sowie Leuchten/Accessoires bleiben in 2D/3D sichtbar, fließen aber nicht in die Renovierungskosten ein.

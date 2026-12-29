@@ -13,7 +13,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **3 feste Räume mit korrekten Maßen & Baukonstruktionen:**
   1. **Wohnküche & Nebenraum EG (40 m²):** 400 × 1000 cm, Trennwand bei `y = 550 cm` (optionaler 2,80 m Wanddurchbruch), neuer Bodenaufbau nach Stand der Technik (DIN 18533 / GEG). 5 Fenster (1× Nord, 3× Ost, 1× Süd), 1 Tür (West, `y: 400–490 cm`).
   2. **Bad EG (8,2 m²):** 270 × 310 cm, Betonplatte über Keller, Kaminblock unten rechts (`x: 225–270, y: 265–310`), 1 Nordfenster, 1 Südtür (`x: 30–115 cm`).
-  3. **Bad OG (4,7 m²):** 180 × 260 cm, Holzbalkendecke, 1 Westfenster (`y: 50–140 cm`), 1 Osttür (`y: 105–185 cm`).
+  3. **Bad OG (4,7 m²):** 180 × 260 cm, Holzbalkendecke, 1 Nordfenster links (`y: 50–140 cm`), 1 Südtür rechts (`y: 105–185 cm`).
 
 ---
 
@@ -34,7 +34,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
   - **Wohnküche EG (8 Varianten, V1–V8):** Insel-Wohnküche, L-Küche mit **L-Eckbank**, Wohnküche mit ebenerdiger Hauswirtschaft (WM/TR), U-Küche mit Halbinsel & **L-Eckbank**, rollstuhlgerechter Zweizeiler (DIN 18040), getrennte Räume **ohne Wanddurchbruch** + **L-Eckbank**, große Kochinsel + Kamin-Lounge, Kochinsel + große **L-Eckbank** & Kamin-Stube.
   - **Bad EG (6 Varianten, V1–V6):** Walk-In + halbhohe Wand (falls vorhanden, immer **parallel zum Nordfenster** zwischen Dusche und WC), Altersgerecht Plus (Dusch-WC & Hochschrank), Doppelwaschtisch, Vollbad (Badewanne + Walk-In kollisionsfrei), rollstuhlgerecht nach DIN 18040 (150 cm Wendekreis), Bad mit Waschturm.
   - [x] **Bad EG – Waschmaschinen (Waschturm):** Waschmaschine + Trockner übereinander als Waschturm (65 × 65 cm, inkl. 2×16A-Anschluss und detaillierter 2D-/3D-Darstellung beider Geräte) in allen Bad-EG-Varianten (V1, V2, V3, V5, V6; ausgenommen Vollbad V4 wegen Badewanne) sowie im Objekt-Katalog.
-  - **Bad OG (8 Varianten, V1–V8):** Kompakt-Eckdusche, breite Walk-In Süd (fensterschonend), Walk-In mit weißer Trennwand & ESG-Glas, Komfort mit Dusch-WC & Wäscheschrank, Funktionsbad mit Waschturm, Gäste-/Komfortbad mit Eichen-Sitzbank unterm Fenster, **Walk-In Dusche oben (Nord-Ost) & weiße Trennwand (V7)** sowie **Eckdusche oben (Nord-Ost), Dusch-WC Süd & Sitzbank (V8)**.
+  - [x] **Bad OG (5 Varianten, V1–V5 – feste Grundanordnung):** Fenster bleibt links (= **Norden**), in **jeder** Variante sitzt das **Geberit Wand-WC / Dusch-WC an der oberen Wand (rechts vom Fenster)** und der **Waschtisch direkt gegenüber an der unteren Wand**. Genau **2 Varianten mit Dusche** (V1 Eckdusche 85×85, V2 Walk-In 85×85 + weiße Trennwand/ESG-Glas) und **3 Varianten ohne Dusche** (V3 Komfort-Dusch-WC + 110 cm Waschtisch + Sitzbank, V4 Doppelwaschtisch 140 cm + Wäscheschrank, V5 Waschturm WM/Trockner + 100 cm Waschtisch).
 - [x] **Planungs-Steckbrief (Stichpunkte):** Zu jeder Variante ein kurzer 3-Punkte-Steckbrief, der die planerischen und altersgerechten Vorteile erklärt (angezeigt in Tab 1 und Tab 2).
 
 ---
@@ -46,7 +46,8 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
   - **Tagesverlauf- & Sonnenstands-Simulation (`☀️ Tag` / `🌙 Nacht` + Uhrzeit-Slider 0–24 Uhr + `▶ Tagesverlauf` + Jahreszeit):** Astronomisch korrekter Sonnenverlauf für Pfarrkirchen (48,4° N) mit automatischem Ein-/Ausblenden der warmen Innenbeleuchtung (Pendel-/Deckenleuchten, LED-Unterbaulicht, Badspiegel, Tischleuchte, Duschnische, Kaminofen-Gluteffekt) und mittelhellem Blau-Grau (`#9fb2c7`) als Tag-Hintergrund.
     - **Exakte Himmelsrichtungen (inkl. 3D-Kompassmarkierungen N/O/S/W & HUD):**
       - **Wohnküche EG:** Oberes Fenster = **Süden**, 3 Seitenfenster rechts = **Westen**, unteres Fenster = **Norden**, Türseite links = **Osten**.
-      - **Bad EG & Bad OG:** Oberes Fenster/Wand = **Norden** (Bad EG Nordfenster), linkes Fenster (Bad OG) = **Westen**, rechts = **Osten**, unten = **Süden**.
+      - **Bad EG:** Oberes Fenster = **Norden**, rechts = **Osten**, unten = **Süden**, links = **Westen**.
+      - **Bad OG:** Linkes Fenster = **Norden**, oben (WC) = **Osten**, unten (Waschtisch) = **Westen**, rechts (Tür) = **Süden**.
     - **Physikalisch korrekter Lichteinfall (nur durch Fenster, nicht durch Decke/Wände):** Unsichtbare, aber 100 % schattenwerfende Geschossdecke + Schatten-Proxys für ausgeblendete Cutaway-Wände & Innentüren stellen sicher, dass direktes Sonnenlicht und indirektes Himmelslicht ausschließlich durch die realen Fensteröffnungen einfallen (inkl. Fensterkreuz-Schatten) – bei gleichzeitig freiem Einblick von oben.
   - **Material-Stile:** *„Minimalistisch Weiß“* vs. *„Warm mit Eiche“* (Holzoptik) mit detaillierten Texturen (Eichenparkett mit Dielenstößen, 60×60-Fliesen, Kalkputz, Webstoff).
 - [x] **Architektur-Details:**
@@ -135,3 +136,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | Layout / iPad | Größenverhältnisse auf iPad Air 13" (`100dvh`, kompakte Leisten, getabbte rechte Seitenleiste `Auswahl` / `Raum & Öffnungen`, dynamisches Flex-Canvas für 2D & 3D, Apple-Web-App-Meta-Tags) optimiert, sodass kein Seiten-Scrollen nötig ist. | Umgesetzt |
 | 2026-12-29 | UX / iPad | Touch-Bedienbarkeit fürs iPad Air 13" optimiert: große Touch-Slider & Trefferflächen (2D/Gantt), Live-Zieh-HUD, 25-stufiges `↶ Rückgängig`, `inputmode="numeric"`, `−1h`/`+1h`-Sonnen-Stepper, 2-Finger-Pan + Doppeltipp-Zentrieren in 3D, Anti-Textmarkierung & Safe-Areas. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | WC realistisch im Geberit-Stil modelliert: reinweißer Duofix-Vorwandkasten inkl. Ablage, Geberit Sigma20 Betätigungsplatte (2 runde Tasten mit Chromringen), schwebende D-Form-Keramik mit glänzendem Porzellan, Slim-Sitz/SoftClose-Deckel & AquaClean-Dusch-WC-Details (Chromleiste, Drehregler, Orientierungslicht) + verfeinertes 2D-Symbol. | Umgesetzt |
+| 2026-12-29 | 2D / 3D | Bad OG: Neu strukturiert auf 5 Varianten – genau 2× mit Dusche (V1 Eckdusche, V2 Walk-In + weiße Trennwand) und 3× ohne Dusche (V3 Komfort-Dusch-WC + Sitzbank, V4 Doppelwaschtisch + Wäscheschrank, V5 Waschturm); in jeder Variante WC oben (rechts vom Nord-Fenster) und Waschtisch gegenüber (unten); 3D-Himmelsrichtung Bad OG: Fenster links = Norden. | Umgesetzt |

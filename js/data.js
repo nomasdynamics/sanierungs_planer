@@ -463,150 +463,94 @@ function getDefaultVariants() {
     bad_og: [
       {
         id: 'bog_v1',
-        name: 'V1: Kompakt-Duschbad (Klassisch & Bewährt)',
+        name: 'V1: Duschbad mit Eckdusche (85×85), WC oben & Waschtisch unten',
         breakthrough: false,
         bullets: [
-          'Optimal für den kompakten 4,7 m² Grundriss: Tür (Ost) und Fenster (West) bleiben komplett frei.',
-          'Flache 90×90 cm Dusche abseits des Fensters schützt Fensterlaibung und Holzbalkendecke.',
-          'Kurze Fallstrang-Wege (WC/Waschtisch Nord) reduzieren Eingriffe in die Holzbalkendecke.'
+          '1 von 2 Dusch-Varianten im OG: Flache 85×85 cm Eckdusche oben rechts – komplett abseits vom Nord-Fenster und frei vom Türschwenkbereich.',
+          'Geberit Wand-WC rechts vom Fenster (obere Wand) und 90 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
+          'Handtuchheizkörper griffbereit unterhalb des Fensters; kompakte Leitungsführung schont die Holzbalkendecke.'
         ],
         objects: [
-          mkObj('dusche_eck', 5, 165, { w: 90, d: 90, name: 'Eckdusche flach (90×90 cm)' }),
-          mkObj('wand_wc', 10, 5, { w: 45, d: 58, name: 'Wand-WC Nord (+ OSB)' }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 75, name: 'Waschtisch (75 cm)' }),
-          mkObj('hthk', 115, 243, { w: 55, d: 12 }),
+          mkObj('wand_wc', 15, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
+          mkObj('dusche_eck', 90, 5, { w: 85, d: 85, name: 'Eckdusche flach (85×85 cm)' }),
+          mkObj('waschtisch', 45, 207, { w: 90, d: 48, name: 'Waschtisch unten (90 cm)' }),
+          mkObj('hthk', 5, 160, { w: 12, d: 55 }),
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 90, 235, { name: 'Doppelsteckdose Waschtisch' })
         ]
       },
       {
         id: 'bog_v2',
-        name: 'V2: Breite Walk-In Dusche Süd (Tageslicht-Fokus)',
+        name: 'V2: Walk-In Dusche + weiße Trennwand, WC oben & Waschtisch unten',
         breakthrough: false,
         bullets: [
-          'Komfortable 120×85 cm Walk-In-Dusche im Süden – kein Spritzwasser am Westfenster.',
-          'Schwellenarmer Einstieg und großzügige Bewegungsfreiheit trotz schmaler Raumbreite (1,80 m).',
-          'Handtuchheizkörper direkt griffbereit am Duschausstieg an der Ostwand.'
+          '2 von 2 Dusch-Varianten im OG: Schwellenarme Walk-In-Dusche (85×85 cm) mit reinweißer halbhoher Trennwand + ESG-Glas neben der Tür.',
+          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 90 cm Waschtisch direkt gegenüber (untere Wand).',
+          'Nord-Fenster bleibt komplett spritzwasserfrei; offener Einstieg von links mit großzügiger Raummitte.'
         ],
         objects: [
-          mkObj('dusche', 5, 170, { w: 120, d: 85, name: 'Walk-In Dusche Süd (120×85)' }),
-          mkObj('wand_wc', 10, 5, { w: 45, d: 58, name: 'Wand-WC Nord' }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 75, name: 'Waschtisch (75 cm)' }),
-          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
+          mkObj('wand_wc', 15, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
+          mkObj('dusche', 90, 5, { w: 85, d: 85, name: 'Walk-In Dusche (85×85 cm)' }),
+          mkObj('halbhohe_mauer', 110, 90, { w: 65, d: 12, name: 'Duschwand + ESG-Glas' }),
+          mkObj('waschtisch', 45, 207, { w: 90, d: 48, name: 'Waschtisch unten (90 cm)' }),
+          mkObj('hthk', 5, 160, { w: 12, d: 55 }),
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 90, 235, { name: 'Doppelsteckdose Waschtisch' })
         ]
       },
       {
         id: 'bog_v3',
-        name: 'V3: Walk-In Dusche mit weißer Trennwand & ESG-Glas',
+        name: 'V3: Komfort-WC & breiter Waschtisch (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Weiße halbhohe Trennwand + ESG-Glas bietet sicheren Halt beim Einstieg und optimalen Spritzschutz.',
-          'Tageslicht vom Westfenster flutet ungestört über das Glas bis in den Duschbereich.',
-          'Pflegeleichte, schwellenarme Lösung ohne schimmelanfällige Duschkabinen-Profile.'
+          'Ohne Dusche: Maximal großzügige Bewegungsfreiheit und geringstes Feuchte-Risiko für die Holzbalkendecke im OG.',
+          'Altersgerechtes Geberit AquaClean Dusch-WC rechts vom Nord-Fenster (obere Wand) mit viel Beinfreiheit und 110 cm Komfort-Waschtisch gegenüber.',
+          'Eichen-Sitzbank direkt unterm Nord-Fenster und Handtuchheizkörper oberhalb der Tür.'
         ],
         objects: [
-          mkObj('dusche', 5, 170, { w: 115, d: 85, name: 'Walk-In Dusche Süd' }),
-          mkObj('halbhohe_mauer', 5, 155, { w: 80, d: 15, name: 'Duschwand + ESG-Glas' }),
-          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
-          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
-          mkObj('led_spot', 85, 125, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('dusch_wc', 65, 5, { w: 45, d: 60, name: 'Dusch-WC oben (+ OSB)' }),
+          mkObj('waschtisch', 35, 207, { w: 110, d: 48, name: 'Komfort-Waschtisch unten (110 cm)' }),
+          mkObj('sitzbank', 5, 65, { w: 38, d: 65, name: 'Bad-Sitzbank unterm Fenster' }),
+          mkObj('hthk', 163, 25, { w: 12, d: 60 }),
+          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
+          mkObj('steckdose', 90, 235, { name: 'Doppelsteckdose Waschtisch' })
         ]
       },
       {
         id: 'bog_v4',
-        name: 'V4: Komfort-Bad OG (Dusch-WC & Wäscheschrank)',
+        name: 'V4: WC, Doppelwaschtisch (1,40 m) & Wäscheschrank (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Altersgerechtes Dusch-WC auch im Obergeschoss (inkl. 230V-Vorwandanschluss).',
-          'Deckenhoher Wäscheschrank in der Süd-Ost-Nische nutzt den Platz unterhalb der Tür optimal aus.',
-          'Alle Sanitäranschlüsse bleiben kompakt gebündelt und leicht wartbar.'
+          'Ohne Dusche: Platz für einen großzügigen 1,40 m Doppelwaschtisch an der unteren Wand gegenüber dem WC.',
+          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) plus deckenhoher Wäsche- & Handtuchschrank oberhalb der Tür.',
+          'Sehr pflegeleichte, wirtschaftliche Lösung für das Obergeschoss mit viel Stauraum.'
         ],
         objects: [
-          mkObj('dusche_eck', 5, 165, { w: 90, d: 90 }),
-          mkObj('dusch_wc', 10, 5, { w: 45, d: 60, name: 'Dusch-WC Nord' }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 78 }),
-          mkObj('einbauschrank', 125, 195, { w: 50, d: 58, name: 'Wäscheschrank OG' }),
+          mkObj('wand_wc', 25, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
+          mkObj('einbauschrank', 115, 5, { w: 60, d: 50, name: 'Wäsche- & Handtuchschrank OG' }),
+          mkObj('doppelwaschtisch', 20, 207, { w: 140, d: 48, name: 'Doppelwaschtisch unten (140 cm)' }),
+          mkObj('hthk', 5, 150, { w: 12, d: 50 }),
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 90, 235, { name: '2× Doppelsteckdose Waschtisch' })
         ]
       },
       {
         id: 'bog_v5',
-        name: 'V5: Funktions-Bad OG mit Waschturm (WM/Trockner)',
+        name: 'V5: WC, Waschtisch & Waschturm OG (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Wäsche direkt auf der Schlafzimmer-Etage waschen – spart schweres Tragen über die Treppe.',
-          'Waschturm steht schwingungsentkoppelt in der Süd-Ost-Nische nahe der tragenden Außenwand.',
-          'Tür (105–185 cm) und Westfenster bleiben vollständig frei zugänglich.'
+          'Ohne Dusche: Integrierter Waschturm (WM + Trockner) direkt auf der Schlafzimmer-Etage – spart Wäschetragen über die Treppe.',
+          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 100 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
+          'Waschturm frei von vorne aus der Raummitte bedienbar; Tür und Nord-Fenster bleiben komplett frei.'
         ],
         objects: [
-          mkObj('dusche_eck', 5, 165, { w: 90, d: 90 }),
-          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
-          mkObj('waschturm', 110, 190, { w: 65, d: 65, name: 'Waschturm OG (WM/TR)' }),
+          mkObj('wand_wc', 20, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
+          mkObj('waschturm', 110, 5, { w: 65, d: 65, name: 'Waschturm OG (WM + Trockner)' }),
+          mkObj('waschtisch', 40, 207, { w: 100, d: 48, name: 'Waschtisch unten (100 cm)' }),
+          mkObj('hthk', 5, 155, { w: 12, d: 50 }),
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
-        ]
-      },
-      {
-        id: 'bog_v6',
-        name: 'V6: Gäste- & Komfortbad mit Sitzbank unterm Fenster',
-        breakthrough: false,
-        bullets: [
-          'Altersgerechte Sitzbank aus Eiche unterm Fenster: Sicheres Abtrocknen und Anziehen im Sitzen.',
-          'Große 120×85 cm Komfort-Dusche mit niedrigem Einstieg und viel Bewegungsfreiheit.',
-          'Freundliche, wohnliche Komfortbad-Atmosphäre trotz kompakter 4,7 m² Grundfläche.'
-        ],
-        objects: [
-          mkObj('dusche', 5, 170, { w: 120, d: 85, name: 'Komfort-Dusche (120×85)' }),
-          mkObj('wand_wc', 10, 5, { w: 45, d: 58 }),
-          mkObj('waschtisch', 127, 15, { w: 48, d: 75 }),
-          mkObj('sitzbank', 5, 80, { w: 38, d: 65, name: 'Bad-Sitzbank unterm Fenster' }),
-          mkObj('hthk', 163, 195, { w: 12, d: 55 }),
-          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 150, 50, { name: 'Doppelsteckdose Waschtisch' })
-        ]
-      },
-      {
-        id: 'bog_v7',
-        name: 'V7: Walk-In Dusche oben (Nord-Ost) & weiße Trennwand',
-        breakthrough: false,
-        bullets: [
-          'Walk-In-Dusche oben (Nord-Ost, 100×85 cm) mit reinweißer Trennwand + ESG-Glas neben der Tür – Westfenster bleibt komplett spritzwasserfrei.',
-          'Großzügiger 85 cm Waschtisch mit LED-Spiegel an der Südwand; Wand-WC geschützt an der Westwand unterhalb des Fensters.',
-          'Handtuchheizkörper direkt am Duschausstieg an der Nordwand; Tür (Ost) schwenkt komplett kollisionsfrei.'
-        ],
-        objects: [
-          mkObj('dusche', 75, 5, { w: 100, d: 85, name: 'Walk-In Dusche Nord-Ost (100×85)' }),
-          mkObj('halbhohe_mauer', 95, 90, { w: 80, d: 12, name: 'Duschwand + ESG-Glas' }),
-          mkObj('hthk', 10, 5, { w: 55, d: 12 }),
-          mkObj('wand_wc', 5, 175, { w: 58, d: 45, name: 'Wand-WC West (+ OSB)' }),
-          mkObj('waschtisch', 85, 207, { w: 85, d: 48, name: 'Waschtisch Süd (85 cm)' }),
-          mkObj('led_spot', 80, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 120, 235, { name: 'Doppelsteckdose Waschtisch' })
-        ]
-      },
-      {
-        id: 'bog_v8',
-        name: 'V8: Eckdusche oben (Nord-Ost), Dusch-WC Süd & Sitzbank',
-        breakthrough: false,
-        bullets: [
-          'Flache 90×90 cm Eckdusche oben (Nord-Ost) fernab vom Westfenster – Türschwenkbereich (Ost) bleibt vollständig frei.',
-          'Altersgerechtes Dusch-WC an der Südwand, 85 cm Waschtisch an der Westwand und Eichen-Sitzbank direkt unterm Tageslichtfenster.',
-          'Kurze Wege zwischen Dusche, Handtuchheizkörper (Nord) und Sitzbank auf kompakten 4,7 m².'
-        ],
-        objects: [
-          mkObj('dusche_eck', 85, 5, { w: 90, d: 90, name: 'Eckdusche Nord-Ost (90×90 cm)' }),
-          mkObj('hthk', 15, 5, { w: 55, d: 12 }),
-          mkObj('sitzbank', 5, 65, { w: 36, d: 65, name: 'Bad-Sitzbank unterm Fenster' }),
-          mkObj('waschtisch', 5, 160, { w: 48, d: 85, name: 'Waschtisch West (85 cm)' }),
-          mkObj('dusch_wc', 110, 195, { w: 45, d: 60, name: 'Dusch-WC Süd (+ OSB)' }),
-          mkObj('led_spot', 80, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 10, 195, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('steckdose', 90, 235, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 140, 20, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       }
     ]
@@ -925,6 +869,15 @@ function loadState() {
         });
       });
       merged._noLanMigV5 = true;
+    }
+    // Einmaliges Update: Bad OG auf 5 Varianten (2× mit Dusche, 3× ohne Dusche; WC oben, Waschtisch unten)
+    if (!merged._badOgReworkV6) {
+      const customBog = (merged.variants.bad_og || []).filter(v => String(v.id || '').includes('_custom_'));
+      merged.variants.bad_og = [...defVars.bad_og, ...customBog];
+      if (!merged.variants.bad_og.some(v => v.id === merged.activeVariantId.bad_og)) {
+        merged.activeVariantId.bad_og = merged.variants.bad_og[0].id;
+      }
+      merged._badOgReworkV6 = true;
     }
     return merged;
   } catch (e) {

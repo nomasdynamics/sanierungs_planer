@@ -18,7 +18,8 @@ function fmtSunTime(hour) {
 // Astronomisch korrekter Sonnenstand für Pfarrkirchen (48,4° N)
 // Ausrichtung laut Benutzer-Vorgabe:
 // - Wohnküche EG: oberes Fenster (-Z) = Süden, rechte 3 Fenster (+X) = Westen, unten (+Z) = Norden, links (-X) = Osten
-// - Bad EG & OG: oberes Fenster/Wand (-Z) = Norden, rechts (+X) = Osten, unten (+Z) = Süden, links (-X) = Westen
+// - Bad EG: oberes Fenster (-Z) = Norden, rechts (+X) = Osten, unten (+Z) = Süden, links (-X) = Westen
+// - Bad OG: linkes Fenster (-X) = Norden, oben/WC (-Z) = Osten, unten/Waschtisch (+Z) = Westen, rechts/Tür (+X) = Süden
 function computeSunState(hour, roomId, season) {
   const lat = 48.4 * Math.PI / 180;
   const declDeg = season === 'summer' ? 23.4 : (season === 'winter' ? -23.4 : 11.0);
@@ -39,9 +40,12 @@ function computeSunState(hour, roomId, season) {
 
   // Mapping auf 3D-Szene (X = rechts, Y = oben, Z = unten)
   const isKueche = roomId === 'kueche';
+  const isBadOg = roomId === 'bad_og';
   const sceneDir = isKueche
-    ? { x: -east, y: up, z: -south } // Oben (-Z) = Süd, Rechts (+X) = West
-    : { x: east, y: up, z: south };  // Oben (-Z) = Nord, Links (-X) = West
+    ? { x: -east, y: up, z: -south }  // Oben (-Z) = Süd, Rechts (+X) = West
+    : (isBadOg
+      ? { x: south, y: up, z: -east } // Links (-X, Fenster) = Nord, Oben (-Z) = Ost, Unten (+Z) = West, Rechts (+X) = Süd
+      : { x: east, y: up, z: south }); // Bad EG: Oben (-Z, Fenster) = Nord, Rechts (+X) = Ost
 
   // Licht-Übergang (Nacht < -5°, Goldene Stunde -5°..15°, Tag > 15°)
   const dayFactor = Math.max(0, Math.min(1, (altDeg + 5) / 22));
@@ -91,7 +95,7 @@ function computeSunState(hour, roomId, season) {
 
   const orientText = isKueche
     ? 'Küche: Oben = Süd • Rechts = West'
-    : (roomId === 'bad_og' ? 'Bad OG: Oben = Nord • Links = West' : 'Bad EG: Oben = Nord • Rechts = Ost');
+    : (isBadOg ? 'Bad OG: Fenster links = Nord • Oben = Ost' : 'Bad EG: Oben = Nord • Rechts = Ost');
 
   return {
     altDeg, azDeg, compassLabel, sceneDir,
@@ -847,12 +851,19 @@ function build3DScene() {
         { l: 'W', x: rw / 2 + 0.52, z: 0, hi: false },
         { l: 'O', x: -rw / 2 - 0.52, z: 0, hi: false }
       ]
-    : [
-        { l: 'N', x: 0, z: -rd / 2 - 0.52, hi: false },
-        { l: 'S', x: 0, z: rd / 2 + 0.52, hi: true },
-        { l: 'O', x: rw / 2 + 0.52, z: 0, hi: false },
-        { l: 'W', x: -rw / 2 - 0.52, z: 0, hi: false }
-      ];
+    : (state.activeRoom === 'bad_og'
+      ? [
+          { l: 'O', x: 0, z: -rd / 2 - 0.52, hi: false },
+          { l: 'W', x: 0, z: rd / 2 + 0.52, hi: false },
+          { l: 'S', x: rw / 2 + 0.52, z: 0, hi: true },
+          { l: 'N', x: -rw / 2 - 0.52, z: 0, hi: false }
+        ]
+      : [
+          { l: 'N', x: 0, z: -rd / 2 - 0.52, hi: false },
+          { l: 'S', x: 0, z: rd / 2 + 0.52, hi: true },
+          { l: 'O', x: rw / 2 + 0.52, z: 0, hi: false },
+          { l: 'W', x: -rw / 2 - 0.52, z: 0, hi: false }
+        ]);
   compassLabels.forEach(cm => {
     const disc = new THREE.Mesh(
       new THREE.PlaneGeometry(0.42, 0.42),
@@ -1268,10 +1279,11 @@ function build3DScene() {
       const wtGrp = new THREE.Group();
       wtGrp.position.set(cx, 0, cz);
       // Automatische Ausrichtung in den Raum (+Z ist lokal die Gerätefront)
-      if (o.x <= 25) wtGrp.rotation.y = Math.PI / 2;            // steht an Westwand → Front nach Ost
-      else if (o.x + o.w >= room.w - 25) wtGrp.rotation.y = -Math.PI / 2; // steht an Ostwand → Front nach West
-      else if (o.y + o.d >= room.d - 25) wtGrp.rotation.y = Math.PI;      // steht an Südwand → Front nach Nord
-      else wtGrp.rotation.y = 0;                                // steht an Nordwand → Front nach Süd
+      if (o.y <= 15 && o.x > 60) wtGrp.rotation.y = 0;          // steht in oberer Ecke neben WC → Front nach unten (+Z) in die Raummitte
+      else if (o.x <= 25) wtGrp.rotation.y = Math.PI / 2;       // steht an linker Wand → Front nach rechts (+X)
+      else if (o.x + o.w >= room.w - 25) wtGrp.rotation.y = -Math.PI / 2; // steht an rechter Wand → Front nach links (-X)
+      else if (o.y + o.d >= room.d - 25) wtGrp.rotation.y = Math.PI;      // steht an unterer Wand → Front nach oben (-Z)
+      else wtGrp.rotation.y = 0;                                // steht an oberer Wand → Front nach unten (+Z)
 
       const bw = Math.min(ow, od) - 0.02;
       const bd = Math.min(ow, od) - 0.02;
