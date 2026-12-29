@@ -3,12 +3,12 @@ function renderLayerToggles() {
   const wrap = document.getElementById('layer-toggles');
   if (!wrap) return;
   wrap.innerHTML = LAYERS.map(l => `
-    <label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-zinc-50 cursor-pointer">
-      <span class="flex items-center gap-2 text-xs font-medium text-zinc-700">
-        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${l.color}"></span>
+    <label class="flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-zinc-50 cursor-pointer">
+      <span class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-700">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background:${l.color}"></span>
         ${escHTML(l.name)}
       </span>
-      <input type="checkbox" ${state.layers[l.id] ? 'checked' : ''} onchange="toggleLayer('${l.id}', this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
+      <input type="checkbox" ${state.layers[l.id] ? 'checked' : ''} onchange="toggleLayer('${l.id}', this.checked)" class="w-3.5 h-3.5 accent-zinc-900 rounded">
     </label>
   `).join('');
 }
@@ -47,12 +47,12 @@ function renderCatalog() {
   list.innerHTML = items.map(c => {
     const isNonReno = NON_RENOVATION_TYPES.has(c.type);
     return `
-      <button onclick="addObjectFromCatalog('${c.type}')" class="w-full text-left px-2.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 transition-all flex items-center justify-between gap-2">
+      <button onclick="addObjectFromCatalog('${c.type}')" class="w-full text-left px-2 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 transition-all flex items-center justify-between gap-1.5">
         <div class="min-w-0">
-          <div class="text-xs font-semibold text-zinc-800 truncate">${escHTML(c.name)}</div>
+          <div class="text-[11px] font-semibold text-zinc-800 truncate">${escHTML(c.name)}</div>
           <div class="text-[10px] text-zinc-500 font-mono-num">${c.w}×${c.d} cm • ${isNonReno ? 'Einrichtung (o. Kalk.)' : fmtEUR(c.cost)}</div>
         </div>
-        <span class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 font-bold text-xs flex items-center justify-center shrink-0">+</span>
+        <span class="w-5 h-5 rounded-lg bg-zinc-100 text-zinc-700 font-bold text-xs flex items-center justify-center shrink-0">+</span>
       </button>
     `;
   }).join('');
@@ -68,6 +68,7 @@ function addObjectFromCatalog(type) {
   v.objects.push(obj);
   selectedObjId = obj.id;
   selectedOpening = null;
+  setRightPanelTab('insp');
   // Passende Ebene automatisch einschalten
   if (obj.cat === 'moebel') state.layers.moebel = true;
   if (obj.cat === 'sanitaer') state.layers.sanitaer = true;
@@ -111,6 +112,27 @@ function clampOpeningToRoom(room, op) {
   const maxWall = getWallLength(room, op.wall);
   op.len = Math.max(30, Math.min(maxWall, Math.round(Number(op.len) || 80)));
   op.pos = Math.max(0, Math.min(maxWall - op.len, Math.round(Number(op.pos) || 0)));
+}
+
+function setRightPanelTab(tab) {
+  const pInsp = document.getElementById('rpanel-insp');
+  const pRoom = document.getElementById('rpanel-room');
+  const bInsp = document.getElementById('rpanelbtn-insp');
+  const bRoom = document.getElementById('rpanelbtn-room');
+  if (!pInsp || !pRoom) return;
+  const isRoom = tab === 'room';
+  pInsp.classList.toggle('hidden', isRoom);
+  pRoom.classList.toggle('hidden', !isRoom);
+  if (bInsp) {
+    bInsp.className = !isRoom
+      ? 'flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm'
+      : 'flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600';
+  }
+  if (bRoom) {
+    bRoom.className = isRoom
+      ? 'flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm'
+      : 'flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600';
+  }
 }
 
 function getSelectedObject() {
@@ -473,6 +495,17 @@ function init2DCanvas() {
     }
   });
 
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (state.activeTab === '2d') {
+        resize2DCanvas();
+        draw2D();
+      } else if (state.activeTab === '3d') {
+        resize3D();
+      }
+    }, 150);
+  });
+
   window.addEventListener('keydown', (e) => {
     if (state.activeTab !== '2d') return;
     const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
@@ -491,8 +524,8 @@ function resize2DCanvas() {
   const wrap = document.getElementById('canvas-wrap');
   if (!wrap || !planCanvas) return;
   const rect = wrap.getBoundingClientRect();
-  const w = Math.max(300, rect.width || 600);
-  const h = Math.max(400, rect.height || 540);
+  const w = Math.max(280, rect.width || 600);
+  const h = Math.max(260, rect.height || 440);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   planCanvas.width = Math.round(w * dpr);
   planCanvas.height = Math.round(h * dpr);
@@ -592,6 +625,7 @@ function onPlanPointerDown(e) {
       origLen: openHit.op.len
     };
     planCanvas.setPointerCapture(e.pointerId);
+    setRightPanelTab('insp');
     renderInspector();
     renderRoomGeometryEditor();
     draw2D();
@@ -636,6 +670,7 @@ function onPlanPointerDown(e) {
   if (hit) {
     selectedObjId = hit.id;
     selectedOpening = null;
+    setRightPanelTab('insp');
     drag2D = {
       mode: 'move',
       obj: hit,

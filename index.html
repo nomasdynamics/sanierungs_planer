@@ -2,7 +2,10 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BauPlaner">
   <title>BauPlaner • Sanierung/Altersgerechter Umbau</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -14,12 +17,12 @@
 
   <!-- ==================== HEADER ==================== -->
   <header class="bg-white border-b border-zinc-200 sticky top-0 z-30 no-print">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">BP</div>
+    <div class="max-w-[1600px] mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">BP</div>
         <div class="leading-tight">
-          <div class="font-bold text-sm sm:text-base text-zinc-900 tracking-tight">BauPlaner • Sanierung/Altersgerechter Umbau</div>
-          <div class="text-[11px] text-zinc-500 flex items-center gap-2">
+          <div class="font-bold text-xs sm:text-sm text-zinc-900 tracking-tight">BauPlaner • Sanierung/Altersgerechter Umbau</div>
+          <div class="text-[10px] text-zinc-500 flex items-center gap-1.5">
             <span id="autosave-status" class="text-emerald-700 font-medium">Lokal gespeichert</span>
             <span>•</span>
             <span id="header-total-cost" class="font-mono-num font-semibold text-zinc-800">Gesamt: –</span>
@@ -28,68 +31,68 @@
       </div>
 
       <!-- Main Tabs -->
-      <nav class="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
-        <button onclick="switchTab('2d')" id="tabbtn-2d" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all bg-white text-zinc-900 shadow-sm">2D-Grundriss</button>
-        <button onclick="switchTab('3d')" id="tabbtn-3d" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">3D-Ansicht</button>
-        <button onclick="switchTab('kosten')" id="tabbtn-kosten" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostenschätzung</button>
-        <button onclick="switchTab('handwerker')" id="tabbtn-handwerker" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Handwerker &amp; Anfragen</button>
-        <button onclick="switchTab('risiken')" id="tabbtn-risiken" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Risiken &amp; Ausführung</button>
-        <button onclick="switchTab('tracking')" id="tabbtn-tracking" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostennachverfolgung</button>
-        <button onclick="switchTab('ablauf')" id="tabbtn-ablauf" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Ablaufplan / Gantt</button>
+      <nav class="flex items-center gap-0.5 bg-zinc-100 p-0.5 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+        <button onclick="switchTab('2d')" id="tabbtn-2d" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all bg-white text-zinc-900 shadow-sm">2D-Grundriss</button>
+        <button onclick="switchTab('3d')" id="tabbtn-3d" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">3D-Ansicht</button>
+        <button onclick="switchTab('kosten')" id="tabbtn-kosten" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostenschätzung</button>
+        <button onclick="switchTab('handwerker')" id="tabbtn-handwerker" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Handwerker &amp; Anfragen</button>
+        <button onclick="switchTab('risiken')" id="tabbtn-risiken" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Risiken &amp; Ausführung</button>
+        <button onclick="switchTab('tracking')" id="tabbtn-tracking" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Kostennachverfolgung</button>
+        <button onclick="switchTab('ablauf')" id="tabbtn-ablauf" class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-zinc-600 hover:text-zinc-900">Ablaufplan / Gantt</button>
       </nav>
 
       <!-- iPad Save / Load -->
-      <div class="flex items-center gap-1.5">
-        <button onclick="exportProjectJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 flex items-center gap-1.5" title="Auf iPad / Dateien sichern">
+      <div class="flex items-center gap-1">
+        <button onclick="exportProjectJSON()" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 flex items-center gap-1" title="Auf iPad / Dateien sichern">
           <span>💾</span><span class="hidden sm:inline">iPad Sichern</span>
         </button>
-        <label class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 cursor-pointer flex items-center gap-1.5" title="Projektdatei (.json) laden">
+        <label class="px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 cursor-pointer flex items-center gap-1" title="Projektdatei (.json) laden">
           <span>📂</span><span class="hidden sm:inline">Laden</span>
           <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden">
         </label>
-        <button onclick="confirmResetAll()" class="px-2 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Auf Werkseinstellungen zurücksetzen">↺</button>
+        <button onclick="confirmResetAll()" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Auf Werkseinstellungen zurücksetzen">↺</button>
       </div>
     </div>
 
     <!-- Room & Variant Bar (visible on 2D and 3D) -->
-    <div id="room-variant-bar" class="border-t border-zinc-100 bg-zinc-50/80 px-3 sm:px-4 py-2">
+    <div id="room-variant-bar" class="border-t border-zinc-100 bg-zinc-50/80 px-3 py-1.5">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <!-- Room selector -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mr-1">Raum:</span>
-          <button onclick="selectRoom('kueche')" id="roombtn-kueche" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white whitespace-nowrap">Wohnküche &amp; Nebenraum EG (40 m²)</button>
-          <button onclick="selectRoom('bad_eg')" id="roombtn-bad_eg" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad EG (8,2 m²)</button>
-          <button onclick="selectRoom('bad_og')" id="roombtn-bad_og" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad OG (4,7 m²)</button>
+          <span class="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mr-0.5">Raum:</span>
+          <button onclick="selectRoom('kueche')" id="roombtn-kueche" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-white whitespace-nowrap">Wohnküche &amp; Nebenraum EG (40 m²)</button>
+          <button onclick="selectRoom('bad_eg')" id="roombtn-bad_eg" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad EG (8,2 m²)</button>
+          <button onclick="selectRoom('bad_og')" id="roombtn-bad_og" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 whitespace-nowrap">Bad OG (4,7 m²)</button>
         </div>
 
         <!-- Variant selector -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Variante:</span>
-          <select id="variant-select" onchange="selectVariant(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-900 max-w-[230px]"></select>
-          <button onclick="duplicateActiveVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Variante duplizieren">+ Kopie</button>
-          <button onclick="promptRenameVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Umbenennen">✎</button>
-          <button onclick="deleteActiveVariant()" class="px-2 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Variante löschen">🗑</button>
+        <div class="flex items-center gap-1 flex-wrap">
+          <span class="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Variante:</span>
+          <select id="variant-select" onchange="selectVariant(this.value)" class="px-2 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-900 max-w-[230px]"></select>
+          <button onclick="duplicateActiveVariant()" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Variante duplizieren">+ Kopie</button>
+          <button onclick="promptRenameVariant()" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700" title="Umbenennen">✎</button>
+          <button onclick="deleteActiveVariant()" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 hover:bg-red-50 hover:text-red-700 text-xs font-medium text-zinc-500" title="Variante löschen">🗑</button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-2.5">
 
     <!-- ==================== TAB 1: 2D EDITOR ==================== -->
-    <section id="tab-2d" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+    <section id="tab-2d" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch viewport-fit-2d">
       <!-- Left Sidebar: Catalog & Layers -->
-      <aside class="lg:col-span-3 space-y-3">
+      <aside class="lg:col-span-3 flex flex-col gap-2 min-h-0">
         <!-- Layers -->
-        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Ebenen einblenden</h2>
+        <div class="bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Ebenen einblenden</h2>
             <span id="room-floor-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Stand d. Technik (Neu)</span>
           </div>
-          <div id="layer-toggles" class="space-y-1"></div>
-          <div id="breakthrough-toggle-wrap" class="mt-2.5 pt-2.5 border-t border-zinc-100">
-            <label class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-zinc-50 cursor-pointer">
+          <div id="layer-toggles" class="space-y-0.5"></div>
+          <div id="breakthrough-toggle-wrap" class="mt-2 pt-2 border-t border-zinc-100">
+            <label class="flex items-center justify-between px-2 py-1 rounded-lg bg-zinc-50 cursor-pointer">
               <span class="text-xs font-semibold text-zinc-800">Wanddurchbruch (2,80 m)</span>
               <input type="checkbox" id="toggle-breakthrough" onchange="toggleBreakthrough(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
             </label>
@@ -97,235 +100,245 @@
         </div>
 
         <!-- Object Catalog -->
-        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Objekte hinzufügen</h2>
-          <div class="flex gap-1 mb-2.5 bg-zinc-100 p-1 rounded-xl">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm flex-1 min-h-0 flex flex-col">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5 shrink-0">Objekte hinzufügen</h2>
+          <div class="flex gap-1 mb-2 bg-zinc-100 p-0.5 rounded-xl shrink-0">
             <button onclick="setCatalogCat('moebel')" id="catbtn-moebel" class="flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Küche/Möbel</button>
             <button onclick="setCatalogCat('sanitaer')" id="catbtn-sanitaer" class="flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600">Sanitär</button>
             <button onclick="setCatalogCat('elektro')" id="catbtn-elektro" class="flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600">Elektro</button>
           </div>
-          <div id="catalog-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-0.5"></div>
+          <div id="catalog-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
         </div>
       </aside>
 
       <!-- Center: 2D Canvas -->
-      <div class="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-zinc-100">
-          <div>
-            <div id="canvas-room-title" class="text-sm font-bold text-zinc-900">Wohnküche &amp; Nebenraum (EG)</div>
-            <div class="text-[11px] text-zinc-500">Ziehen = Verschieben • Ecke/Rand ziehen = Skalieren • Fenster/Türen direkt anklicken • Taste R = Drehen</div>
+      <div class="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm flex flex-col min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-zinc-100 shrink-0">
+          <div class="min-w-0">
+            <div id="canvas-room-title" class="text-xs sm:text-sm font-bold text-zinc-900 truncate">Wohnküche &amp; Nebenraum (EG)</div>
+            <div class="text-[10px] text-zinc-500">Ziehen = Verschieben • Ecke/Rand ziehen = Skalieren • Fenster/Türen direkt anklicken • Taste R = Drehen</div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="rotateSelected()" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800">↻ 90°</button>
-            <button onclick="deleteSelected()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Entf</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="rotateSelected()" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800">↻ 90°</button>
+            <button onclick="deleteSelected()" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Entf</button>
           </div>
         </div>
-        <div id="canvas-wrap" class="relative w-full h-[540px] sm:h-[620px] bg-zinc-50 rounded-xl border border-zinc-200 overflow-hidden">
+        <div id="canvas-wrap" class="relative w-full flex-1 min-h-[360px] bg-zinc-50 rounded-xl border border-zinc-200 overflow-hidden">
           <canvas id="plan-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
         </div>
         <!-- Fachgerechte TGA-Planlegende -->
-        <div id="plan-legend" class="mt-2.5 pt-2.5 border-t border-zinc-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px] text-zinc-600">
-          <span class="font-bold uppercase tracking-wider text-zinc-400">Legende Leitungen:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-sky-600 inline-block"></span>KW DN 15</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-red-600 inline-block"></span>WW DN 15</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dashed border-emerald-600 inline-block"></span>Abwasser DN 50/100</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-fuchsia-700 inline-block"></span>400V (5×2,5)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-orange-500 inline-block"></span>16A / Steckdose</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dashed border-amber-500 inline-block"></span>Schaltleitung</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-rose-500 inline-block"></span>FBH Vor-/Rücklauf</span>
+        <div id="plan-legend" class="mt-1.5 pt-1.5 border-t border-zinc-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-zinc-600 shrink-0">
+          <span class="font-bold uppercase tracking-wider text-zinc-400">Legende:</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-sky-600 inline-block"></span>KW DN 15</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-red-600 inline-block"></span>WW DN 15</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0 border-t-2 border-dashed border-emerald-600 inline-block"></span>AW DN 50/100</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0 border-t-2 border-fuchsia-700 inline-block"></span>400V</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0 border-t-2 border-orange-500 inline-block"></span>16A</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0 border-t-2 border-dashed border-amber-500 inline-block"></span>Schaltleitung</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-rose-500 inline-block"></span>FBH</span>
         </div>
       </div>
 
-      <!-- Right Sidebar: Inspector & Quick Cost -->
-      <aside class="lg:col-span-3 space-y-3">
+      <!-- Right Sidebar: Steckbrief, Tabbed Inspector / Raummaße & Live Cost -->
+      <aside class="lg:col-span-3 flex flex-col gap-2 min-h-0">
         <!-- Varianten-Steckbrief (Stichpunkte) -->
-        <div id="variant-bullets-card-2d" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-900">Planungs-Steckbrief</h2>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">Altersgerecht</span>
+        <div id="variant-bullets-card-2d" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-2.5 shadow-sm shrink-0">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Planungs-Steckbrief</h2>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">Altersgerecht</span>
           </div>
-          <div id="variant-bullets-title-2d" class="text-xs font-bold text-zinc-900 mb-1.5"></div>
-          <ul id="variant-bullets-list-2d" class="space-y-1 text-[11px] text-zinc-700 leading-snug"></ul>
+          <div id="variant-bullets-title-2d" class="text-[11px] font-bold text-zinc-900 mb-1 truncate"></div>
+          <ul id="variant-bullets-list-2d" class="space-y-0.5 text-[10.5px] text-zinc-700 leading-tight"></ul>
         </div>
 
-        <!-- Selected Object / Opening Inspector -->
-        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm">
-          <h2 id="inspector-heading" class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">Ausgewähltes Objekt</h2>
-          <div id="inspector-empty" class="text-xs text-zinc-400 py-3 text-center">Tippe ein Objekt, ein Fenster oder eine Tür im Grundriss an, um Maße &amp; Position zu bearbeiten.</div>
-          <div id="inspector-form" class="hidden space-y-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Bezeichnung</label>
-              <input id="insp-name" type="text" oninput="updateSelectedProp('name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold">
+        <!-- Unified Inspector + Raummaße Card (2 Tabs für 0 Seiten-Scrollen am iPad Air 13") -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-2.5 shadow-sm flex-1 min-h-0 flex flex-col">
+          <div class="flex gap-1 mb-2 bg-zinc-100 p-0.5 rounded-xl shrink-0">
+            <button onclick="setRightPanelTab('insp')" id="rpanelbtn-insp" class="flex-1 py-1 rounded-lg text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Auswahl</button>
+            <button onclick="setRightPanelTab('room')" id="rpanelbtn-room" class="flex-1 py-1 rounded-lg text-[11px] font-semibold text-zinc-600">Raum &amp; Öffnungen</button>
+          </div>
+
+          <!-- Panel A: Selected Object / Opening Inspector -->
+          <div id="rpanel-insp" class="flex-1 min-h-0 overflow-y-auto pr-0.5">
+            <h2 id="inspector-heading" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Ausgewähltes Objekt</h2>
+            <div id="inspector-empty" class="text-xs text-zinc-400 py-4 text-center">Tippe ein Objekt, ein Fenster oder eine Tür im Grundriss an, um Maße &amp; Position zu bearbeiten.</div>
+            <div id="inspector-form" class="hidden space-y-2">
+              <div>
+                <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Bezeichnung</label>
+                <input id="insp-name" type="text" oninput="updateSelectedProp('name', this.value)" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-semibold">
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">X (cm)</label>
+                  <input id="insp-x" type="number" step="5" oninput="updateSelectedProp('x', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Y (cm)</label>
+                  <input id="insp-y" type="number" step="5" oninput="updateSelectedProp('y', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Breite (cm)</label>
+                  <input id="insp-w" type="number" step="5" min="10" oninput="updateSelectedProp('w', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Tiefe (cm)</label>
+                  <input id="insp-d" type="number" step="5" min="10" oninput="updateSelectedProp('d', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Einzelpreis inkl. Montage (€ brutto)</label>
+                <input id="insp-cost" type="number" step="50" min="0" oninput="updateSelectedProp('cost', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+                <div id="insp-cost-note" class="hidden text-[10px] text-zinc-500 mt-0.5">Einrichtung / Zubehör – nicht in der Renovierungs-Kalkulation enthalten.</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1 pt-0.5">
+                <button onclick="rotateSelected()" class="py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">↻ Drehen</button>
+                <button onclick="duplicateSelected()" class="py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">⧉ Kopie</button>
+                <button onclick="deleteSelected()" class="py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Löschen</button>
+              </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-medium text-zinc-500 mb-1">X (cm)</label>
-                <input id="insp-x" type="number" step="5" oninput="updateSelectedProp('x', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+
+            <!-- Selected Window / Door Inspector -->
+            <div id="opening-inspector-form" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="open-insp-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Fenster</span>
+                <span id="open-insp-rest" class="text-[10px] font-mono-num text-zinc-500"></span>
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Y (cm)</label>
-                <input id="insp-y" type="number" step="5" oninput="updateSelectedProp('y', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Wand</label>
+                <select id="open-insp-wall" onchange="updateSelectedOpeningProp('wall', this.value)" class="w-full px-2 py-1 rounded-lg border border-zinc-200 bg-white text-xs font-semibold">
+                  <option value="top">Nord (oben)</option>
+                  <option value="bottom">Süd (unten)</option>
+                  <option value="left">West (links)</option>
+                  <option value="right">Ost (rechts)</option>
+                </select>
               </div>
-              <div>
-                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Breite (cm)</label>
-                <input id="insp-w" type="number" step="5" min="10" oninput="updateSelectedProp('w', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label id="open-insp-pos-lbl" class="block text-[10px] font-medium text-zinc-500 mb-0.5">Abstand ab Ecke (cm)</label>
+                  <input id="open-insp-pos" type="number" step="1" min="0" oninput="updateSelectedOpeningProp('pos', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Breite (cm)</label>
+                  <input id="open-insp-len" type="number" step="1" min="30" oninput="updateSelectedOpeningProp('len', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                </div>
               </div>
-              <div>
-                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Tiefe (cm)</label>
-                <input id="insp-d" type="number" step="5" min="10" oninput="updateSelectedProp('d', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Einzelpreis inkl. Montage (€ brutto)</label>
-              <input id="insp-cost" type="number" step="50" min="0" oninput="updateSelectedProp('cost', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
-              <div id="insp-cost-note" class="hidden text-[10px] text-zinc-500 mt-1">Einrichtung / Zubehör – nicht in der Renovierungs-Kalkulation enthalten.</div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 pt-1">
-              <button onclick="rotateSelected()" class="py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">↻ Drehen</button>
-              <button onclick="duplicateSelected()" class="py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">⧉ Kopie</button>
-              <button onclick="deleteSelected()" class="py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Löschen</button>
+              <button onclick="deleteSelectedOpening()" class="w-full py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Öffnung löschen</button>
             </div>
           </div>
 
-          <!-- Selected Window / Door Inspector -->
-          <div id="opening-inspector-form" class="hidden space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span id="open-insp-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Fenster</span>
-              <span id="open-insp-rest" class="text-[10px] font-mono-num text-zinc-500"></span>
+          <!-- Panel B: Raummaße, Fenster & Türen -->
+          <div id="rpanel-room" class="hidden flex-1 min-h-0 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <span id="room-area-display" class="text-[11px] font-mono-num font-bold text-zinc-700">Fläche: –</span>
+              <button onclick="resetActiveRoomDimensions()" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50" title="Raummaße, Fenster &amp; Türen auf Standard zurücksetzen">↺ Standard</button>
             </div>
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Wand</label>
-              <select id="open-insp-wall" onchange="updateSelectedOpeningProp('wall', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold">
-                <option value="top">Nord (oben)</option>
-                <option value="bottom">Süd (unten)</option>
-                <option value="left">West (links)</option>
-                <option value="right">Ost (rechts)</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-1.5 shrink-0">
               <div>
-                <label id="open-insp-pos-lbl" class="block text-[11px] font-medium text-zinc-500 mb-1">Abstand ab Ecke (cm)</label>
-                <input id="open-insp-pos" type="number" step="1" min="0" oninput="updateSelectedOpeningProp('pos', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Breite W–O (cm)</label>
+                <input id="room-dim-w" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('w', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-zinc-500 mb-1">Breite (cm)</label>
-                <input id="open-insp-len" type="number" step="1" min="30" oninput="updateSelectedOpeningProp('len', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
+                <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Tiefe N–S (cm)</label>
+                <input id="room-dim-d" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('d', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
               </div>
             </div>
-            <button onclick="deleteSelectedOpening()" class="w-full py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Öffnung löschen</button>
-          </div>
-        </div>
-
-        <!-- Raummaße, Fenster & Türen -->
-        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Raummaße, Fenster &amp; Türen</h2>
-            <button onclick="resetActiveRoomDimensions()" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50" title="Raummaße, Fenster &amp; Türen auf Standard zurücksetzen">↺ Standard</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-medium text-zinc-500 mb-1">Breite W–O (cm)</label>
-              <input id="room-dim-w" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('w', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+            <div id="room-dim-split-wrap" class="hidden shrink-0">
+              <label class="block text-[10px] font-medium text-zinc-500 mb-0.5">Trennwand ab Nord (cm)</label>
+              <input id="room-dim-split" type="number" step="5" min="100" max="1400" onchange="updateRoomDim('splitY', Number(this.value))" class="w-full px-2 py-1 rounded-lg border border-zinc-200 text-xs font-mono-num">
             </div>
-            <div>
-              <label class="block text-[10px] font-medium text-zinc-500 mb-1">Tiefe N–S (cm)</label>
-              <input id="room-dim-d" type="number" step="5" min="100" max="1500" onchange="updateRoomDim('d', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num font-semibold">
+            <div class="flex items-center justify-between pt-1 border-t border-zinc-100 shrink-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Fenster &amp; Türen</span>
+              <div class="flex gap-1">
+                <button onclick="addRoomOpening('window')" class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-semibold">+ Fenster</button>
+                <button onclick="addRoomOpening('door')" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[10px] font-semibold">+ Tür</button>
+              </div>
             </div>
+            <div id="room-openings-list" class="space-y-1 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
           </div>
-          <div id="room-dim-split-wrap" class="hidden">
-            <label class="block text-[10px] font-medium text-zinc-500 mb-1">Position Trennwand ab Nord (cm)</label>
-            <input id="room-dim-split" type="number" step="5" min="100" max="1400" onchange="updateRoomDim('splitY', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-mono-num">
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-zinc-500 pt-0.5 border-t border-zinc-100">
-            <span id="room-area-display" class="font-mono-num font-semibold text-zinc-700">Fläche: –</span>
-            <div class="flex gap-1">
-              <button onclick="addRoomOpening('window')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-semibold">+ Fenster</button>
-              <button onclick="addRoomOpening('door')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[10px] font-semibold">+ Tür</button>
-            </div>
-          </div>
-          <div id="room-openings-list" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
         </div>
 
         <!-- Mini Live Cost Card -->
-        <div class="bg-zinc-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="bg-zinc-900 text-white rounded-2xl p-2.5 shadow-sm space-y-1.5 shrink-0">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Live-Kalkulation (Alle 3 Räume)</span>
-            <button onclick="switchTab('kosten')" class="text-[11px] text-emerald-400 hover:underline font-medium">Details →</button>
+            <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Live-Kalkulation (Alle 3 Räume)</span>
+            <button onclick="switchTab('kosten')" class="text-[10px] text-emerald-400 hover:underline font-medium">Details →</button>
           </div>
-          <div id="mini-total-cost" class="text-2xl font-bold font-mono-num">–</div>
-          <div class="text-[11px] text-zinc-400 space-y-1 border-t border-zinc-800 pt-2">
+          <div id="mini-total-cost" class="text-xl font-bold font-mono-num leading-none">–</div>
+          <div class="text-[10px] text-zinc-400 space-y-0.5 border-t border-zinc-800 pt-1.5">
             <div class="flex justify-between"><span>Aktiver Raum (Objekte):</span><span id="mini-room-cost" class="font-mono-num text-zinc-200">–</span></div>
-            <div class="flex justify-between"><span>Eigenleistung-Ersparnis:</span><span id="mini-diy-saving" class="font-mono-num text-emerald-400">–</span></div>
-            <div class="flex justify-between"><span>Puffer / Risiko:</span><span id="mini-buffer-cost" class="font-mono-num text-amber-300">–</span></div>
+            <div class="flex justify-between"><span>Eigenleistung / Puffer:</span><span><span id="mini-diy-saving" class="font-mono-num text-emerald-400">–</span> • <span id="mini-buffer-cost" class="font-mono-num text-amber-300">–</span></span></div>
           </div>
         </div>
       </aside>
     </section>
 
     <!-- ==================== TAB 2: 3D VIEW ==================== -->
-    <section id="tab-3d" class="hidden space-y-3">
-      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-zinc-500 mr-1">Kamera:</span>
-          <button onclick="set3DCamera('iso')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Isometrie</button>
-          <button onclick="set3DCamera('other')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Andere Seite</button>
-          <button onclick="set3DCamera('eye')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Raumperspektive</button>
-          <button onclick="set3DCamera('top')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Vogelperspektive</button>
-          <button onclick="set3DCamera('east')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Seitenfenster</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex bg-zinc-100 p-1 rounded-xl">
-            <button onclick="set3DLighting('day')" id="lightbtn-day" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">☀️ Tag</button>
-            <button onclick="set3DLighting('night')" id="lightbtn-night" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600">🌙 Nacht</button>
+    <section id="tab-3d" class="hidden">
+      <div class="flex flex-col gap-2 viewport-fit-3d">
+        <div class="bg-white border border-zinc-200 rounded-2xl px-2.5 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[11px] font-semibold text-zinc-500 mr-0.5">Kamera:</span>
+            <button onclick="set3DCamera('iso')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Isometrie</button>
+            <button onclick="set3DCamera('other')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Andere Seite</button>
+            <button onclick="set3DCamera('eye')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Raumperspektive</button>
+            <button onclick="set3DCamera('top')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Vogelperspektive</button>
+            <button onclick="set3DCamera('east')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Seitenfenster</button>
           </div>
-          <div class="flex bg-zinc-100 p-1 rounded-xl">
-            <button onclick="set3DMaterial('white')" id="matbtn-white" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Minimalistisch Weiß</button>
-            <button onclick="set3DMaterial('warm')" id="matbtn-warm" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600">Warm mit Eiche</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex bg-zinc-100 p-0.5 rounded-xl">
+              <button onclick="set3DLighting('day')" id="lightbtn-day" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">☀️ Tag</button>
+              <button onclick="set3DLighting('night')" id="lightbtn-night" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600">🌙 Nacht</button>
+            </div>
+            <div class="flex bg-zinc-100 p-0.5 rounded-xl">
+              <button onclick="set3DMaterial('white')" id="matbtn-white" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Minimalistisch Weiß</button>
+              <button onclick="set3DMaterial('warm')" id="matbtn-warm" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600">Warm mit Eiche</button>
+            </div>
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-zinc-200 text-xs font-medium cursor-pointer">
+              <input type="checkbox" id="toggle-front-walls" onchange="toggleFrontWalls(this.checked)" class="w-3.5 h-3.5 accent-zinc-900 rounded">
+              <span>Alle 4 Wände zeigen</span>
+            </label>
           </div>
-          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium cursor-pointer">
-            <input type="checkbox" id="toggle-front-walls" onchange="toggleFrontWalls(this.checked)" class="w-4 h-4 accent-zinc-900 rounded">
-            <span>Alle 4 Wände zeigen</span>
-          </label>
         </div>
-      </div>
 
-      <!-- Tagesverlauf- & Sonnenstands-Simulation -->
-      <div class="bg-white border border-zinc-200 rounded-2xl px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 flex-1 min-w-[260px]">
-          <button onclick="toggleSunPlay()" id="sun-play-btn" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0">▶ Tagesverlauf</button>
-          <span id="sun-time-label" class="font-mono-num text-xs font-bold text-zinc-900 w-16 text-center shrink-0">13:00</span>
-          <input id="sun-hour-slider" type="range" min="0" max="24" step="0.25" value="13" oninput="setSunHour(Number(this.value))" class="flex-1 min-w-[120px]">
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setSunHour(8)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">08:00</button>
-          <button onclick="setSunHour(13)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">13:00</button>
-          <button onclick="setSunHour(17.5)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">17:30</button>
-          <button onclick="setSunHour(21.5)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">21:30</button>
-          <div class="flex bg-zinc-100 p-0.5 rounded-lg ml-1">
-            <button onclick="setSunSeason('spring')" id="seasonbtn-spring" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Frühjahr</button>
-            <button onclick="setSunSeason('summer')" id="seasonbtn-summer" class="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-600">Sommer</button>
-            <button onclick="setSunSeason('winter')" id="seasonbtn-winter" class="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-600">Winter</button>
+        <!-- Tagesverlauf- & Sonnenstands-Simulation -->
+        <div class="bg-white border border-zinc-200 rounded-2xl px-3 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <button onclick="toggleSunPlay()" id="sun-play-btn" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0">▶ Tagesverlauf</button>
+            <span id="sun-time-label" class="font-mono-num text-xs font-bold text-zinc-900 w-12 text-center shrink-0">13:00</span>
+            <input id="sun-hour-slider" type="range" min="0" max="24" step="0.25" value="13" oninput="setSunHour(Number(this.value))" class="flex-1 min-w-[100px]">
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="setSunHour(8)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">08:00</button>
+            <button onclick="setSunHour(13)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">13:00</button>
+            <button onclick="setSunHour(17.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">17:30</button>
+            <button onclick="setSunHour(21.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">21:30</button>
+            <div class="flex bg-zinc-100 p-0.5 rounded-lg ml-1">
+              <button onclick="setSunSeason('spring')" id="seasonbtn-spring" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Frühjahr</button>
+              <button onclick="setSunSeason('summer')" id="seasonbtn-summer" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Sommer</button>
+              <button onclick="setSunSeason('winter')" id="seasonbtn-winter" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Winter</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="relative">
-        <div id="three-container" class="relative w-full h-[68vh] min-h-[460px] bg-[#9fb2c7] border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
-        <div id="sun-hud-badge" class="pointer-events-none absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-zinc-900/75 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-          <span id="sun-hud-orient" class="font-semibold text-amber-200">Küche: Oben = Süd • Rechts = West</span>
-          <span class="opacity-40">|</span>
-          <span id="sun-hud-status" class="font-mono-num">13:00 • Süd • 51°</span>
+        <div class="relative flex-1 min-h-[300px]">
+          <div id="three-container" class="relative w-full h-full bg-[#9fb2c7] border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
+          <div id="sun-hud-badge" class="pointer-events-none absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-xl bg-zinc-900/75 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span id="sun-hud-orient" class="font-semibold text-amber-200">Küche: Oben = Süd • Rechts = West</span>
+            <span class="opacity-40">|</span>
+            <span id="sun-hud-status" class="font-mono-num">13:00 • Süd • 51°</span>
+          </div>
+          <div class="pointer-events-none absolute bottom-2 right-2.5 z-10 px-2 py-0.5 rounded-lg bg-zinc-900/55 text-white/90 text-[10px]">Ziehen = Drehen • 2-Finger / Scroll = Zoom</div>
+        </div>
+
+        <!-- Varianten-Steckbrief in 3D -->
+        <div id="variant-bullets-card-3d" class="bg-white border border-zinc-200 rounded-2xl px-3 py-2 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2 shrink-0">
+          <div class="md:w-52 shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Planungs-Steckbrief</div>
+            <div id="variant-bullets-title-3d" class="text-[11px] font-bold text-zinc-900 truncate"></div>
+          </div>
+          <ul id="variant-bullets-list-3d" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-1.5 text-[10.5px] text-zinc-700 leading-tight"></ul>
         </div>
       </div>
-      <!-- Varianten-Steckbrief in 3D -->
-      <div id="variant-bullets-card-3d" class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-3">
-        <div class="md:w-64 shrink-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Planungs-Steckbrief</div>
-          <div id="variant-bullets-title-3d" class="text-xs font-bold text-zinc-900 mt-0.5"></div>
-        </div>
-        <ul id="variant-bullets-list-3d" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-zinc-700 leading-snug"></ul>
-      </div>
-      <div class="text-xs text-zinc-500 text-center">Ziehen = Drehen • Scrollen / 2-Finger-Zoom = Zoomen • Änderungen im 2D-Grundriss erscheinen live im 3D-Modell.</div>
     </section>
 
     <!-- ==================== TAB 3: KOSTENSCHÄTZUNG ==================== -->
