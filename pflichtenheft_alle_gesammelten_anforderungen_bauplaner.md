@@ -40,7 +40,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **Kamera & Bedienung:** Frei drehbar & zoombar (Maus + Touch/Pinch), feste Presets (*Isometrie*, *Andere Seite*, *Raumperspektive*, *Vogelperspektive*, *Ost-Fenster*).
 - [x] **Flackerfreie Darstellung (kein Z-Fighting):** Saubere vertikale Trennung von Bodenplatte, Bodenbelag und Teppich, `near >= 0.2`, `depthWrite: false` für Glas, optimierte Schatten-Parameter (`shadow.normalBias`, `PCFSoftShadowMap`, 2K-Shadowmap).
 - [x] **Licht- & Stil-Modi:**
-  - **Tag- & Nacht-Ansicht (`☀️ Tag` / `🌙 Nacht`):** Tageslicht vs. Abendstimmung mit warmen Pendel-/Deckenleuchten, LED-Unterbaulicht, hinterleuchteten Badspiegeln, Tischleuchte und Kaminofen-Gluteffekt.
+  - **Tag- & Nacht-Ansicht (`☀️ Tag` / `🌙 Nacht`):** Tageslicht vor **mittelhellem Blau-Grau (`#9fb2c7`)** als 3D-Hintergrund vs. Abendstimmung (`#0f172a`) mit warmen Pendel-/Deckenleuchten, LED-Unterbaulicht, hinterleuchteten Badspiegeln, Tischleuchte und Kaminofen-Gluteffekt.
   - **Material-Stile:** *„Minimalistisch Weiß“* vs. *„Warm mit Eiche“* (Holzoptik) mit detaillierten Texturen (Eichenparkett mit Dielenstößen, 60×60-Fliesen, Kalkputz, Webstoff).
 - [x] **Architektur-Details:**
   - **Echte durchbrochene Fenster- & Türöffnungen** in allen Wänden (Rahmen, Mittelpfosten, Fensterbank, Griff, transparentes Glas; Türen mit Zarge & angelehntem Blatt).
@@ -118,3 +118,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | Architektur | Projekt in modulare Struktur (`index.html`, `css/styles.css`, `js/*.js`) ohne Build-Zwang überführt und alle offenen Pflichtenheft-Punkte umgesetzt. | Umgesetzt |
 | 2026-12-29 | Prozess | Automatische textuelle Dokumentation aller künftigen Chat-Anforderungen im Pflichtenheft inkl. Änderungsprotokoll über `AGENTS.md` eingerichtet. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Bad EG (UG): Falls eine Dusche eine Trennwand hat, verläuft diese parallel zum Nordfenster (West–Ost) und trennt die Dusche vom WC ab (umgesetzt in V1, V2, V3, V4, V6 inkl. localStorage-Migration). | Umgesetzt |
+| 2026-12-29 | 3D | Hintergrund der 3D-Umgebung (Tag-Ansicht & Container) auf mittelhelles Blau-Grau (`#9fb2c7`) umgestellt. | Umgesetzt |

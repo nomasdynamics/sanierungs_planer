@@ -356,7 +356,7 @@ function isChairSpaceFree(cxCm, cyCm, chairW, chairD, room, objects, tableObjId)
 function build3DScene() {
   const isNight = state.light3d === 'night';
   scene3D = new THREE.Scene();
-  scene3D.background = new THREE.Color(isNight ? '#0f172a' : '#e4e4e7');
+  scene3D.background = new THREE.Color(isNight ? '#0f172a' : '#9fb2c7');
   if (renderer3D) {
     renderer3D.toneMappingExposure = isNight ? 1.16 : 1.06;
   }
