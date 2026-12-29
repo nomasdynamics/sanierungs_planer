@@ -274,6 +274,45 @@ function confirmResetAll() {
   });
 }
 
+// ==================== RECHTLICHE HINWEISE MODAL ====================
+function openLegalModal(tab = 'impressum') {
+  const modal = document.getElementById('legal-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  switchLegalTab(tab);
+}
+
+function closeLegalModal() {
+  const modal = document.getElementById('legal-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function switchLegalTab(tab) {
+  ['impressum', 'datenschutz', 'haftung'].forEach(t => {
+    const panel = document.getElementById('legal-tab-' + t);
+    const btn = document.getElementById('legal-tabbtn-' + t);
+    const active = t === tab;
+    if (panel) panel.classList.toggle('hidden', !active);
+    if (btn) {
+      btn.className = active
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900';
+    }
+  });
+}
+
+function clearLocalStoragePrivacy() {
+  closeLegalModal();
+  confirmResetAll();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const lm = document.getElementById('legal-modal');
+    if (lm && !lm.classList.contains('hidden')) closeLegalModal();
+  }
+});
+
 // ==================== BOOT ====================
 function bootUI() {
   renderLayerToggles();

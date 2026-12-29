@@ -1,7 +1,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overscroll-behavior-y: none; }
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: #f4f4f5;
   color: #18181b;
   margin: 0;
@@ -17,7 +17,7 @@ input, textarea, select, [contenteditable] {
   user-select: text;
 }
 button, label, select, input { touch-action: manipulation; }
-.font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.font-mono-num { font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
 input[type="range"] { accent-color: #18181b; cursor: pointer; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -56,8 +56,8 @@ canvas { display: block; }
 @media (min-width: 1024px) {
   .viewport-fit-2d,
   .viewport-fit-3d {
-    height: calc(100dvh - 104px);
-    min-height: 540px;
+    height: calc(100dvh - 134px);
+    min-height: 510px;
     overflow: hidden;
   }
 }
