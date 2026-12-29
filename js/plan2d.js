@@ -1282,11 +1282,41 @@ function draw2DObject(ctx, o, tx, ty, ts) {
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 5, y + 5, w - 10, d - 10);
   } else if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
+    // Realistisches Geberit Wand-WC-Symbol (Vorwand-Streifen + D-Form-Keramik)
+    const room = ROOMS[state.activeRoom];
+    const againstTop = o.y <= 25 && o.d >= o.w;
+    const againstBottom = (o.y + o.d) >= (room.d - 25) && o.d >= o.w;
+    const againstRight = !againstTop && !againstBottom && (o.x + o.w) >= (room.w - 25);
+    const againstLeft = !againstTop && !againstBottom && o.x <= 25;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(x + w / 2, y + d / 2, w * 0.36, d * 0.34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.3;
+    const vw = Math.min(w, d) * 0.30;
+    if (againstRight) {
+      ctx.fillRect(x + w - vw, y, vw, d);
+      ctx.strokeRect(x + w - vw, y, vw, d);
+      ctx.beginPath();
+      ctx.ellipse(x + (w - vw) * 0.55, y + d / 2, (w - vw) * 0.48, d * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (againstLeft) {
+      ctx.fillRect(x, y, vw, d);
+      ctx.strokeRect(x, y, vw, d);
+      ctx.beginPath();
+      ctx.ellipse(x + vw + (w - vw) * 0.45, y + d / 2, (w - vw) * 0.48, d * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (againstBottom) {
+      ctx.fillRect(x, y + d - vw, w, vw);
+      ctx.strokeRect(x, y + d - vw, w, vw);
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + (d - vw) * 0.55, w * 0.38, (d - vw) * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(x, y, w, vw);
+      ctx.strokeRect(x, y, w, vw);
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + vw + (d - vw) * 0.45, w * 0.38, (d - vw) * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
   } else if (o.type === 'zeile_top') {
     // Spülbecken andeuten
     ctx.fillStyle = '#e2e8f0';

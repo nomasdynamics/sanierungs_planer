@@ -1597,70 +1597,121 @@ function build3DScene() {
       addBox(ow < od ? 0.028 : ow - 0.02, 0.024, ow < od ? od - 0.02 : 0.028, matChrome, cx, wallH + 0.044, cz, false);
       addBox(gW, 0.80, gD, matGlass, cx, wallH + 0.44, cz, false);
     } else if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
-      // ZWINGEND: WC-Vorwandkasten („Klokasten“) in REINEM WEISS (#ffffff) inkl. Ablage & 2-Tasten-Drückerplatte!
+      // ZWINGEND: Realistisches Geberit Wand-WC (D-Form, schwebend, spülrandlos) + reinweißer Duofix-Vorwandkasten (#ffffff) inkl. Ablage & Geberit Sigma20 2-Tasten-Drückerplatte
       const againstTop = o.y <= 25 && o.d >= o.w;
       const againstBottom = (o.y + o.d) >= (room.d - 25) && o.d >= o.w;
       const againstRight = !againstTop && !againstBottom && (o.x + o.w) >= (room.w - 25);
       const againstLeft = !againstTop && !againstBottom && o.x <= 25;
+
       const boxH = 1.16;
+      const spanW = Math.min(ow, od);
+      const matCeramic = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.14, metalness: 0.04 });
+      const matSeam = new THREE.MeshStandardMaterial({ color: '#d4d4d8', roughness: 0.55 });
 
-      const buildFlushPlate = (px, py, pz, alongZ) => {
-        if (alongZ) {
-          addBox(0.012, 0.14, 0.21, matChrome, px, py, pz, false);
-          addBox(0.016, 0.08, 0.085, matWhitePure, px, py, pz - 0.038, false); // Große Spültaste
-          addBox(0.016, 0.08, 0.048, matWhitePure, px, py, pz + 0.048, false); // Kleine Spültaste
-        } else {
-          addBox(0.21, 0.14, 0.012, matChrome, px, py, pz, false);
-          addBox(0.085, 0.08, 0.016, matWhitePure, px - 0.038, py, pz, false);
-          addBox(0.048, 0.08, 0.016, matWhitePure, px + 0.048, py, pz, false);
-        }
-      };
-
-      const buildBowl = (bx, bz) => {
-        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.14, 0.30, 20), matWhitePure);
-        bowl.position.set(bx, 0.37, bz);
-        bowl.castShadow = true;
-        scene3D.add(bowl);
-        // WC-Sitz & Deckel
-        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.035, 20), matWhitePure);
-        lid.position.set(bx, 0.53, bz);
-        scene3D.add(lid);
-        if (o.type === 'dusch_wc') {
-          addBox(0.04, 0.03, 0.12, matChrome, bx, 0.54, bz, false);
-        }
-      };
-
+      const wcGrp = new THREE.Group();
       if (againstRight) {
-        const vx = cx + ow / 2 - 0.10;
-        addBox(0.20, boxH, od + 0.24, matWhitePure, vx, boxH / 2, cz);
-        addBox(0.225, 0.028, od + 0.26, matWhitePure, vx, boxH + 0.014, cz); // Reinweiße Ablage
-        buildFlushPlate(vx - 0.106, 0.96, cz, true);
-        buildBowl(cx - 0.07, cz);
+        wcGrp.position.set(cx + ow / 2, 0, cz);
+        wcGrp.rotation.y = -Math.PI / 2;
       } else if (againstBottom) {
-        const vz = cz + od / 2 - 0.10;
-        addBox(ow + 0.24, boxH, 0.20, matWhitePure, cx, boxH / 2, vz);
-        addBox(ow + 0.26, 0.028, 0.225, matWhitePure, cx, boxH + 0.014, vz); // Reinweiße Ablage
-        buildFlushPlate(cx, 0.96, vz - 0.106, false);
-        buildBowl(cx, cz - 0.07);
-      } else if (againstTop) {
-        const vz = cz - od / 2 + 0.10;
-        addBox(ow + 0.24, boxH, 0.20, matWhitePure, cx, boxH / 2, vz);
-        addBox(ow + 0.26, 0.028, 0.225, matWhitePure, cx, boxH + 0.014, vz); // Reinweiße Ablage
-        buildFlushPlate(cx, 0.96, vz + 0.106, false);
-        buildBowl(cx, cz + 0.07);
+        wcGrp.position.set(cx, 0, cz + od / 2);
+        wcGrp.rotation.y = Math.PI;
       } else if (againstLeft) {
-        const vx = cx - ow / 2 + 0.10;
-        addBox(0.20, boxH, od + 0.24, matWhitePure, vx, boxH / 2, cz);
-        addBox(0.225, 0.028, od + 0.26, matWhitePure, vx, boxH + 0.014, cz);
-        buildFlushPlate(vx + 0.106, 0.96, cz, true);
-        buildBowl(cx + 0.07, cz);
+        wcGrp.position.set(cx - ow / 2, 0, cz);
+        wcGrp.rotation.y = Math.PI / 2;
       } else {
-        const vz = cz - od / 2 + 0.10;
-        addBox(ow + 0.24, boxH, 0.20, matWhitePure, cx, boxH / 2, vz);
-        addBox(ow + 0.26, 0.028, 0.225, matWhitePure, cx, boxH + 0.014, vz);
-        buildFlushPlate(cx, 0.96, vz + 0.106, false);
-        buildBowl(cx, cz + 0.07);
+        wcGrp.position.set(cx, 0, cz - od / 2);
+        wcGrp.rotation.y = 0;
       }
+
+      // 1. Geberit Duofix Vorwandkasten (reinweiß #ffffff) + leicht überstehende Ablage
+      const vwDepth = 0.19;
+      addBoxTo(wcGrp, spanW + 0.24, boxH, vwDepth, matWhitePure, 0, boxH / 2, vwDepth / 2);
+      addBoxTo(wcGrp, spanW + 0.242, 0.006, vwDepth + 0.004, matSeam, 0, boxH - 0.003, vwDepth / 2, false);
+      addBoxTo(wcGrp, spanW + 0.26, 0.028, vwDepth + 0.025, matWhitePure, 0, boxH + 0.014, (vwDepth + 0.025) / 2);
+
+      // 2. Geberit Sigma20 Betätigungsplatte (2 runde Tasten mit Chromringen)
+      const plateZ = vwDepth + 0.006;
+      const plateY = 0.96;
+      addBoxTo(wcGrp, 0.252, 0.170, 0.008, matChrome, 0, plateY, plateZ - 0.001, false);
+      addBoxTo(wcGrp, 0.244, 0.162, 0.012, matWhitePure, 0, plateY, plateZ + 0.001, false);
+      // Große runde Spültaste links (Chromring + weiße Taste)
+      const bigRing = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.012, 22), matChrome);
+      bigRing.rotation.x = Math.PI / 2;
+      bigRing.position.set(-0.044, plateY, plateZ + 0.005);
+      wcGrp.add(bigRing);
+      const bigBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.015, 22), matWhitePure);
+      bigBtn.rotation.x = Math.PI / 2;
+      bigBtn.position.set(-0.044, plateY, plateZ + 0.006);
+      wcGrp.add(bigBtn);
+      // Kleine runde Spartaste rechts (Chromring + weiße Taste)
+      const smRing = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 20), matChrome);
+      smRing.rotation.x = Math.PI / 2;
+      smRing.position.set(0.048, plateY, plateZ + 0.005);
+      wcGrp.add(smRing);
+      const smBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.015, 20), matWhitePure);
+      smBtn.rotation.x = Math.PI / 2;
+      smBtn.position.set(0.048, plateY, plateZ + 0.006);
+      wcGrp.add(smBtn);
+
+      // 3. Schwebende Geberit Wand-WC-Keramik (geschlossene D-Form, spülrandlos, 13 cm Bodenfreiheit)
+      const zBack = vwDepth;
+      const bowlW = 0.355;
+      // Oberer geschlossener Wandanschluss-Korpus (D-Rücken)
+      addBoxTo(wcGrp, bowlW, 0.21, 0.24, matCeramic, 0, 0.30, zBack + 0.12);
+      // Schlanker verjüngter Siphon-Unterbau (typische schwebende Geberit-Linie)
+      addBoxTo(wcGrp, bowlW * 0.78, 0.10, 0.21, matCeramic, 0, 0.175, zBack + 0.105);
+      // Gerundete D-Front (Oberteil)
+      const noseTop = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2, bowlW * 0.43, 0.21, 28), matCeramic);
+      noseTop.scale.set(1, 1, 1.12);
+      noseTop.position.set(0, 0.30, zBack + 0.24);
+      noseTop.castShadow = true;
+      noseTop.receiveShadow = true;
+      wcGrp.add(noseTop);
+      // Gerundeter Unterbauch (nahtloser Übergang nach unten)
+      if (THREE.SphereGeometry) {
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(bowlW * 0.44, 22, 14), matCeramic);
+        belly.scale.set(1, 0.56, 1.12);
+        belly.position.set(0, 0.195, zBack + 0.235);
+        belly.castShadow = true;
+        belly.receiveShadow = true;
+        wcGrp.add(belly);
+      }
+
+      // 4. Geberit Slim-WC-Sitz & geschlossener SoftClose-Deckel (mit feiner Schattenfuge & Chrom-Scharnieren)
+      addBoxTo(wcGrp, bowlW * 0.94, 0.006, 0.21, matSeam, 0, 0.408, zBack + 0.12, false);
+      // Unterer Sitzring (D-Form)
+      addBoxTo(wcGrp, bowlW + 0.006, 0.014, 0.22, matCeramic, 0, 0.418, zBack + 0.13);
+      const seatNose = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2 + 0.003, bowlW / 2 + 0.003, 0.014, 28), matCeramic);
+      seatNose.scale.set(1, 1, 1.13);
+      seatNose.position.set(0, 0.418, zBack + 0.24);
+      seatNose.castShadow = true;
+      wcGrp.add(seatNose);
+      // Feine Trennfuge zwischen Sitz & Deckel
+      addBoxTo(wcGrp, bowlW * 0.98, 0.004, 0.21, matSeam, 0, 0.427, zBack + 0.13, false);
+      // Flacher SoftClose-Deckel (D-Form)
+      addBoxTo(wcGrp, bowlW + 0.008, 0.014, 0.23, matCeramic, 0, 0.436, zBack + 0.125);
+      const lidNose = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2 + 0.004, bowlW / 2 + 0.004, 0.014, 28), matCeramic);
+      lidNose.scale.set(1, 1, 1.14);
+      lidNose.position.set(0, 0.436, zBack + 0.24);
+      lidNose.castShadow = true;
+      wcGrp.add(lidNose);
+      // 2 Chrom-Scharnierkappen (QuickRelease)
+      [-0.082, 0.082].forEach(hx => {
+        addBoxTo(wcGrp, 0.022, 0.016, 0.022, matChrome, hx, 0.432, zBack + 0.028, false);
+      });
+
+      // 5. Geberit AquaClean Dusch-WC-Signatur (Chrom-Designleiste, seitlicher Drehregler & Orientierungslicht)
+      if (o.type === 'dusch_wc') {
+        addBoxTo(wcGrp, bowlW + 0.004, 0.028, 0.044, matChrome, 0, 0.432, zBack + 0.026, false);
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.014, 16), matChrome);
+        knob.rotation.z = Math.PI / 2;
+        knob.position.set(bowlW / 2 + 0.006, 0.36, zBack + 0.12);
+        wcGrp.add(knob);
+        // Dezentes AquaClean-Orientierungslicht unter der Keramik
+        addBoxTo(wcGrp, 0.20, 0.010, 0.018, matLedWarm, 0, 0.132, zBack + 0.07, false);
+      }
+
+      scene3D.add(wcGrp);
     } else if (o.type === 'waschtisch' || o.type === 'doppelwaschtisch') {
       // Schwebender Waschtisch mit Schubladenfuge, Keramikbecken, Armatur & LED-Spiegel
       const isDouble = o.type === 'doppelwaschtisch';
