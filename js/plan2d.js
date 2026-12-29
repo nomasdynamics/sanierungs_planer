@@ -22,7 +22,13 @@ function toggleLayer(layerId, checked) {
 function toggleBreakthrough(checked) {
   const v = getActiveVariant();
   if (!v) return;
+  pushUndo2D();
   v.breakthrough = !!checked;
+  if (v.breakthrough && selectedOpening && selectedOpening.kind === 'split_door') {
+    selectedOpening = null;
+  }
+  renderInspector();
+  renderRoomGeometryEditor();
   draw2D();
   updateLiveCostDisplays();
   saveState();
@@ -137,11 +143,15 @@ function addObjectFromCatalog(type) {
 }
 
 function getWallLength(room, wall) {
-  return (wall === 'top' || wall === 'bottom') ? room.w : room.d;
+  return (wall === 'top' || wall === 'bottom' || wall === 'split') ? room.w : room.d;
 }
 
 function getOpeningList(room, kind) {
   if (!room) return [];
+  if (kind === 'split_door') {
+    const sd = getSplitDoor(room);
+    return sd ? [sd] : [];
+  }
   if (kind === 'window') {
     room.windows = room.windows || [];
     return room.windows;
@@ -153,6 +163,19 @@ function getOpeningList(room, kind) {
 function getSelectedOpening() {
   if (!selectedOpening) return null;
   const room = ROOMS[state.activeRoom];
+  if (selectedOpening.kind === 'split_door') {
+    const v = getActiveVariant();
+    if (!room || typeof room.splitY !== 'number' || (v && v.breakthrough)) {
+      selectedOpening = null;
+      return null;
+    }
+    const sd = getSplitDoor(room);
+    if (!sd) {
+      selectedOpening = null;
+      return null;
+    }
+    return { kind: 'split_door', index: 0, op: sd, room };
+  }
   const list = getOpeningList(room, selectedOpening.kind);
   const op = list[selectedOpening.index];
   if (!op) {
@@ -164,7 +187,8 @@ function getSelectedOpening() {
 
 function clampOpeningToRoom(room, op) {
   const maxWall = getWallLength(room, op.wall);
-  op.len = Math.max(30, Math.min(maxWall, Math.round(Number(op.len) || 80)));
+  const minLen = op.wall === 'split' ? 40 : 30;
+  op.len = Math.max(minLen, Math.min(maxWall, Math.round(Number(op.len) || 80)));
   op.pos = Math.max(0, Math.min(maxWall - op.len, Math.round(Number(op.pos) || 0)));
 }
 
@@ -209,23 +233,40 @@ function renderInspector() {
     openForm.classList.remove('hidden');
     const { kind, index, op, room } = selOpen;
     const isWin = kind === 'window';
-    if (heading) heading.textContent = isWin ? 'Ausgewähltes Fenster' : 'Ausgewählte Tür';
+    const isSplitDoor = kind === 'split_door';
+    if (heading) {
+      heading.textContent = isWin ? 'Ausgewähltes Fenster' : (isSplitDoor ? 'Innentür (Trennwand)' : 'Ausgewählte Tür');
+    }
     const badge = document.getElementById('open-insp-badge');
     if (badge) {
-      badge.textContent = (isWin ? 'Fenster #' : 'Tür #') + (index + 1);
+      badge.textContent = isWin ? ('Fenster #' + (index + 1)) : (isSplitDoor ? 'Innentür' : ('Tür #' + (index + 1)));
       badge.className = isWin
         ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200'
-        : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-300';
+        : (isSplitDoor
+          ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200'
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-300');
+    }
+    const wallWrap = document.getElementById('open-insp-wall-wrap');
+    const splitNote = document.getElementById('open-insp-split-note');
+    const delBtn = document.getElementById('open-insp-delete-btn');
+    if (wallWrap) wallWrap.classList.toggle('hidden', isSplitDoor);
+    if (delBtn) delBtn.classList.toggle('hidden', isSplitDoor);
+    if (splitNote) {
+      splitNote.classList.toggle('hidden', !isSplitDoor);
+      if (isSplitDoor) {
+        splitNote.textContent = `Trennwand bei Y = ${Math.round(room.splitY)} cm – direkt im 2D-Plan horizontal verschieb- & skalierbar.`;
+      }
     }
     const wallLen = getWallLength(room, op.wall);
     const rest = Math.max(0, Math.round(wallLen - op.pos - op.len));
-    const startRef = (op.wall === 'top' || op.wall === 'bottom') ? 'ab West-Ecke (cm)' : 'ab Nord-Ecke (cm)';
-    const endRef = (op.wall === 'top' || op.wall === 'bottom') ? 'bis Ost' : 'bis Süd';
+    const isHoriz = op.wall === 'top' || op.wall === 'bottom' || op.wall === 'split';
+    const startRef = isHoriz ? 'ab West-Ecke (cm)' : 'ab Nord-Ecke (cm)';
+    const endRef = isHoriz ? 'bis Ost' : 'bis Süd';
     const lbl = document.getElementById('open-insp-pos-lbl');
     if (lbl) lbl.textContent = startRef;
     const restEl = document.getElementById('open-insp-rest');
     if (restEl) restEl.textContent = `${endRef}: ${rest} cm`;
-    document.getElementById('open-insp-wall').value = op.wall;
+    if (!isSplitDoor) document.getElementById('open-insp-wall').value = op.wall;
     document.getElementById('open-insp-pos').value = Math.round(op.pos);
     document.getElementById('open-insp-len').value = Math.round(op.len);
     return;
@@ -280,8 +321,13 @@ function renderRoomGeometryEditor() {
 
   const listEl = document.getElementById('room-openings-list');
   if (!listEl) return;
-  const wallNames = { top: 'Nord', bottom: 'Süd', left: 'West', right: 'Ost' };
+  const wallNames = { top: 'Nord', bottom: 'Süd', left: 'West', right: 'Ost', split: 'Trennwand' };
   const rows = [];
+  const v = getActiveVariant();
+  if (typeof room.splitY === 'number' && v && !v.breakthrough) {
+    const sd = getSplitDoor(room);
+    if (sd) rows.push({ kind: 'split_door', idx: 0, op: sd });
+  }
   (room.windows || []).forEach((w, idx) => rows.push({ kind: 'window', idx, op: w }));
   (room.doors || []).forEach((d, idx) => rows.push({ kind: 'door', idx, op: d }));
 
@@ -293,23 +339,28 @@ function renderRoomGeometryEditor() {
   listEl.innerHTML = rows.map(r => {
     const isSel = selectedOpening && selectedOpening.kind === r.kind && selectedOpening.index === r.idx;
     const isWin = r.kind === 'window';
-    const badgeCls = isWin ? 'bg-sky-100 text-sky-800' : 'bg-zinc-200 text-zinc-800';
+    const isSplitDoor = r.kind === 'split_door';
+    const badgeCls = isWin ? 'bg-sky-100 text-sky-800'
+      : (isSplitDoor ? 'bg-amber-100 text-amber-800' : 'bg-zinc-200 text-zinc-800');
+    const badgeLbl = isWin ? `F${r.idx + 1} • ${wallNames[r.op.wall] || r.op.wall}`
+      : (isSplitDoor ? 'IT • Trennwand' : `T${r.idx + 1} • ${wallNames[r.op.wall] || r.op.wall}`);
     return `
       <div onclick="selectOpening('${r.kind}', ${r.idx})" class="p-1.5 rounded-xl border ${isSel ? 'border-sky-500 bg-sky-50/50' : 'border-zinc-200 bg-zinc-50/60 hover:bg-zinc-100/70'} cursor-pointer space-y-1">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${isWin ? 'F' : 'T'}${r.idx + 1} • ${wallNames[r.op.wall] || r.op.wall}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${badgeLbl}</span>
           <span class="text-[10px] font-mono-num text-zinc-500">Pos ${Math.round(r.op.pos)} • B ${Math.round(r.op.len)} cm</span>
-          <button onclick="event.stopPropagation(); deleteOpening('${r.kind}', ${r.idx})" class="px-1 text-red-600 hover:bg-red-50 rounded text-[10px] font-bold" title="Löschen">✕</button>
+          ${isSplitDoor ? '<span class="text-[9px] text-amber-700 font-semibold px-1">verschiebbar</span>' : `<button onclick="event.stopPropagation(); deleteOpening('${r.kind}', ${r.idx})" class="px-1 text-red-600 hover:bg-red-50 rounded text-[10px] font-bold" title="Löschen">✕</button>`}
         </div>
-        <div class="grid grid-cols-3 gap-1" onclick="event.stopPropagation()">
+        <div class="grid ${isSplitDoor ? 'grid-cols-2' : 'grid-cols-3'} gap-1" onclick="event.stopPropagation()">
+          ${isSplitDoor ? '' : `
           <select onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'wall', this.value)" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-medium">
             <option value="top" ${r.op.wall === 'top' ? 'selected' : ''}>Nord</option>
             <option value="bottom" ${r.op.wall === 'bottom' ? 'selected' : ''}>Süd</option>
             <option value="left" ${r.op.wall === 'left' ? 'selected' : ''}>West</option>
             <option value="right" ${r.op.wall === 'right' ? 'selected' : ''}>Ost</option>
-          </select>
-          <input type="number" step="1" min="0" value="${Math.round(r.op.pos)}" title="Abstand ab Ecke (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'pos', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Pos">
-          <input type="number" step="1" min="30" value="${Math.round(r.op.len)}" title="Breite (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'len', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Breite">
+          </select>`}
+          <input type="number" inputmode="numeric" step="1" min="0" value="${Math.round(r.op.pos)}" title="Abstand ab Ecke (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'pos', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Pos">
+          <input type="number" inputmode="numeric" step="1" min="${isSplitDoor ? 40 : 30}" value="${Math.round(r.op.len)}" title="Breite (cm)" onchange="updateOpeningProp('${r.kind}', ${r.idx}, 'len', Number(this.value))" class="px-1.5 py-1 rounded-lg border border-zinc-200 bg-white text-[10px] font-mono-num" placeholder="Breite">
         </div>
       </div>
     `;
@@ -339,6 +390,10 @@ function updateRoomDim(prop, val) {
   // Öffnungen und Objekte im Raum sauber innerhalb der neuen Außenmaße halten
   (room.windows || []).forEach(w => clampOpeningToRoom(room, w));
   (room.doors || []).forEach(d => clampOpeningToRoom(room, d));
+  if (typeof room.splitY === 'number') {
+    const sd = getSplitDoor(room);
+    if (sd) clampOpeningToRoom(room, sd);
+  }
   (state.variants[state.activeRoom] || []).forEach(v => {
     (v.objects || []).forEach(o => {
       o.w = Math.min(o.w, room.w);
@@ -386,12 +441,13 @@ function updateOpeningProp(kind, index, prop, val) {
   const list = getOpeningList(room, kind);
   const op = list[index];
   if (!op) return;
-  if (prop === 'wall') {
+  if (prop === 'wall' && kind !== 'split_door') {
     op.wall = val;
   } else if (prop === 'pos') {
     op.pos = Math.max(0, Math.round(Number(val) || 0));
   } else if (prop === 'len') {
-    op.len = Math.max(30, Math.round(Number(val) || 30));
+    const minLen = kind === 'split_door' ? 40 : 30;
+    op.len = Math.max(minLen, Math.round(Number(val) || minLen));
   }
   clampOpeningToRoom(room, op);
   selectedObjId = null;
@@ -408,6 +464,10 @@ function updateSelectedOpeningProp(prop, val) {
 }
 
 function deleteOpening(kind, index) {
+  if (kind === 'split_door') {
+    showToast('Trennwand-Tür ist verschiebbar – für offenen Durchgang „Wanddurchbruch“ aktivieren.');
+    return;
+  }
   pushUndo2D();
   const room = ROOMS[state.activeRoom];
   if (!room) return;
@@ -616,7 +676,10 @@ function getOpeningGeometryPx(room, op) {
   const { scale, ox, oy } = planTransform;
   const tx = cm => ox + cm * scale;
   const ty = cm => oy + cm * scale;
-  const ts = cm => cm * scale;
+  if (op.wall === 'split') {
+    const sy = ty(room.splitY || 0);
+    return { x1: tx(op.pos), y1: sy, x2: tx(op.pos + op.len), y2: sy, horiz: true };
+  }
   if (op.wall === 'top') {
     return { x1: tx(op.pos), y1: oy, x2: tx(op.pos + op.len), y2: oy, horiz: true };
   }
@@ -643,8 +706,13 @@ function hitTestOpening2D(pt, room, isTouch = false) {
       return { mode: 'opening-resize-end', kind: selOpen.kind, index: selOpen.index, op: selOpen.op };
     }
   }
-  // 2. Prüfen ob ein Fenster- oder Türsegment entlang der Außenwände getroffen wurde
+  // 2. Prüfen ob Trennwand-Tür (ohne Durchbruch) oder Außenwand-Fenster/-Tür getroffen wurde
   const candidates = [];
+  const v = getActiveVariant();
+  if (typeof room.splitY === 'number' && v && !v.breakthrough) {
+    const sd = getSplitDoor(room);
+    if (sd) candidates.push({ kind: 'split_door', index: 0, op: sd });
+  }
   (room.doors || []).forEach((op, index) => candidates.push({ kind: 'door', index, op }));
   (room.windows || []).forEach((op, index) => candidates.push({ kind: 'window', index, op }));
   const hitPad = isTouch ? 22 : 14;
@@ -676,7 +744,7 @@ function onPlanPointerDown(e) {
   if (openHit) {
     selectedObjId = null;
     selectedOpening = { kind: openHit.kind, index: openHit.index };
-    const isHoriz = openHit.op.wall === 'top' || openHit.op.wall === 'bottom';
+    const isHoriz = openHit.op.wall === 'top' || openHit.op.wall === 'bottom' || openHit.op.wall === 'split';
     const startCm = isHoriz ? pt.cmX : pt.cmY;
     drag2D = {
       mode: openHit.mode,
@@ -770,18 +838,20 @@ function onPlanPointerMove(e) {
     const curCm = drag2D.isHoriz ? pt.cmX : pt.cmY;
     const delta = Math.round((curCm - drag2D.startCm) / 5) * 5;
     const wallLen = getWallLength(room, op.wall);
+    const minLen = op.wall === 'split' ? 40 : 30;
     if (drag2D.mode === 'opening-move') {
       op.pos = Math.max(0, Math.min(wallLen - op.len, drag2D.origPos + delta));
     } else if (drag2D.mode === 'opening-resize-end') {
-      op.len = Math.max(30, Math.min(wallLen - op.pos, drag2D.origLen + delta));
+      op.len = Math.max(minLen, Math.min(wallLen - op.pos, drag2D.origLen + delta));
     } else if (drag2D.mode === 'opening-resize-start') {
       const endPos = drag2D.origPos + drag2D.origLen;
-      const newPos = Math.max(0, Math.min(endPos - 30, drag2D.origPos + delta));
+      const newPos = Math.max(0, Math.min(endPos - minLen, drag2D.origPos + delta));
       op.pos = newPos;
       op.len = endPos - newPos;
     }
     const rest = Math.max(0, Math.round(wallLen - op.pos - op.len));
-    setPlanDragHud(`${drag2D.kind === 'window' ? 'Fenster' : 'Tür'} • Pos ${Math.round(op.pos)} cm • B ${Math.round(op.len)} cm • Rest ${rest} cm`);
+    const kindLbl = drag2D.kind === 'window' ? 'Fenster' : (drag2D.kind === 'split_door' ? 'Innentür (Trennwand)' : 'Tür');
+    setPlanDragHud(`${kindLbl} • Pos ${Math.round(op.pos)} cm • B ${Math.round(op.len)} cm • Rest ${rest} cm`);
     renderInspector();
     renderRoomGeometryEditor();
     draw2D();
@@ -940,19 +1010,41 @@ function draw2D() {
         ctx.textAlign = 'center';
         ctx.fillText('HEB-Stahlträger (Durchbruch 2,80 m)', tx(room.w / 2), sy - wallH / 2 - 4);
       } else {
-        // Geschlossene Wand mit 90 cm Türdurchgang
+        // Geschlossene Trennwand mit verschiebbarer Innentür
+        const sd = getSplitDoor(room) || { pos: 155, len: 90 };
+        const isSelSplit = selectedOpening && selectedOpening.kind === 'split_door';
         ctx.fillStyle = '#27272a';
-        ctx.fillRect(ox, sy - wallH / 2, ts(155), wallH);
-        ctx.fillRect(tx(245), sy - wallH / 2, ts(room.w - 245), wallH);
-        ctx.strokeStyle = '#71717a';
-        ctx.lineWidth = 1.2;
+        if (sd.pos > 0) {
+          ctx.fillRect(ox, sy - wallH / 2, ts(sd.pos), wallH);
+        }
+        const rightStart = sd.pos + sd.len;
+        if (room.w - rightStart > 0) {
+          ctx.fillRect(tx(rightStart), sy - wallH / 2, ts(room.w - rightStart), wallH);
+        }
+        // Türöffnung markieren (anklick- & verschiebbar)
+        ctx.save();
+        ctx.fillStyle = isSelSplit ? '#fef3c7' : '#fafafa';
+        ctx.strokeStyle = isSelSplit ? '#d97706' : '#71717a';
+        ctx.lineWidth = isSelSplit ? 2.2 : 1.3;
+        ctx.fillRect(tx(sd.pos), sy - wallH / 2, ts(sd.len), wallH);
+        ctx.strokeRect(tx(sd.pos), sy - wallH / 2, ts(sd.len), wallH);
+        // Türblatt + 90°-Öffnungsbogen
         ctx.beginPath();
-        ctx.arc(tx(155), sy, ts(90), 0, Math.PI / 2);
+        ctx.moveTo(tx(sd.pos), sy);
+        ctx.lineTo(tx(sd.pos), sy + ts(sd.len));
         ctx.stroke();
+        ctx.setLineDash([3, 3]);
         ctx.beginPath();
-        ctx.moveTo(tx(155), sy);
-        ctx.lineTo(tx(155), sy + ts(90));
+        ctx.arc(tx(sd.pos), sy, ts(sd.len), 0, Math.PI / 2);
         ctx.stroke();
+        ctx.setLineDash([]);
+        // Maßlabel direkt an der Innentür
+        ctx.fillStyle = isSelSplit ? '#b45309' : '#3f3f46';
+        ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`IT ${Math.round(sd.len)}`, tx(sd.pos + sd.len / 2), sy - wallH / 2 - 7);
+        ctx.restore();
       }
     }
 
@@ -1105,7 +1197,7 @@ function draw2D() {
       const g = getOpeningGeometryPx(room, op);
       const wallLen = getWallLength(room, op.wall);
       const endGap = Math.max(0, Math.round(wallLen - op.pos - op.len));
-      const accent = kind === 'window' ? '#0284c7' : '#18181b';
+      const accent = kind === 'window' ? '#0284c7' : (kind === 'split_door' ? '#d97706' : '#18181b');
       ctx.save();
       // Start- & End-Griffe zum Skalieren
       [[g.x1, g.y1], [g.x2, g.y2]].forEach(([hx, hy]) => {
@@ -1122,7 +1214,11 @@ function draw2D() {
       ctx.font = 'bold 9px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      if (op.wall === 'top' || op.wall === 'bottom') {
+      if (op.wall === 'split') {
+        const yLbl = ty(room.splitY) - Math.max(6, ts(16)) / 2 - 7;
+        if (op.pos >= 20) ctx.fillText(`${Math.round(op.pos)}`, tx(op.pos / 2), yLbl);
+        if (endGap >= 20) ctx.fillText(`${endGap}`, tx(op.pos + op.len + endGap / 2), yLbl);
+      } else if (op.wall === 'top' || op.wall === 'bottom') {
         const yLbl = op.wall === 'top' ? oy + 14 : ty(room.d) - 14;
         if (op.pos >= 20) ctx.fillText(`${Math.round(op.pos)}`, tx(op.pos / 2), yLbl);
         if (endGap >= 20) ctx.fillText(`${endGap}`, tx(op.pos + op.len + endGap / 2), yLbl);

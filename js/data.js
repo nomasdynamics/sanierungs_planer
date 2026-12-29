@@ -20,7 +20,8 @@ function getDefaultRooms() {
       doors: [
         { wall: 'left', pos: 400, len: 90 }
       ],
-      splitY: 550
+      splitY: 550,
+      splitDoor: { wall: 'split', pos: 155, len: 90 }
     },
     bad_eg: {
       id: 'bad_eg',
@@ -55,6 +56,18 @@ function getDefaultRooms() {
 }
 
 const ROOMS = getDefaultRooms();
+
+function getSplitDoor(room) {
+  if (!room || typeof room.splitY !== 'number') return null;
+  if (!room.splitDoor || typeof room.splitDoor !== 'object') {
+    room.splitDoor = { wall: 'split', pos: 155, len: 90 };
+  }
+  room.splitDoor.wall = 'split';
+  const maxW = Math.max(40, Number(room.w) || 400);
+  room.splitDoor.len = Math.max(40, Math.min(maxW, Math.round(Number(room.splitDoor.len) || 90)));
+  room.splitDoor.pos = Math.max(0, Math.min(maxW - room.splitDoor.len, Math.round(Number(room.splitDoor.pos) || 0)));
+  return room.splitDoor;
+}
 
 function syncRoomsFromState(st) {
   const defRooms = getDefaultRooms();
@@ -846,7 +859,12 @@ function loadState() {
           ...defRooms[rid],
           ...pr,
           windows: Array.isArray(pr.windows) ? pr.windows : defRooms[rid].windows,
-          doors: Array.isArray(pr.doors) ? pr.doors : defRooms[rid].doors
+          doors: Array.isArray(pr.doors) ? pr.doors : defRooms[rid].doors,
+          ...(defRooms[rid].splitY ? {
+            splitDoor: (pr.splitDoor && typeof pr.splitDoor.pos === 'number')
+              ? { wall: 'split', pos: pr.splitDoor.pos, len: Number(pr.splitDoor.len) || 90 }
+              : { ...defRooms[rid].splitDoor }
+          } : {})
         };
       } else {
         merged.rooms[rid] = defRooms[rid];

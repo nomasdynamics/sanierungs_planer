@@ -1090,20 +1090,29 @@ function build3DScene() {
       // Deckensturz über Stahlträger
       addBox(rw - 1.20, rh - (beamY + 0.10), 0.16, matPlaster, 0, beamY + 0.10 + (rh - (beamY + 0.10)) / 2, sz);
     } else {
-      // Geschlossene Trennwand mit 90 cm Türdurchgang, Zarge & angelehntem Blatt
-      const doorStart = 1.55, doorEnd = 2.45;
-      addBox(doorStart, rh, 0.16, matPlaster, -rw / 2 + doorStart / 2, rh / 2, sz);
-      addBox(rw - doorEnd, rh, 0.16, matPlaster, -rw / 2 + doorEnd + (rw - doorEnd) / 2, rh / 2, sz);
-      addBox(0.90, rh - 2.08, 0.16, matPlaster, -rw / 2 + 2.00, 2.08 + (rh - 2.08) / 2, sz);
+      // Geschlossene Trennwand mit verschiebbarer Innentür, Zarge & angelehntem Blatt
+      const sd = getSplitDoor(room) || { pos: 155, len: 90 };
+      const doorStart = sd.pos / 100;
+      const doorW = sd.len / 100;
+      const doorEnd = doorStart + doorW;
+      const doorMid = doorStart + doorW / 2;
+      if (doorStart > 0.01) {
+        addBox(doorStart, rh, 0.16, matPlaster, -rw / 2 + doorStart / 2, rh / 2, sz);
+      }
+      if (rw - doorEnd > 0.01) {
+        addBox(rw - doorEnd, rh, 0.16, matPlaster, -rw / 2 + doorEnd + (rw - doorEnd) / 2, rh / 2, sz);
+      }
+      addBox(doorW, rh - 2.08, 0.16, matPlaster, -rw / 2 + doorMid, 2.08 + (rh - 2.08) / 2, sz);
       // Weiße Türzarge
       addBox(0.045, 2.08, 0.18, matWhitePure, -rw / 2 + doorStart + 0.022, 1.04, sz);
       addBox(0.045, 2.08, 0.18, matWhitePure, -rw / 2 + doorEnd - 0.022, 1.04, sz);
-      addBox(0.90, 0.045, 0.18, matWhitePure, -rw / 2 + 2.00, 2.06, sz);
+      addBox(doorW, 0.045, 0.18, matWhitePure, -rw / 2 + doorMid, 2.06, sz);
       // Angelehntes Türblatt
+      const leafW = Math.max(0.30, doorW - 0.08);
       const innerDoorPivot = new THREE.Group();
       innerDoorPivot.position.set(-rw / 2 + doorStart + 0.045, 0, sz + 0.08);
-      addBoxTo(innerDoorPivot, 0.82, 2.03, 0.04, doorLeafMat, 0.41, 1.015, 0, true);
-      addBoxTo(innerDoorPivot, 0.11, 0.025, 0.09, matMetalDark, 0.72, 1.02, 0, false);
+      addBoxTo(innerDoorPivot, leafW, 2.03, 0.04, doorLeafMat, leafW / 2, 1.015, 0, true);
+      addBoxTo(innerDoorPivot, 0.11, 0.025, 0.09, matMetalDark, Math.max(0.14, leafW - 0.10), 1.02, 0, false);
       innerDoorPivot.rotation.y = -0.52;
       scene3D.add(innerDoorPivot);
     }
