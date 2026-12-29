@@ -816,6 +816,8 @@ function getDefaultState() {
     schedule: getDefaultSchedule(),
     mat3d: 'warm',
     light3d: 'day',
+    sunHour: 13.0,
+    sunSeason: 'spring',
     showFrontWalls: false
   };
 }
@@ -851,6 +853,12 @@ function loadState() {
       }
     });
     merged.layers = { ...def.layers, ...(parsed.layers || {}) };
+    if (typeof parsed.sunHour !== 'number') {
+      merged.sunHour = merged.light3d === 'night' ? 21.5 : 13.0;
+    }
+    if (!['spring', 'summer', 'winter'].includes(merged.sunSeason)) {
+      merged.sunSeason = 'spring';
+    }
     merged.diy = { ...def.diy, ...(parsed.diy || {}) };
     merged.owner = { ...def.owner, ...(parsed.owner || {}) };
     if (!merged.owner.timeline || merged.owner.timeline.includes('2026')) {

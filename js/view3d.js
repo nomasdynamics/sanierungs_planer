@@ -4,6 +4,123 @@ let orbitTheta = 0.68, orbitPhi = 0.92, orbitRadius = 7.2;
 let orbitTarget = new THREE.Vector3(0, 0.85, 0);
 let texCache = {};
 let wallGroups3D = null;
+let sunSceneRefs = null;
+let sunPlaying = false;
+let lastAnimTime3D = 0;
+
+function fmtSunTime(hour) {
+  const hNorm = ((Number(hour) || 0) % 24 + 24) % 24;
+  const hh = Math.floor(hNorm);
+  const mm = Math.round((hNorm - hh) * 60) % 60;
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+
+// Astronomisch korrekter Sonnenstand für Pfarrkirchen (48,4° N)
+// Ausrichtung laut Benutzer-Vorgabe:
+// - Wohnküche EG: oberes Fenster (-Z) = Süden, rechte 3 Fenster (+X) = Westen, unten (+Z) = Norden, links (-X) = Osten
+// - Bad EG & OG: oberes Fenster/Wand (-Z) = Norden, rechts (+X) = Osten, unten (+Z) = Süden, links (-X) = Westen
+function computeSunState(hour, roomId, season) {
+  const lat = 48.4 * Math.PI / 180;
+  const declDeg = season === 'summer' ? 23.4 : (season === 'winter' ? -23.4 : 11.0);
+  const decl = declDeg * Math.PI / 180;
+  const H = (hour - 12.5) * (Math.PI / 12);
+
+  // Einheitsvektor in (East, Up, South)
+  const up = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H);
+  const east = -Math.cos(decl) * Math.sin(H);
+  const south = Math.sin(lat) * Math.cos(decl) * Math.cos(H) - Math.cos(lat) * Math.sin(decl);
+
+  const altRad = Math.asin(Math.max(-1, Math.min(1, up)));
+  const altDeg = altRad * 180 / Math.PI;
+  // Azimut: 0°=N, 90°=O, 180°=S, 270°=W
+  let azDeg = (Math.atan2(east, -south) * 180 / Math.PI + 360) % 360;
+  const dirs = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'];
+  const compassLabel = dirs[Math.round(azDeg / 45) % 8];
+
+  // Mapping auf 3D-Szene (X = rechts, Y = oben, Z = unten)
+  const isKueche = roomId === 'kueche';
+  const sceneDir = isKueche
+    ? { x: -east, y: up, z: -south } // Oben (-Z) = Süd, Rechts (+X) = West
+    : { x: east, y: up, z: south };  // Oben (-Z) = Nord, Links (-X) = West
+
+  // Licht-Übergang (Nacht < -5°, Goldene Stunde -5°..15°, Tag > 15°)
+  const dayFactor = Math.max(0, Math.min(1, (altDeg + 5) / 22));
+  const nightFactor = 1 - Math.max(0, Math.min(1, (altDeg + 2) / 14));
+  const goldenFactor = altDeg > -5 && altDeg < 22 ? Math.sin(((altDeg + 5) / 27) * Math.PI) : 0;
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpHex = (c1, c2, t) => {
+    const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const a = p(c1), b = p(c2);
+    const r = Math.round(lerp(a[0], b[0], t));
+    const g = Math.round(lerp(a[1], b[1], t));
+    const bl = Math.round(lerp(a[2], b[2], t));
+    return '#' + [r, g, bl].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  };
+
+  // Himmel: Nacht #0f172a → Dämmerung #5a6d87 → Tag mittelhelles Blau-Grau #9fb2c7
+  let skyColor;
+  if (dayFactor < 0.45) {
+    skyColor = lerpHex('#0f172a', '#5a6d87', dayFactor / 0.45);
+  } else {
+    skyColor = lerpHex('#5a6d87', '#9fb2c7', (dayFactor - 0.45) / 0.55);
+  }
+  if (goldenFactor > 0.25 && dayFactor > 0.15 && dayFactor < 0.85) {
+    skyColor = lerpHex(skyColor, '#b59e96', goldenFactor * 0.28);
+  }
+
+  // Sonnenfarbe: Goldorange bei niedrigem Stand → warmes Tageslicht am Mittag → kühles Mondlicht nachts
+  let sunColor;
+  if (altDeg <= -2) {
+    sunColor = '#93c5fd';
+  } else if (altDeg < 18) {
+    sunColor = lerpHex('#ff9447', '#fff4dc', (altDeg + 2) / 20);
+  } else {
+    sunColor = '#fffbf0';
+  }
+
+  const sunIntensity = altDeg <= -2
+    ? 0.20
+    : lerp(0.32, 1.15, Math.min(1, (altDeg + 2) / 42));
+
+  const hemiSky = lerpHex('#475569', '#ffffff', dayFactor);
+  const hemiGround = lerpHex('#0f172a', '#d6d3d1', dayFactor);
+  const hemiIntensity = lerp(0.26, 0.84, dayFactor);
+  const fillColor = lerpHex('#1e3a8a', '#e0f2fe', dayFactor);
+  const fillIntensity = lerp(0.14, 0.34, dayFactor);
+
+  const orientText = isKueche
+    ? 'Küche: Oben = Süd • Rechts = West'
+    : (roomId === 'bad_og' ? 'Bad OG: Oben = Nord • Links = West' : 'Bad EG: Oben = Nord • Rechts = Ost');
+
+  return {
+    altDeg, azDeg, compassLabel, sceneDir,
+    isNight: altDeg < 2,
+    dayFactor, nightFactor, goldenFactor,
+    skyColor, sunColor, sunIntensity,
+    hemiSky, hemiGround, hemiIntensity,
+    fillColor, fillIntensity,
+    orientText
+  };
+}
+
+function getCompassTex(letter, highlight) {
+  return makeCanvasTex('compass_' + letter + (highlight ? '_hi' : ''), (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = highlight ? 'rgba(217, 119, 6, 0.90)' : 'rgba(24, 24, 27, 0.72)';
+    g.beginPath();
+    g.arc(W / 2, H / 2, W * 0.44, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 18;
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.font = 'bold 250px Inter, Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(letter, W / 2, H / 2 + 14);
+  }, 1, 1);
+}
 
 // Pointer / Touch Pinch state
 const activePointers3D = new Map();
@@ -192,13 +309,24 @@ function initOrUpdate3D() {
       update3DCameraPos();
     }, { passive: false });
 
-    const animate3D = () => {
+    const animate3D = (now) => {
       anim3DId = requestAnimationFrame(animate3D);
       if (state.activeTab === '3d' && scene3D && renderer3D) {
+        if (sunPlaying) {
+          const dt = lastAnimTime3D ? Math.min(0.1, (now - lastAnimTime3D) / 1000) : 0.016;
+          let nextH = (Number(state.sunHour) || 0) + dt * 2.1;
+          if (nextH >= 24) nextH -= 24;
+          state.sunHour = nextH;
+          state.light3d = computeSunState(nextH, state.activeRoom, state.sunSeason).isNight ? 'night' : 'day';
+          update3DSunLighting();
+        }
+        lastAnimTime3D = now || 0;
         renderer3D.render(scene3D, camera3D);
+      } else {
+        lastAnimTime3D = now || 0;
       }
     };
-    animate3D();
+    animate3D(0);
   }
 
   sync3DControlButtons();
@@ -209,7 +337,10 @@ function initOrUpdate3D() {
 
 function sync3DControlButtons() {
   const matMode = state.mat3d || 'warm';
-  const lightMode = state.light3d || 'day';
+  const sun = computeSunState(state.sunHour ?? 13, state.activeRoom, state.sunSeason || 'spring');
+  const lightMode = sun.isNight ? 'night' : 'day';
+  state.light3d = lightMode;
+
   const mw = document.getElementById('matbtn-white');
   const mwa = document.getElementById('matbtn-warm');
   if (mw && mwa) {
@@ -232,6 +363,149 @@ function sync3DControlButtons() {
   }
   const fw = document.getElementById('toggle-front-walls');
   if (fw) fw.checked = !!state.showFrontWalls;
+
+  const season = state.sunSeason || 'spring';
+  ['spring', 'summer', 'winter'].forEach(s => {
+    const sb = document.getElementById('seasonbtn-' + s);
+    if (!sb) return;
+    sb.className = s === season
+      ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm'
+      : 'px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-600';
+  });
+
+  const playBtn = document.getElementById('sun-play-btn');
+  if (playBtn) {
+    playBtn.textContent = sunPlaying ? '⏸ Pause' : '▶ Tagesverlauf';
+    playBtn.className = sunPlaying
+      ? 'px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap shrink-0'
+      : 'px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0';
+  }
+
+  const slider = document.getElementById('sun-hour-slider');
+  if (slider) slider.value = Number(state.sunHour ?? 13).toFixed(2);
+  const timeLbl = document.getElementById('sun-time-label');
+  if (timeLbl) timeLbl.textContent = fmtSunTime(state.sunHour ?? 13);
+}
+
+function setSunHour(hour) {
+  sunPlaying = false;
+  state.sunHour = Math.max(0, Math.min(24, Number(hour) || 0));
+  update3DSunLighting();
+  sync3DControlButtons();
+  saveState();
+}
+
+function setSunSeason(season) {
+  state.sunSeason = season;
+  update3DSunLighting();
+  sync3DControlButtons();
+  saveState();
+}
+
+function toggleSunPlay() {
+  sunPlaying = !sunPlaying;
+  if (sunPlaying && (state.sunHour >= 23.5 || state.sunHour < 5)) {
+    state.sunHour = 5.5;
+  }
+  sync3DControlButtons();
+  if (!sunPlaying) saveState();
+}
+
+function update3DSunLighting() {
+  const hour = state.sunHour ?? 13.0;
+  const season = state.sunSeason || 'spring';
+  const sun = computeSunState(hour, state.activeRoom, season);
+
+  // Sync HUD & slider
+  const slider = document.getElementById('sun-hour-slider');
+  if (slider) slider.value = Number(hour).toFixed(2);
+  const timeLbl = document.getElementById('sun-time-label');
+  if (timeLbl) timeLbl.textContent = fmtSunTime(hour);
+  const hudOrient = document.getElementById('sun-hud-orient');
+  if (hudOrient) hudOrient.textContent = sun.orientText;
+  const hudStatus = document.getElementById('sun-hud-status');
+  if (hudStatus) {
+    hudStatus.textContent = sun.altDeg > 0
+      ? `${fmtSunTime(hour)} Uhr • Sonne: ${sun.compassLabel} (${Math.round(sun.altDeg)}°)`
+      : `${fmtSunTime(hour)} Uhr • Nacht (Innenlicht aktiv)`;
+  }
+
+  if (!scene3D || !sunSceneRefs) return;
+
+  // Hintergrund & Exposure
+  scene3D.background = new THREE.Color(sun.skyColor);
+  if (renderer3D) {
+    renderer3D.toneMappingExposure = 1.04 + sun.nightFactor * 0.14;
+  }
+
+  // Haupt-Sonnenlicht (bzw. Mondlicht nachts)
+  const { dir, hemi, fill, sunOrb, orbDist, matWindowGlass, matGlass, matCutWall, interiorLights, emissives } = sunSceneRefs;
+  const dirDist = orbDist * 1.45;
+  if (sun.altDeg > -2) {
+    dir.position.set(
+      sun.sceneDir.x * dirDist,
+      Math.max(0.85, sun.sceneDir.y * dirDist),
+      sun.sceneDir.z * dirDist
+    );
+  } else {
+    // Sanftes Mondlicht schräg von oben
+    dir.position.set(orbDist * 0.7, orbDist * 1.1, orbDist * 0.6);
+  }
+  if (dir.color && dir.color.set) dir.color.set(sun.sunColor);
+  dir.intensity = sun.sunIntensity;
+
+  // Hemisphere & Fill
+  if (hemi.color && hemi.color.set) hemi.color.set(sun.hemiSky);
+  if (hemi.groundColor && hemi.groundColor.set) hemi.groundColor.set(sun.hemiGround);
+  hemi.intensity = sun.hemiIntensity;
+  if (fill.color && fill.color.set) fill.color.set(sun.fillColor);
+  fill.intensity = sun.fillIntensity;
+
+  // Sichtbare 3D-Sonne am Himmel
+  if (sunOrb) {
+    sunOrb.visible = sun.altDeg > 0.5;
+    if (sunOrb.visible) {
+      sunOrb.position.set(
+        sun.sceneDir.x * orbDist,
+        Math.max(0.5, sun.sceneDir.y * orbDist),
+        sun.sceneDir.z * orbDist
+      );
+      if (sunOrb.material && sunOrb.material.color && sunOrb.material.color.set) {
+        sunOrb.material.color.set(sun.altDeg < 15 ? '#fb923c' : '#fde047');
+      }
+    }
+  }
+
+  // Fensterglas, Duschglas & Schnittkanten anpassen
+  if (matWindowGlass) {
+    if (matWindowGlass.color && matWindowGlass.color.set) matWindowGlass.color.set(sun.isNight ? '#1e293b' : '#bae6fd');
+    if (matWindowGlass.emissive && matWindowGlass.emissive.set) matWindowGlass.emissive.set(sun.isNight ? '#0f172a' : sun.sunColor);
+    matWindowGlass.emissiveIntensity = sun.isNight ? 0.14 : (0.14 + sun.goldenFactor * 0.25);
+    matWindowGlass.opacity = sun.isNight ? 0.52 : 0.28;
+  }
+  if (matGlass) {
+    if (matGlass.color && matGlass.color.set) matGlass.color.set(sun.isNight ? '#334155' : '#e0f2fe');
+    matGlass.opacity = sun.isNight ? 0.36 : 0.26;
+  }
+  if (matCutWall && matCutWall.color && matCutWall.color.set) {
+    matCutWall.color.set(sun.isNight ? '#475569' : '#d4d4d8');
+  }
+
+  // Innenbeleuchtung stufenlos bei Dämmerung/Nacht hochfahren
+  const nf = sun.nightFactor;
+  interiorLights.forEach(item => {
+    item.light.intensity = item.baseIntensity * nf;
+    item.light.visible = nf > 0.03;
+  });
+  emissives.forEach(em => {
+    em.mat.emissiveIntensity = em.dayIntensity + (em.nightIntensity - em.dayIntensity) * nf;
+    if (em.dayColor && em.nightColor && em.mat.color && em.mat.color.set) {
+      em.mat.color.set(nf > 0.45 ? em.nightColor : em.dayColor);
+    }
+    if (em.dayEmissive && em.nightEmissive && em.mat.emissive && em.mat.emissive.set) {
+      em.mat.emissive.set(nf > 0.2 ? em.nightEmissive : em.dayEmissive);
+    }
+  });
 }
 
 function resize3D() {
@@ -312,9 +586,11 @@ function set3DMaterial(mode) {
 }
 
 function set3DLighting(mode) {
+  sunPlaying = false;
   state.light3d = mode;
+  state.sunHour = mode === 'night' ? 21.5 : 13.0;
+  update3DSunLighting();
   sync3DControlButtons();
-  build3DScene();
   saveState();
 }
 
@@ -354,12 +630,7 @@ function isChairSpaceFree(cxCm, cyCm, chairW, chairD, room, objects, tableObjId)
 }
 
 function build3DScene() {
-  const isNight = state.light3d === 'night';
   scene3D = new THREE.Scene();
-  scene3D.background = new THREE.Color(isNight ? '#0f172a' : '#9fb2c7');
-  if (renderer3D) {
-    renderer3D.toneMappingExposure = isNight ? 1.16 : 1.06;
-  }
 
   const room = ROOMS[state.activeRoom];
   const v = getActiveVariant();
@@ -369,21 +640,17 @@ function build3DScene() {
   const wt = 0.14;
   const warm = state.mat3d === 'warm';
 
-  // Lights (Tag vs. Nacht)
-  const hemi = new THREE.HemisphereLight(
-    isNight ? '#475569' : '#ffffff',
-    isNight ? '#0f172a' : '#d6d3d1',
-    isNight ? 0.28 : 0.86
-  );
+  // Dynamische Lichtquellen für die Tagesverlauf-Simulation
+  const hemi = new THREE.HemisphereLight('#ffffff', '#d6d3d1', 0.84);
   scene3D.add(hemi);
 
-  const dir = new THREE.DirectionalLight(isNight ? '#93c5fd' : '#fffbf0', isNight ? 0.22 : 0.94);
+  const dir = new THREE.DirectionalLight('#fffbf0', 1.0);
   dir.position.set(rw * 0.9, 6.5, rd * 0.65);
   dir.castShadow = true;
   dir.shadow.mapSize.set(2048, 2048);
-  dir.shadow.camera.near = 1;
-  dir.shadow.camera.far = 24;
-  const sc = Math.max(rw, rd) * 0.85;
+  dir.shadow.camera.near = 0.5;
+  dir.shadow.camera.far = 28;
+  const sc = Math.max(rw, rd) * 0.9;
   dir.shadow.camera.left = -sc;
   dir.shadow.camera.right = sc;
   dir.shadow.camera.top = sc;
@@ -392,9 +659,17 @@ function build3DScene() {
   dir.shadow.normalBias = 0.035;
   scene3D.add(dir);
 
-  const fill = new THREE.DirectionalLight(isNight ? '#1e3a8a' : '#e0f2fe', isNight ? 0.14 : 0.35);
+  const fill = new THREE.DirectionalLight('#e0f2fe', 0.34);
   fill.position.set(-rw, 3.5, -rd);
   scene3D.add(fill);
+
+  // Sichtbare 3D-Sonne am Himmel
+  const orbDist = Math.max(rw, rd) * 0.72 + 2.4;
+  const sunOrb = new THREE.Mesh(
+    new THREE.SphereGeometry ? new THREE.SphereGeometry(0.24, 18, 18) : new THREE.CylinderGeometry(0.22, 0.22, 0.22, 16),
+    new THREE.MeshBasicMaterial({ color: '#fde047' })
+  );
+  scene3D.add(sunOrb);
 
   // Shared materials
   const matPlaster = new THREE.MeshStandardMaterial({ map: getPlasterTex(), roughness: 0.88 });
@@ -409,19 +684,19 @@ function build3DScene() {
   const matGroove = new THREE.MeshStandardMaterial({ color: '#a1a1aa', roughness: 0.65 });
   const matChrome = new THREE.MeshStandardMaterial({ color: '#e4e4e7', roughness: 0.18, metalness: 0.88 });
   const matGlass = new THREE.MeshPhysicalMaterial({
-    color: isNight ? '#334155' : '#e0f2fe',
+    color: '#e0f2fe',
     transparent: true,
-    opacity: isNight ? 0.36 : 0.26,
+    opacity: 0.26,
     roughness: 0.08,
     metalness: 0.05,
     depthWrite: false
   });
   const matWindowGlass = new THREE.MeshPhysicalMaterial({
-    color: isNight ? '#1e293b' : '#bae6fd',
-    emissive: isNight ? '#0f172a' : '#7dd3fc',
-    emissiveIntensity: isNight ? 0.15 : 0.12,
+    color: '#bae6fd',
+    emissive: '#7dd3fc',
+    emissiveIntensity: 0.14,
     transparent: true,
-    opacity: isNight ? 0.52 : 0.30,
+    opacity: 0.28,
     roughness: 0.08,
     metalness: 0.1,
     depthWrite: false
@@ -437,13 +712,30 @@ function build3DScene() {
   const matLedWarm = new THREE.MeshStandardMaterial({
     color: '#fef3c7',
     emissive: '#fcd34d',
-    emissiveIntensity: isNight ? 1.8 : 0.35
+    emissiveIntensity: 0.35
   });
-  const matCutWall = new THREE.MeshStandardMaterial({ color: isNight ? '#475569' : '#d4d4d8', roughness: 0.85 });
+  const matCutWall = new THREE.MeshStandardMaterial({ color: '#d4d4d8', roughness: 0.85 });
   const skMat = warm ? matWood : matWhitePure;
   const matWinFrame = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.32 });
   const sillMat = warm ? matWood : matWinFrame;
   const doorLeafMat = warm ? matWood : new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.4 });
+
+  const interiorLights = [];
+  const emissives = [{ mat: matLedWarm, dayIntensity: 0.25, nightIntensity: 1.85 }];
+  const addInteriorLight = (color, baseIntensity, distance, decay, x, y, z) => {
+    if (interiorLights.length >= 6) return;
+    const pt = new THREE.PointLight(color, 0, distance, decay);
+    pt.position.set(x, y, z);
+    pt.visible = false;
+    scene3D.add(pt);
+    interiorLights.push({ light: pt, baseIntensity });
+  };
+
+  sunSceneRefs = {
+    dir, hemi, fill, sunOrb, orbDist,
+    matWindowGlass, matGlass, matCutWall,
+    interiorLights, emissives
+  };
 
   const addBoxTo = (parent, w, h, d, mat, x, y, z, shadow = true) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -454,8 +746,32 @@ function build3DScene() {
   };
   const addBox = (w, h, d, mat, x, y, z, shadow = true) => addBoxTo(scene3D, w, h, d, mat, x, y, z, shadow);
 
+  // 3D-Kompassmarkierungen (N / O / S / W) passend zur Raumausrichtung
+  const compassLabels = state.activeRoom === 'kueche'
+    ? [
+        { l: 'S', x: 0, z: -rd / 2 - 0.52, hi: true },
+        { l: 'N', x: 0, z: rd / 2 + 0.52, hi: false },
+        { l: 'W', x: rw / 2 + 0.52, z: 0, hi: false },
+        { l: 'O', x: -rw / 2 - 0.52, z: 0, hi: false }
+      ]
+    : [
+        { l: 'N', x: 0, z: -rd / 2 - 0.52, hi: false },
+        { l: 'S', x: 0, z: rd / 2 + 0.52, hi: true },
+        { l: 'O', x: rw / 2 + 0.52, z: 0, hi: false },
+        { l: 'W', x: -rw / 2 - 0.52, z: 0, hi: false }
+      ];
+  compassLabels.forEach(cm => {
+    const disc = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.42, 0.42),
+      new THREE.MeshBasicMaterial({ map: getCompassTex(cm.l, cm.hi), transparent: true, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(cm.x, 0.015, cm.z);
+    scene3D.add(disc);
+  });
+
   // Floor & Base slab (sauber vertikal getrennt gegen Z-Fighting / Flackern)
-  addBox(rw + wt * 2 + 0.08, 0.14, rd + wt * 2 + 0.08, new THREE.MeshStandardMaterial({ color: isNight ? '#334155' : '#a1a1aa', roughness: 0.9 }), 0, -0.075, 0, false);
+  addBox(rw + wt * 2 + 0.08, 0.14, rd + wt * 2 + 0.08, new THREE.MeshStandardMaterial({ color: '#8f99a8', roughness: 0.9 }), 0, -0.075, 0, false);
   const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw, rd), matFloor);
   floorMesh.rotation.x = -Math.PI / 2;
   floorMesh.position.y = 0.002;
@@ -681,35 +997,29 @@ function build3DScene() {
       const lampY = isPendant ? 1.88 : (rh - 0.04);
       if (isPendant) {
         addBox(0.014, rh - lampY, 0.014, matMetalDark, cx, lampY + (rh - lampY) / 2, cz, false);
-        const shade = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.11, 0.17, 0.15, 20),
-          new THREE.MeshStandardMaterial({
-            color: isNight ? '#fef3c7' : '#27272a',
-            emissive: isNight ? '#f59e0b' : '#000000',
-            emissiveIntensity: isNight ? 0.95 : 0,
-            roughness: 0.38
-          })
-        );
+        const shadeMat = new THREE.MeshStandardMaterial({
+          color: '#27272a',
+          emissive: '#f59e0b',
+          emissiveIntensity: 0,
+          roughness: 0.38
+        });
+        emissives.push({ mat: shadeMat, dayIntensity: 0, nightIntensity: 0.95, dayColor: '#27272a', nightColor: '#fef3c7' });
+        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, 0.15, 20), shadeMat);
         shade.position.set(cx, lampY, cz);
         scene3D.add(shade);
       } else {
-        const spotMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16),
-          new THREE.MeshStandardMaterial({
-            color: '#ffffff',
-            emissive: isNight ? '#fde68a' : '#ffffff',
-            emissiveIntensity: isNight ? 1.3 : 0.15
-          })
-        );
+        const spotMat = new THREE.MeshStandardMaterial({
+          color: '#ffffff',
+          emissive: '#fde68a',
+          emissiveIntensity: 0.12
+        });
+        emissives.push({ mat: spotMat, dayIntensity: 0.12, nightIntensity: 1.3 });
+        const spotMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), spotMat);
         spotMesh.position.set(cx, lampY, cz);
         scene3D.add(spotMesh);
       }
-      if (isNight) {
-        const pt = new THREE.PointLight('#ffdca8', 1.1, 6.2, 1.4);
-        pt.position.set(cx, lampY - 0.12, cz);
-        scene3D.add(pt);
-        nightSpotCount++;
-      }
+      addInteriorLight('#ffdca8', 1.1, 6.2, 1.4, cx, lampY - 0.12, cz);
+      nightSpotCount++;
       return;
     }
 
@@ -791,10 +1101,8 @@ function build3DScene() {
               addBox(segLenM, 0.68, 0.35, matCabinet, ux, 1.84, uz);
               // LED-Unterbaulicht
               addBox(segLenM - 0.06, 0.014, 0.03, matLedWarm, ux, 1.495, uz + 0.06, false);
-              if (isNight && !addedUnderLight) {
-                const ul = new THREE.PointLight('#fde68a', 0.85, 3.2, 1.6);
-                ul.position.set(ux, 1.42, uz + 0.18);
-                scene3D.add(ul);
+              if (!addedUnderLight) {
+                addInteriorLight('#fde68a', 0.85, 3.2, 1.6, ux, 1.42, uz + 0.18);
                 addedUnderLight = true;
               }
             } else {
@@ -802,10 +1110,8 @@ function build3DScene() {
               const ux = rw / 2 - 0.18;
               addBox(0.35, 0.68, segLenM, matCabinet, ux, 1.84, uz);
               addBox(0.03, 0.014, segLenM - 0.06, matLedWarm, ux - 0.06, 1.495, uz, false);
-              if (isNight && !addedUnderLight) {
-                const ul = new THREE.PointLight('#fde68a', 0.85, 3.2, 1.6);
-                ul.position.set(ux - 0.18, 1.42, uz);
-                scene3D.add(ul);
+              if (!addedUnderLight) {
+                addInteriorLight('#fde68a', 0.85, 3.2, 1.6, ux - 0.18, 1.42, uz);
                 addedUnderLight = true;
               }
             }
@@ -855,7 +1161,8 @@ function build3DScene() {
       const bd = Math.min(ow, od) - 0.02;
       const fz = bd / 2;
       const matDrum = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.2, metalness: 0.35 });
-      const matDisp = new THREE.MeshStandardMaterial({ color: '#09090b', emissive: '#38bdf8', emissiveIntensity: isNight ? 0.9 : 0.4 });
+      const matDisp = new THREE.MeshStandardMaterial({ color: '#09090b', emissive: '#38bdf8', emissiveIntensity: 0.45 });
+      emissives.push({ mat: matDisp, dayIntensity: 0.4, nightIntensity: 0.95 });
 
       const buildMachine = (baseY, isDryer) => {
         // Weißes Gehäuse (85 cm hoch)
@@ -1073,23 +1380,21 @@ function build3DScene() {
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.16, 16), matMetalDark);
       base.position.set(lx, oh + 0.08, cz);
       scene3D.add(base);
+      const lampShadeMat = new THREE.MeshStandardMaterial({
+        color: '#fef3c7',
+        emissive: '#f59e0b',
+        emissiveIntensity: 0.08,
+        roughness: 0.6
+      });
+      emissives.push({ mat: lampShadeMat, dayIntensity: 0.08, nightIntensity: 1.15 });
       const shade = new THREE.Mesh(
         new THREE.CylinderGeometry(0.085, 0.135, 0.18, 18),
-        new THREE.MeshStandardMaterial({
-          color: '#fef3c7',
-          emissive: isNight ? '#f59e0b' : '#fde68a',
-          emissiveIntensity: isNight ? 1.15 : 0.08,
-          roughness: 0.6
-        })
+        lampShadeMat
       );
       shade.position.set(lx, oh + 0.25, cz);
       scene3D.add(shade);
-      if (isNight) {
-        const tl = new THREE.PointLight('#ffdca8', 0.9, 3.8, 1.6);
-        tl.position.set(lx, oh + 0.26, cz);
-        scene3D.add(tl);
-        nightSpotCount++;
-      }
+      addInteriorLight('#ffdca8', 0.9, 3.8, 1.6, lx, oh + 0.26, cz);
+      nightSpotCount++;
     } else if (o.type === 'kaminofen') {
       // Funkenschutzplatte (vor und unter dem Ofen, sauber über Parkett)
       addBox(ow + 0.34, 0.008, od + 0.38, new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.25, metalness: 0.4 }), cx + 0.06, 0.008, cz + 0.06, false);
@@ -1107,16 +1412,14 @@ function build3DScene() {
         scene3D.add(log);
       }
       // Sichtscheibe mit Gluteffekt
-      addBox(ow * 0.56, 0.36, 0.03, new THREE.MeshStandardMaterial({
+      const fireMat = new THREE.MeshStandardMaterial({
         color: '#f97316',
         emissive: '#ea580c',
-        emissiveIntensity: isNight ? 1.85 : 0.75
-      }), cx, 0.66, cz + od / 2 + 0.014, false);
-      if (isNight) {
-        const fireLight = new THREE.PointLight('#fb923c', 1.35, 5.2, 1.5);
-        fireLight.position.set(cx, 0.68, cz + od / 2 + 0.25);
-        scene3D.add(fireLight);
-      }
+        emissiveIntensity: 0.75
+      });
+      emissives.push({ mat: fireMat, dayIntensity: 0.75, nightIntensity: 1.9 });
+      addBox(ow * 0.56, 0.36, 0.03, fireMat, cx, 0.66, cz + od / 2 + 0.014, false);
+      addInteriorLight('#fb923c', 1.35, 5.2, 1.5, cx, 0.68, cz + od / 2 + 0.25);
     } else if (o.type === 'eckbank' || o.type === 'sitzbank') {
       const bankMat = warm ? matWood : matCabinet;
       addBox(ow, 0.40, od, bankMat, cx, 0.20, cz);
@@ -1160,19 +1463,11 @@ function build3DScene() {
       if (nearEast) {
         addBox(0.04, 0.32, 0.52, nicheMat, cx + ow / 2 - 0.02, 1.32, cz, false);
         addBox(0.02, 0.02, 0.46, matLedWarm, cx + ow / 2 - 0.03, 1.46, cz, false);
-        if (isNight) {
-          const nl = new THREE.PointLight('#fde68a', 0.55, 2.2, 1.8);
-          nl.position.set(cx + ow / 2 - 0.15, 1.35, cz);
-          scene3D.add(nl);
-        }
+        addInteriorLight('#fde68a', 0.55, 2.2, 1.8, cx + ow / 2 - 0.15, 1.35, cz);
       } else if (nearWest) {
         addBox(0.04, 0.32, 0.52, nicheMat, cx - ow / 2 + 0.02, 1.32, cz, false);
         addBox(0.02, 0.02, 0.46, matLedWarm, cx - ow / 2 + 0.03, 1.46, cz, false);
-        if (isNight) {
-          const nl = new THREE.PointLight('#fde68a', 0.55, 2.2, 1.8);
-          nl.position.set(cx - ow / 2 + 0.15, 1.35, cz);
-          scene3D.add(nl);
-        }
+        addInteriorLight('#fde68a', 0.55, 2.2, 1.8, cx - ow / 2 + 0.15, 1.35, cz);
       }
     } else if (o.type === 'halbhohe_mauer') {
       // ZWINGEND: Halbhohe Duschwand inkl. oberer Ablage in REINEM WEISS (#ffffff) auch im Holzoptik-Modus + ESG-Glas
@@ -1286,37 +1581,26 @@ function build3DScene() {
       // Hinterleuchteter LED-Spiegel
       const mirrorMat = new THREE.MeshStandardMaterial({
         color: '#dbeafe',
-        emissive: isNight ? '#fde68a' : '#000000',
-        emissiveIntensity: isNight ? 0.35 : 0,
+        emissive: '#fde68a',
+        emissiveIntensity: 0,
         roughness: 0.12,
         metalness: 0.65
       });
+      emissives.push({ mat: mirrorMat, dayIntensity: 0, nightIntensity: 0.35 });
       if (againstLeft) {
         addBox(0.014, 0.84, od * 0.96, matLedWarm, cx - ow / 2 + 0.01, 1.56, cz, false);
         addBox(0.028, 0.78, od * 0.90, mirrorMat, cx - ow / 2 + 0.032, 1.56, cz, false);
-        if (isNight) {
-          const ml = new THREE.PointLight('#fef3c7', 0.85, 3.2, 1.6);
-          ml.position.set(cx - ow / 2 + 0.28, 1.56, cz);
-          scene3D.add(ml);
-        }
+        addInteriorLight('#fef3c7', 0.85, 3.2, 1.6, cx - ow / 2 + 0.28, 1.56, cz);
       } else if (againstRight) {
         addBox(0.014, 0.84, od * 0.96, matLedWarm, cx + ow / 2 - 0.01, 1.56, cz, false);
         addBox(0.028, 0.78, od * 0.90, mirrorMat, cx + ow / 2 - 0.032, 1.56, cz, false);
-        if (isNight) {
-          const ml = new THREE.PointLight('#fef3c7', 0.85, 3.2, 1.6);
-          ml.position.set(cx + ow / 2 - 0.28, 1.56, cz);
-          scene3D.add(ml);
-        }
+        addInteriorLight('#fef3c7', 0.85, 3.2, 1.6, cx + ow / 2 - 0.28, 1.56, cz);
       } else {
         const backZ = (o.y + o.d) > room.d - 25 ? cz + od / 2 - 0.01 : cz - od / 2 + 0.01;
         const mirrorOff = (o.y + o.d) > room.d - 25 ? -0.022 : 0.022;
         addBox(ow * 0.96, 0.84, 0.014, matLedWarm, cx, 1.56, backZ, false);
         addBox(ow * 0.90, 0.78, 0.028, mirrorMat, cx, 1.56, backZ + mirrorOff, false);
-        if (isNight) {
-          const ml = new THREE.PointLight('#fef3c7', 0.85, 3.2, 1.6);
-          ml.position.set(cx, 1.56, backZ + mirrorOff * 12);
-          scene3D.add(ml);
-        }
+        addInteriorLight('#fef3c7', 0.85, 3.2, 1.6, cx, 1.56, backZ + mirrorOff * 12);
       }
     } else if (o.type === 'wanne') {
       // Hohl ausgearbeitete Badewanne (Boden + 4 Wandungen + Armatur)
@@ -1364,11 +1648,10 @@ function build3DScene() {
   });
 
   // Fallback-Grundbeleuchtung im Nacht-Modus, falls kein Deckenauslass platziert ist
-  if (isNight && nightSpotCount === 0) {
-    const fallbackPt = new THREE.PointLight('#ffdca8', 1.1, Math.max(rw, rd) * 1.4, 1.4);
-    fallbackPt.position.set(0, rh - 0.25, 0);
-    scene3D.add(fallbackPt);
+  if (nightSpotCount === 0) {
+    addInteriorLight('#ffdca8', 1.1, Math.max(rw, rd) * 1.4, 1.4, 0, rh - 0.25, 0);
   }
 
+  update3DSunLighting();
   updateWallCutaway();
 }

@@ -271,7 +271,7 @@
           <button onclick="set3DCamera('other')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Andere Seite</button>
           <button onclick="set3DCamera('eye')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Raumperspektive</button>
           <button onclick="set3DCamera('top')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Vogelperspektive</button>
-          <button onclick="set3DCamera('east')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Ost-Fenster</button>
+          <button onclick="set3DCamera('east')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Seitenfenster</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex bg-zinc-100 p-1 rounded-xl">
@@ -288,7 +288,35 @@
           </label>
         </div>
       </div>
-      <div id="three-container" class="relative w-full h-[68vh] min-h-[460px] bg-[#9fb2c7] border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
+
+      <!-- Tagesverlauf- & Sonnenstands-Simulation -->
+      <div class="bg-white border border-zinc-200 rounded-2xl px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+          <button onclick="toggleSunPlay()" id="sun-play-btn" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0">▶ Tagesverlauf</button>
+          <span id="sun-time-label" class="font-mono-num text-xs font-bold text-zinc-900 w-16 text-center shrink-0">13:00</span>
+          <input id="sun-hour-slider" type="range" min="0" max="24" step="0.25" value="13" oninput="setSunHour(Number(this.value))" class="flex-1 min-w-[120px]">
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setSunHour(8)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">08:00</button>
+          <button onclick="setSunHour(13)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">13:00</button>
+          <button onclick="setSunHour(17.5)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">17:30</button>
+          <button onclick="setSunHour(21.5)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">21:30</button>
+          <div class="flex bg-zinc-100 p-0.5 rounded-lg ml-1">
+            <button onclick="setSunSeason('spring')" id="seasonbtn-spring" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Frühjahr</button>
+            <button onclick="setSunSeason('summer')" id="seasonbtn-summer" class="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-600">Sommer</button>
+            <button onclick="setSunSeason('winter')" id="seasonbtn-winter" class="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-600">Winter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div id="three-container" class="relative w-full h-[68vh] min-h-[460px] bg-[#9fb2c7] border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
+        <div id="sun-hud-badge" class="pointer-events-none absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-zinc-900/75 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+          <span id="sun-hud-orient" class="font-semibold text-amber-200">Küche: Oben = Süd • Rechts = West</span>
+          <span class="opacity-40">|</span>
+          <span id="sun-hud-status" class="font-mono-num">13:00 • Süd • 51°</span>
+        </div>
+      </div>
       <!-- Varianten-Steckbrief in 3D -->
       <div id="variant-bullets-card-3d" class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-3">
         <div class="md:w-64 shrink-0">

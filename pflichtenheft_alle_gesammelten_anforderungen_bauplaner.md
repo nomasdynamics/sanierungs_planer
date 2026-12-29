@@ -42,7 +42,10 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **Kamera & Bedienung:** Frei drehbar & zoombar (Maus + Touch/Pinch), feste Presets (*Isometrie*, *Andere Seite*, *Raumperspektive*, *Vogelperspektive*, *Ost-Fenster*).
 - [x] **Flackerfreie Darstellung (kein Z-Fighting):** Saubere vertikale Trennung von Bodenplatte, Bodenbelag und Teppich, `near >= 0.2`, `depthWrite: false` für Glas, optimierte Schatten-Parameter (`shadow.normalBias`, `PCFSoftShadowMap`, 2K-Shadowmap).
 - [x] **Licht- & Stil-Modi:**
-  - **Tag- & Nacht-Ansicht (`☀️ Tag` / `🌙 Nacht`):** Tageslicht vor **mittelhellem Blau-Grau (`#9fb2c7`)** als 3D-Hintergrund vs. Abendstimmung (`#0f172a`) mit warmen Pendel-/Deckenleuchten, LED-Unterbaulicht, hinterleuchteten Badspiegeln, Tischleuchte und Kaminofen-Gluteffekt.
+  - **Tagesverlauf- & Sonnenstands-Simulation (`☀️ Tag` / `🌙 Nacht` + Uhrzeit-Slider 0–24 Uhr + `▶ Tagesverlauf` + Jahreszeit):** Astronomisch korrekter Sonnenverlauf für Pfarrkirchen (48,4° N) mit automatischem Ein-/Ausblenden der warmen Innenbeleuchtung (Pendel-/Deckenleuchten, LED-Unterbaulicht, Badspiegel, Tischleuchte, Duschnische, Kaminofen-Gluteffekt) und mittelhellem Blau-Grau (`#9fb2c7`) als Tag-Hintergrund.
+    - **Exakte Himmelsrichtungen (inkl. 3D-Kompassmarkierungen N/O/S/W & HUD):**
+      - **Wohnküche EG:** Oberes Fenster = **Süden**, 3 Seitenfenster rechts = **Westen**, unteres Fenster = **Norden**, Türseite links = **Osten**.
+      - **Bad EG & Bad OG:** Oberes Fenster/Wand = **Norden** (Bad EG Nordfenster), linkes Fenster (Bad OG) = **Westen**, rechts = **Osten**, unten = **Süden**.
   - **Material-Stile:** *„Minimalistisch Weiß“* vs. *„Warm mit Eiche“* (Holzoptik) mit detaillierten Texturen (Eichenparkett mit Dielenstößen, 60×60-Fliesen, Kalkputz, Webstoff).
 - [x] **Architektur-Details:**
   - **Echte durchbrochene Fenster- & Türöffnungen** in allen Wänden (Rahmen, Mittelpfosten, Fensterbank, Griff, transparentes Glas; Türen mit Zarge & angelehntem Blatt).
@@ -125,3 +128,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-29 | 2D / 3D | Bad OG: 2 neue Varianten mit Dusche oben (Nord-Ost) ergänzt – V7 (Walk-In Nord-Ost + weiße Trennwand + Waschtisch Süd) & V8 (Eckdusche Nord-Ost + Dusch-WC Süd + Sitzbank unterm Fenster) inkl. Süd-Wand-Ausrichtung für WC/Waschtisch in 3D. | Umgesetzt |
 | 2026-12-29 | 2D / 3D | Raum-Außenmaße (Breite/Tiefe/Trennwand) sowie Position, Wand & Breite von Fenstern und Türen inkl. sichtbarer Maßangaben direkt im 2D-Plan (per Maus/Touch-Ziehen & numerischem Editor) editierbar – live synchronisiert mit 3D, `localStorage` & JSON-Backup. | Umgesetzt |
 | 2026-12-29 | 2D / Elektro / Kosten | Kein LAN/Cat7 gewünscht: Netzwerkdosen aus Katalog, allen Raumvarianten, TGA-Legende und Bestandsdaten (`localStorage`-Migration) entfernt. | Geändert / Umgesetzt |
+| 2026-12-29 | 3D | Tagesverlauf-Lichtsimulation (0–24 Uhr Slider, `▶ Tagesverlauf`-Animation, Frühjahr/Sommer/Winter, 3D-Sonne, N/O/S/W-Kompass) eingebaut; Ausrichtung: Wohnküche oberes Fenster = Süden (Seitenfenster = Westen), Bäder oberes Fenster = Norden. | Umgesetzt |
