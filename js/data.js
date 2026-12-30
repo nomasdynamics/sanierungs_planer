@@ -573,13 +573,33 @@ function getDefaultVariants() {
 // ==================== TRADE DEFINITIONS ====================
 const TRADE_DEFINITIONS = [
   {
+    id: 'schadstoff',
+    name: 'Schadstoffuntersuchung (Gutachter / Labor)',
+    shortName: 'Schadstoffgutachter',
+    color: '#be123c',
+    laborShare: 0.70,
+    baseItems: [
+      { id: 'schad_erkund', desc: 'Schadstoffuntersuchung vor Rückbau: Vor-Ort-Begehung, Material-Probenahme (Fliesenkleber, Putz/Spachtel, Altbelag/Bitumen, Dämmung) & akkreditierte Laboranalyse (Asbest, PAK, KMF) inkl. Bericht nach GefStoffV / TRGS 519', cost: 950 }
+    ],
+    checklist: [
+      'Sachverständigen / Fachbüro mit Sachkunde nach TRGS 519 & TRGS 521 beauftragen (Bauherren-Erkundungspflicht nach GefStoffV)',
+      'Repräsentative Materialproben aus allen betroffenen Bereichen entnehmen lassen (Fliesenkleber Bäder EG/OG, Putz/Spachtelmasse Wohnküche, alter Bodenaufbau/Bitumen, Rohrdämmung)',
+      'Laboranalyse durch ein akkreditiertes Prüflabor (REM/EDX für Asbest, PAK, KMF) inkl. schriftlichem Prüf- und Freigabebericht',
+      'Ergebnisbericht rechtzeitig vor Abbruch an Rohbauer, SHK, Elektro & Fliesenleger übergeben (Arbeitsschutz & Entsorgungsnachweis)'
+    ],
+    defects: [
+      { title: 'Rückbau ohne vorherige Schadstoffuntersuchung (Asbest/PAK/KMF)', desc: 'Fehlende Probenahme vor Abbruch führt zu Baustopp, Gesundheitsrisiken, Bußgeldern und hohen Entsorgungs-Mehrkosten als Sondermüll.' },
+      { title: 'Unvollständige Beprobung (nur Sichtprüfung statt Laborprobe)', desc: 'Asbest in Fliesenkleber oder Spachtelmasse ist mit bloßem Auge nicht erkennbar – nur eine Laboranalyse schafft Rechtssicherheit.' }
+    ],
+    requestNote: 'Wichtig: Wir benötigen vor Beginn der Entkernung eine rechtssichere Schadstofferkundung (Asbest/PAK/KMF nach GefStoffV / TRGS 519) für Küche/Nebenraum EG sowie Bad EG und Bad OG inkl. Probenahme vor Ort, Laboranalyse und schriftlichem Freigabebericht für die ausführenden Handwerker.'
+  },
+  {
     id: 'rohbau',
     name: 'Rohbau, Abbruch & Estrich',
     shortName: 'Rohbau/Estrich',
     color: '#52525b',
     laborShare: 0.62,
     baseItems: [
-      { id: 'rb_schadstoff', desc: 'Schadstoffuntersuchung vor Rückbau (Asbest/KMF/PAK-Probenahme an Fliesenkleber, Putz, Estrich/Bitumen & Laborbericht nach TRGS 519 / GefStoffV)', cost: 950 },
       { id: 'rb_entkern', desc: 'Entkernung, Rückbau Altbäder/Küche & Entsorgung (Bauschutt-/Baumisch-Container)', cost: 2600 },
       { id: 'rb_einr', desc: 'Baustelleneinrichtung, Staubschutztüren, Schutzvlies & Bautrockner-Miete', cost: 1150 },
       { id: 'rb_boden_eg', desc: 'Neuer Bodenaufbau Wohnküche EG (22 m²) nach Stand d. Technik: Rückbau Altbestand, Schaumglasschotter, neue Stahlbeton-Bodenplatte, Abdichtung DIN 18533, GEG-Dämmung & Zementestrich', cost: 5900 },
@@ -588,7 +608,7 @@ const TRADE_DEFINITIONS = [
       { id: 'rb_kern', desc: '4× Kernbohrung Betondecke Bad EG in Keller (Abwasser DN 100 / Duschrinne / Steigstrang)', cost: 1200 }
     ],
     checklist: [
-      'Schadstoffuntersuchung vor Rückbau durchführen (Probenahme Fliesenkleber, Spachtelmasse, Bitumen/Estrich & Dämmung auf Asbest/PAK/KMF – Bauherren-Erkundungspflicht GefStoffV)',
+      'Schadstoff-Freigabebericht (Gewerk Schadstoffgutachter) vor Beginn des Rückbaus einsehen und beachten',
       'Schürfloch im Küchenboden vor Baubeginn zur Prüfung Fundamenttiefe & Feuchte',
       'Statik-Nachweis und Auflagerlänge für HEB-Stahlträger am Wanddurchbruch prüfen',
       'Abdichtung gegen Bodenfeuchte nach DIN 18533 vollflächig & an aufgehende Wände hochgezogen',
@@ -596,11 +616,10 @@ const TRADE_DEFINITIONS = [
       'Belegreife Estrich vor Bodenbelag per CM-Messung dokumentieren (Zementestrich ≤ 1,8 CM-% bei FBH)'
     ],
     defects: [
-      { title: 'Rückbau ohne vorherige Schadstoffuntersuchung (Asbest/PAK/KMF)', desc: 'Fehlende Probenahme vor Abbruch führt zu Baustopp, Gesundheitsrisiken und hohen Entsorgungs-Mehrkosten als Sondermüll.' },
       { title: 'Fehlende oder beschädigte Bodenabdichtung (DIN 18533)', desc: 'Aufsteigende Feuchte im EG führt später zu Parkettschäden und Schimmel am Wandsockel.' },
       { title: 'Schallbrücken am Estrich', desc: 'Fehlender Randdämmstreifen oder Mörtelbrücken übertragen Trittschall ins gesamte Gebäude.' }
     ],
-    requestNote: 'Wichtig: Vor dem Rückbau wird eine Schadstoffuntersuchung (Asbest/PAK/KMF nach GefStoffV / TRGS 519) durchgeführt; der Freigabebericht liegt vor Baustart vor. Kein gestampfter Boden – wir benötigen einen kompletten Neuaufbau nach Stand der Technik (DIN 18533 & GEG) mit kapillarbrechender Schicht, neuer Bodenplatte, Abdichtung, Dämmung und Zementestrich für Fußbodenheizung.'
+    requestNote: 'Wichtig: Eine separate Schadstoffuntersuchung vor Rückbau wird vorab durch einen Sachverständigen beauftragt; der Freigabebericht liegt vor Baustart vor. Kein gestampfter Boden – wir benötigen einen kompletten Neuaufbau nach Stand der Technik (DIN 18533 & GEG) mit kapillarbrechender Schicht, neuer Bodenplatte, Abdichtung, Dämmung und Zementestrich für Fußbodenheizung.'
   },
   {
     id: 'sanitaer',
@@ -718,7 +737,7 @@ const TRADE_DEFINITIONS = [
 // ==================== DEFAULT RISKS ====================
 function getDefaultRisks() {
   return [
-    { id: 'r0', trade: 'rohbau', title: 'Schadstofffund vor Rückbau (Asbest im Fliesenkleber, PAK oder alte KMF)', desc: 'Falls die Schadstoffuntersuchung belastete Baustoffe ergibt, wird eine Fachsanierung & Sondermüll-Entsorgung nach TRGS 519/521 erforderlich.', prob: 35, cost: 3200, status: 'offen' },
+    { id: 'r0', trade: 'schadstoff', title: 'Schadstofffund vor Rückbau (Asbest im Fliesenkleber, PAK oder alte KMF)', desc: 'Falls die Schadstoffuntersuchung belastete Baustoffe ergibt, wird eine Fachsanierung & Sondermüll-Entsorgung nach TRGS 519/521 erforderlich.', prob: 35, cost: 3200, status: 'offen' },
     { id: 'r1', trade: 'rohbau', title: 'Feuchte / mangelnde Fundamenttiefe im Küchen-Altboden', desc: 'Beim Auskoffern zeigt sich ggf. Bedarf an Unterfangung oder tieferer Schotterschicht.', prob: 40, cost: 2800, status: 'offen' },
     { id: 'r2', trade: 'rohbau', title: 'Aufwendigere Stahlträger-Auflager am Wanddurchbruch', desc: 'Mauerwerk an den Auflagern muss evtl. mit Betonpolstern verstärkt werden.', prob: 35, cost: 1600, status: 'offen' },
     { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
@@ -732,7 +751,7 @@ function getDefaultRisks() {
 // ==================== DEFAULT SCHEDULE (FRÜHJAHR 2027) ====================
 function getDefaultSchedule() {
   return [
-    { id: 't0', name: '0. Schadstoffuntersuchung vor Rückbau (Probenahme, Laboranalyse & Freigabe)', trade: 'rohbau', start: '2027-02-15', duration: 10, status: 'geplant', diy: false },
+    { id: 't0', name: '0. Schadstoffuntersuchung vor Rückbau (Probenahme, Laboranalyse & Freigabe)', trade: 'schadstoff', start: '2027-02-15', duration: 10, status: 'geplant', diy: false },
     { id: 't1', name: '1. Baustelleneinrichtung, Entkernung & Schürfloch EG', trade: 'rohbau', start: '2027-03-01', duration: 6, status: 'geplant', diy: true },
     { id: 't2', name: '2. Wanddurchbruch Wohnküche & HEB-Stahlträger', trade: 'rohbau', start: '2027-03-08', duration: 5, status: 'geplant', diy: false },
     { id: 't3', name: '3. Neuer Bodenaufbau EG (Stand d. Technik) & 4× Kernbohrung Bad EG', trade: 'rohbau', start: '2027-03-15', duration: 7, status: 'geplant', diy: false },
@@ -753,6 +772,7 @@ function getDefaultSchedule() {
 // ==================== EIGENE HANDWERKER-KONTAKTE (LOKAL, KEINE DRITTDATEN IM CODE) ====================
 function getDefaultContacts() {
   return {
+    schadstoff: [],
     rohbau: [],
     sanitaer: [],
     elektro: [],
@@ -781,7 +801,7 @@ function getDefaultState() {
     useRiskBuffer: false,
     nebenraumBoden: true,
     zaehlerschrank: true,
-    diy: { rohbau: 15, sanitaer: 0, elektro: 0, trockenbau: 20, fliesen: 0, schreiner: 0 },
+    diy: { schadstoff: 0, rohbau: 15, sanitaer: 0, elektro: 0, trockenbau: 20, fliesen: 0, schreiner: 0 },
     costOverrides: {},
     customCostItems: [],
     owner: { name: '', city: 'Pfarrkirchen', phone: '', timeline: 'Frühjahr 2027' },
@@ -958,6 +978,18 @@ function loadState() {
         merged.schedule.unshift(defT0);
       }
       merged._schadstoffMigV8 = true;
+    }
+    // Einmaliges Update: Schadstoffuntersuchung als eigenes Gewerk (schadstoff) zuordnen
+    if (!merged._schadstoffTradeMigV9) {
+      if (Array.isArray(merged.risks)) {
+        const r0 = merged.risks.find(r => r.id === 'r0');
+        if (r0) r0.trade = 'schadstoff';
+      }
+      if (Array.isArray(merged.schedule)) {
+        const t0 = merged.schedule.find(t => t.id === 't0');
+        if (t0) t0.trade = 'schadstoff';
+      }
+      merged._schadstoffTradeMigV9 = true;
     }
     return merged;
   } catch (e) {
