@@ -2070,126 +2070,118 @@ function build3DScene() {
   updateWallCutaway();
 }
 
-function getAvatarFaceTex(key, skinHex, hairHex, eyeHex = '#4a6b5d', lipHex = '#c87f74') {
-  return makeCanvasTex('av_face_' + key, (g, W, H) => {
-    g.fillStyle = skinHex;
+function getAvatarTorsoTex(key, opts) {
+  const {
+    shirtColor = '#4a7368',
+    innerShirtColor = '#f5f2eb',
+    cardigan = false,
+    hasApron = false,
+    apronColor = '#e8e0d2',
+    skinColor = '#efc3a4'
+  } = opts;
+  return makeCanvasTex('av_torso_v3_' + key, (g, W, H) => {
+    // Matte gewebte Stoff-Grundstruktur
+    g.fillStyle = shirtColor;
     g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 6) {
+      g.fillStyle = (y / 6) % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.055)';
+      g.fillRect(0, y, W, 2);
+    }
+    for (let x = 0; x < W; x += 6) {
+      g.fillStyle = (x / 6) % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+      g.fillRect(x, 0, 2, H);
+    }
 
-    // Sanfte Gesichtsschattierung (Wangenwärme & Stirn-/Kinntiefe) zentriert bei u=0.5, v=0.5
+    // Bei LatheGeometry mit rotation.y = -Math.PI/2 liegt die Vorderseite (+Z) exakt bei u = 0.5 (x = W/2), oben = y=0
     const cx = W * 0.5;
-    const cy = H * 0.5;
 
-    const cheekGrad = (x, y) => {
-      const grd = g.createRadialGradient(x, y, 2, x, y, 36);
-      grd.addColorStop(0, 'rgba(218, 122, 110, 0.24)');
-      grd.addColorStop(1, 'rgba(218, 122, 110, 0)');
-      g.fillStyle = grd;
-      g.beginPath();
-      g.arc(x, y, 36, 0, Math.PI * 2);
-      g.fill();
-    };
-    cheekGrad(cx - 42, cy + 16);
-    cheekGrad(cx + 42, cy + 16);
-
-    // Dezente Augenhöhlen-Schattierung
-    [-31, 31].forEach(dx => {
-      const grd = g.createRadialGradient(cx + dx, cy - 14, 3, cx + dx, cy - 14, 24);
-      grd.addColorStop(0, 'rgba(130, 82, 62, 0.16)');
-      grd.addColorStop(1, 'rgba(130, 82, 62, 0)');
-      g.fillStyle = grd;
-      g.beginPath();
-      g.arc(cx + dx, cy - 14, 24, 0, Math.PI * 2);
-      g.fill();
-    });
-
-    // Natürliche Augen (Sklera, Iris, Pupille, Glanzpunkt, Wimpernkranz)
-    [-31, 31].forEach(dx => {
-      const ex = cx + dx;
-      const ey = cy - 12;
-      // Sklera (mandelförmig)
-      g.fillStyle = '#f8fafc';
-      g.beginPath();
-      g.ellipse(ex, ey, 12.5, 7.2, 0, 0, Math.PI * 2);
-      g.fill();
-      // Iris
-      g.fillStyle = eyeHex;
-      g.beginPath();
-      g.arc(ex, ey, 6.2, 0, Math.PI * 2);
-      g.fill();
-      // Pupille
-      g.fillStyle = '#18181b';
-      g.beginPath();
-      g.arc(ex, ey, 3.2, 0, Math.PI * 2);
-      g.fill();
-      // Lichtreflex (Catchlight)
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.arc(ex - 2.2, ey - 2.1, 1.8, 0, Math.PI * 2);
-      g.fill();
-      // Oberer Lid-/Wimpernstrich
-      g.strokeStyle = '#3f2e25';
-      g.lineWidth = 2.6;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.ellipse(ex, ey, 13, 7.6, 0, Math.PI * 1.08, Math.PI * 1.92);
-      g.stroke();
-    });
-
-    // Natürliche Augenbrauen
-    g.strokeStyle = hairHex;
-    g.lineWidth = 4.2;
-    g.lineCap = 'round';
-    [-1, 1].forEach(side => {
-      g.beginPath();
-      g.moveTo(cx + side * 16, cy - 26);
-      g.quadraticCurveTo(cx + side * 32, cy - 33, cx + side * 46, cy - 25);
-      g.stroke();
-    });
-
-    // Sanfter Nasenschatten unterhalb der 3D-Nase
-    g.fillStyle = 'rgba(120, 74, 54, 0.16)';
+    // Sanfter Kragen- / V-Ausschnitt ganz oben an der Front
+    g.fillStyle = skinColor;
     g.beginPath();
-    g.ellipse(cx, cy + 14, 9, 4, 0, 0, Math.PI * 2);
+    g.moveTo(cx - 34, 0);
+    g.lineTo(cx + 34, 0);
+    g.lineTo(cx, 54);
+    g.closePath();
     g.fill();
 
-    // Natürlicher, freundlich entspannter Mund (Ober- & Unterlippe)
-    g.fillStyle = lipHex;
+    // Sauberer Halsausschnitt-Saum
+    g.strokeStyle = 'rgba(0,0,0,0.18)';
+    g.lineWidth = 4;
     g.beginPath();
-    g.moveTo(cx - 21, cy + 34);
-    g.quadraticCurveTo(cx - 8, cy + 28, cx, cy + 31);
-    g.quadraticCurveTo(cx + 8, cy + 28, cx + 21, cy + 34);
-    g.quadraticCurveTo(cx, cy + 44, cx - 21, cy + 34);
-    g.fill();
-    // Sanfte Lippenlinie
-    g.strokeStyle = 'rgba(125, 62, 56, 0.55)';
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.moveTo(cx - 20, cy + 34);
-    g.quadraticCurveTo(cx, cy + 38, cx + 20, cy + 34);
+    g.moveTo(cx - 36, 0);
+    g.lineTo(cx, 56);
+    g.lineTo(cx + 36, 0);
     g.stroke();
+
+    // Strickjacke / Cardigan: Unterhemd/Bluse + Knopfleiste nahtlos auf der Brust
+    if (cardigan) {
+      g.fillStyle = innerShirtColor;
+      g.fillRect(cx - 26, 22, 52, H - 55);
+      // Halsausschnitt im Unterhemd
+      g.fillStyle = skinColor;
+      g.beginPath();
+      g.moveTo(cx - 26, 0);
+      g.lineTo(cx + 26, 0);
+      g.lineTo(cx, 44);
+      g.closePath();
+      g.fill();
+      // Strickjacken-Blenden links & rechts
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      g.fillRect(cx - 32, 24, 8, H - 58);
+      g.fillRect(cx + 24, 24, 8, H - 58);
+      // Dezente Knöpfe
+      g.fillStyle = '#d6d3d1';
+      for (let b = 0; b < 5; b++) {
+        const by = 115 + b * 68;
+        g.beginPath();
+        g.arc(cx + 28, by, 5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    // Kochschürze nahtlos auf dem Torso (Latz + Bänder + Brusttasche)
+    if (hasApron) {
+      // Schürzen-Latz vorn
+      g.fillStyle = apronColor;
+      g.fillRect(cx - 68, 72, 136, H - 72);
+      // Nackenband-Träger links & rechts nach oben
+      g.fillRect(cx - 62, 0, 14, 78);
+      g.fillRect(cx + 48, 0, 14, 78);
+      // Umlaufendes Taillenband
+      g.fillRect(0, H * 0.72, W, 24);
+      // Dezente Nahtkante & kleine Tasche
+      g.strokeStyle = 'rgba(110, 96, 78, 0.35)';
+      g.lineWidth = 3;
+      g.strokeRect(cx - 64, 76, 128, H - 80);
+      g.strokeRect(cx - 34, H * 0.44, 68, 56);
+    }
+
+    // Dezenter Saum / Bund unten
+    g.fillStyle = 'rgba(0,0,0,0.16)';
+    g.fillRect(0, H - 22, W, 22);
   }, 1, 1);
 }
 
-function makeAvatarLathe(points2D, segs = 16) {
+function makeAvatarLathe(points2D, segs = 18) {
   return new THREE.LatheGeometry(points2D.map(([r, y]) => new THREE.Vector2(r, y)), segs);
 }
 
 function createAvatar3D(opts = {}) {
   const {
     idKey = 'default',
-    shirtColor = '#3b82f6',
-    innerShirtColor = '#fafaf9',
+    shirtColor = '#4a7368',
+    innerShirtColor = '#f5f2eb',
     pantsColor = '#334155',
     hairColor = '#4b3621',
     skinColor = '#efc3a4',
-    shoeColor = '#3f342d',
-    eyeColor = '#4a6b5d',
+    shoeColor = '#3b302a',
     hairStyle = 'short', // 'bob' | 'bun' | 'short'
     cardigan = false,
     hasApron = false,
-    apronColor = '#e7dfd3',
+    apronColor = '#e8e0d2',
     rolledSleeves = false,
     glasses = false,
+    hasMustache = false,
     seated = false,
     barefoot = false,
     scale = 1.0,
@@ -2199,28 +2191,30 @@ function createAvatar3D(opts = {}) {
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
-  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58, metalness: 0.02 });
-  const matFace = new THREE.MeshStandardMaterial({
-    map: getAvatarFaceTex(idKey, skinColor, hairColor, eyeColor, female ? '#c87770' : '#bc7f75'),
-    roughness: 0.56,
-    metalness: 0.02
-  });
+  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62, metalness: 0.02 });
+  const matCheek = new THREE.MeshStandardMaterial({ color: '#e5a38d', roughness: 0.72, transparent: true, opacity: 0.32 });
+  const matLip = new THREE.MeshStandardMaterial({ color: female ? '#c97b74' : '#be8578', roughness: 0.55 });
+  const matEye = new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.15, metalness: 0.15 });
+  const matEyeGlint = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const matShirt = new THREE.MeshStandardMaterial({
-    map: getFabricTex('av_shirt_' + shirtColor, shirtColor, 3, 3),
-    roughness: 0.86
-  });
-  const matInnerShirt = new THREE.MeshStandardMaterial({ color: innerShirtColor, roughness: 0.82 });
-  const matPants = new THREE.MeshStandardMaterial({
-    map: getFabricTex('av_pants_' + pantsColor, pantsColor, 3, 4),
+    map: getFabricTex('av_s3_' + shirtColor, shirtColor, 3, 3),
     roughness: 0.88
   });
-  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.68, metalness: 0.05 });
-  const matShoe = new THREE.MeshStandardMaterial({ color: barefoot ? skinColor : shoeColor, roughness: 0.55, metalness: 0.08 });
-  const matSole = new THREE.MeshStandardMaterial({ color: '#e5e5e5', roughness: 0.85 });
+  const matTorso = new THREE.MeshStandardMaterial({
+    map: getAvatarTorsoTex(idKey, { shirtColor, innerShirtColor, cardigan, hasApron, apronColor, skinColor }),
+    roughness: 0.86
+  });
+  const matPants = new THREE.MeshStandardMaterial({
+    map: getFabricTex('av_p3_' + pantsColor, pantsColor, 3, 4),
+    roughness: 0.90
+  });
+  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.72, metalness: 0.04 });
+  const matShoe = new THREE.MeshStandardMaterial({ color: barefoot ? skinColor : shoeColor, roughness: 0.58 });
+  const matSole = new THREE.MeshStandardMaterial({ color: '#e7e5e4', roughness: 0.85 });
   const matBelt = new THREE.MeshStandardMaterial({ color: '#3b2b22', roughness: 0.55 });
-  const matBuckle = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.25, metalness: 0.82 });
-  const matApron = new THREE.MeshStandardMaterial({
-    map: getFabricTex('av_apron_' + apronColor, apronColor, 3, 3),
+  const matBuckle = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.28, metalness: 0.82 });
+  const matApronSkirt = new THREE.MeshStandardMaterial({
+    map: getFabricTex('av_ap3_' + apronColor, apronColor, 3, 3),
     roughness: 0.90,
     side: THREE.DoubleSide
   });
@@ -2234,251 +2228,285 @@ function createAvatar3D(opts = {}) {
     return m;
   };
 
-  // Realistische Schuh-Gruppe (Sohle + abgerundeter Schaft + Ferse)
+  // Sauber ausgeformter Schuh (Sohle + rundes Oberleder + Ferse, steht exakt auf y = 0)
   const buildShoe = (parent, x, y, z) => {
     const sh = new THREE.Group();
     sh.position.set(x, y, z);
     parent.add(sh);
     if (barefoot) {
-      mkPart(new THREE.SphereGeometry(0.042, 12, 8), matSkin, 0, 0.02, 0.04, sh).scale.set(0.9, 0.45, 2.0);
+      mkPart(new THREE.SphereGeometry(0.040, 12, 8), matSkin, 0, 0.018, 0.04, sh).scale.set(0.92, 0.45, 2.0);
       return sh;
     }
-    // Weiße/helle Sohle
-    mkPart(new THREE.CylinderGeometry(0.046, 0.048, 0.018, 12), matSole, 0, 0.009, 0.04, sh).scale.set(0.95, 1, 2.15);
-    // Oberteil & abgerundete Zehenkappe
-    mkPart(new THREE.SphereGeometry(0.047, 14, 10), matShoe, 0, 0.032, 0.055, sh).scale.set(0.92, 0.68, 1.95);
-    // Fersenkappe
-    mkPart(new THREE.CylinderGeometry(0.042, 0.045, 0.052, 12), matShoe, 0, 0.042, -0.015, sh);
+    mkPart(new THREE.CylinderGeometry(0.044, 0.046, 0.016, 14), matSole, 0, 0.008, 0.038, sh).scale.set(0.94, 1, 2.15);
+    mkPart(new THREE.SphereGeometry(0.045, 14, 10), matShoe, 0, 0.030, 0.052, sh).scale.set(0.92, 0.66, 1.92);
+    mkPart(new THREE.CylinderGeometry(0.040, 0.043, 0.048, 12), matShoe, 0, 0.038, -0.014, sh);
     return sh;
   };
 
-  // Anatomische Bein-Geometrien (LatheGeometry mit Oberschenkel-, Knie- & Wadenkontur)
+  // Geschlossene, abgerundete Bein-Geometrien (nahtlos an Hüfte & Knie)
   const thighGeo = makeAvatarLathe([
-    [0.054, 0.0], [0.060, 0.12], [0.070, 0.28], [0.076, 0.39], [0.066, 0.42]
-  ], 14);
+    [0.001, -0.015], [0.048, 0.0], [0.058, 0.11], [0.068, 0.27], [0.073, 0.38], [0.058, 0.42], [0.001, 0.435]
+  ], 16);
   const calfGeo = makeAvatarLathe([
-    [0.041, 0.0], [0.044, 0.09], [0.054, 0.24], [0.056, 0.35], [0.052, 0.40]
-  ], 14);
+    [0.001, -0.005], [0.039, 0.0], [0.043, 0.10], [0.052, 0.24], [0.054, 0.35], [0.048, 0.40], [0.001, 0.415]
+  ], 16);
 
-  const hipY = seated ? 0.47 : 0.85;
-  const hipSpacing = female ? 0.092 : 0.098;
+  const hipY = seated ? 0.455 : 0.85;
+  const hipSpacing = female ? 0.088 : 0.094;
 
   [-hipSpacing, hipSpacing].forEach(lx => {
     const hip = new THREE.Group();
     hip.position.set(lx, hipY, 0);
     root.add(hip);
     if (seated) {
-      // Oberschenkel natürlich leicht nach vorn (+Z)
-      const th = mkPart(thighGeo, matPants, 0, 0, 0.40, hip);
+      const th = mkPart(thighGeo, matPants, 0, 0, 0.39, hip);
       th.rotation.x = -Math.PI / 2;
-      // Abgerundetes Knie
-      mkPart(new THREE.SphereGeometry(0.056, 12, 10), matPants, 0, -0.005, 0.39, hip);
-      // Unterschenkel nach unten
-      mkPart(calfGeo, matPants, 0, -0.40, 0.39, hip);
-      // Knöchel / Socke
-      mkPart(new THREE.CylinderGeometry(0.036, 0.038, 0.05, 10), matSkin, 0, -0.42, 0.39, hip);
-      buildShoe(hip, 0, -0.47, 0.40);
+      mkPart(new THREE.SphereGeometry(0.054, 12, 10), matPants, 0, -0.004, 0.385, hip);
+      mkPart(calfGeo, matPants, 0, -0.39, 0.385, hip);
+      mkPart(new THREE.CylinderGeometry(0.034, 0.036, 0.05, 10), matSkin, 0, -0.405, 0.385, hip);
+      buildShoe(hip, 0, -0.455, 0.395);
     } else {
-      // Stehend mit leichter natürlicher Kontur
       mkPart(thighGeo, matPants, 0, -0.41, 0, hip);
-      mkPart(new THREE.SphereGeometry(0.055, 12, 10), matPants, 0, -0.41, 0.005, hip);
+      mkPart(new THREE.SphereGeometry(0.053, 12, 10), matPants, 0, -0.41, 0.004, hip);
       mkPart(calfGeo, matPants, 0, -0.79, -0.004, hip);
-      mkPart(new THREE.CylinderGeometry(0.035, 0.037, 0.05, 10), matSkin, 0, -0.81, -0.004, hip);
+      mkPart(new THREE.CylinderGeometry(0.033, 0.035, 0.05, 10), matSkin, 0, -0.81, -0.004, hip);
       buildShoe(hip, 0, -0.85, 0.01);
     }
   });
 
-  // Oberkörper-Gruppe (anatomische Taille, Brustkorb, Schultern, Kleidung)
+  // Oberkörper-Gruppe (nahtlose Schulterbrücke + anatomischer Torso mit Textur)
   const upperBody = new THREE.Group();
   upperBody.position.set(0, hipY, 0);
   root.add(upperBody);
 
-  // Becken / Hüftkontur
+  // Becken / Hose oben
   const pelvisGeo = makeAvatarLathe([
-    [female ? 0.138 : 0.130, -0.04],
-    [female ? 0.162 : 0.148, 0.02],
-    [female ? 0.155 : 0.146, 0.09],
-    [female ? 0.136 : 0.140, 0.13]
-  ], 18);
-  const pelvis = mkPart(pelvisGeo, matPants, 0, 0, 0, upperBody);
-  pelvis.scale.set(1.04, 1, 0.74);
-
-  // Gürtel mit dezenter Metallschnalle
-  if (!hasApron) {
-    const belt = mkPart(new THREE.CylinderGeometry(female ? 0.141 : 0.144, female ? 0.145 : 0.146, 0.028, 18), matBelt, 0, 0.105, 0, upperBody);
-    belt.scale.set(1.04, 1, 0.74);
-    mkPart(new THREE.BoxGeometry(0.038, 0.030, 0.014), matBuckle, 0, 0.105, (female ? 0.144 : 0.146) * 0.74 + 0.004, upperBody);
-  }
-
-  // Anatomisch geformter Torso (Taille → Rippen → Brustkorb → Schulteransatz)
-  const torsoGeo = makeAvatarLathe([
-    [female ? 0.135 : 0.142, 0.09],
-    [female ? 0.128 : 0.140, 0.17],
-    [female ? 0.154 : 0.162, 0.30],
-    [female ? 0.168 : 0.184, 0.43],
-    [female ? 0.156 : 0.174, 0.50],
-    [0.072, 0.55]
+    [0.001, -0.055],
+    [female ? 0.132 : 0.126, -0.035],
+    [female ? 0.156 : 0.144, 0.025],
+    [female ? 0.148 : 0.140, 0.095],
+    [female ? 0.134 : 0.136, 0.130]
   ], 20);
-  const torso = mkPart(torsoGeo, matShirt, 0, 0, 0, upperBody);
-  torso.scale.set(1.04, 1, 0.70);
+  const pelvis = mkPart(pelvisGeo, matPants, 0, 0, 0, upperBody);
+  pelvis.scale.set(1.04, 1, 0.72);
 
-  // Ausschnitt / Blusen- oder Hemdkragen
-  const collar = mkPart(new THREE.TorusGeometry(0.068, 0.015, 10, 18), cardigan ? matInnerShirt : matShirt, 0, 0.535, 0.006, upperBody);
-  collar.rotation.x = Math.PI / 2 + 0.14;
-  // Haut-Dreieck am Schlüsselbein
-  mkPart(new THREE.SphereGeometry(0.062, 12, 10), matSkin, 0, 0.525, 0.038, upperBody).scale.set(1.05, 0.85, 0.55);
-
-  // Strickjacke / Cardigan-Optik mit Blusen-Streifen & Knöpfen
-  if (cardigan) {
-    mkPart(new THREE.BoxGeometry(0.072, 0.40, 0.024), matInnerShirt, 0, 0.31, 0.112, upperBody);
-    [-0.042, 0.042].forEach(lx => {
-      mkPart(new THREE.BoxGeometry(0.016, 0.40, 0.022), matShirt, lx, 0.31, 0.118, upperBody);
-    });
-    for (let b = 0; b < 4; b++) {
-      mkPart(new THREE.CylinderGeometry(0.008, 0.008, 0.006, 10), matBuckle, 0.042, 0.18 + b * 0.08, 0.130, upperBody).rotation.x = Math.PI / 2;
-    }
+  // Gürtel (falls keine Schürze)
+  if (!hasApron) {
+    const belt = mkPart(new THREE.CylinderGeometry(female ? 0.137 : 0.140, female ? 0.141 : 0.142, 0.026, 20), matBelt, 0, 0.105, 0, upperBody);
+    belt.scale.set(1.04, 1, 0.73);
+    mkPart(new THREE.BoxGeometry(0.034, 0.028, 0.012), matBuckle, 0, 0.105, (female ? 0.140 : 0.142) * 0.73 + 0.004, upperBody);
   }
 
-  // Kochschürze (Latz + Hüftband + Schürzenschößchen)
+  // Anatomischer Torso (vordere Textur bei u=0.5 über rotation.y = Math.PI exakt auf +Z!)
+  const torsoGeo = makeAvatarLathe([
+    [female ? 0.134 : 0.140, 0.09],
+    [female ? 0.126 : 0.138, 0.17],
+    [female ? 0.152 : 0.160, 0.30],
+    [female ? 0.166 : 0.180, 0.43],
+    [female ? 0.154 : 0.170, 0.495],
+    [0.088, 0.535],
+    [0.056, 0.555]
+  ], 24);
+  const torso = mkPart(torsoGeo, matTorso, 0, 0, 0, upperBody);
+  torso.scale.set(1.05, 1, 0.70);
+  torso.rotation.y = Math.PI;
+
+  // Nahtlose Schulterbrücke (verbindet Torso ohne jede Lücke mit beiden Schultergelenken!)
+  const shoulderBridge = mkPart(new THREE.SphereGeometry(0.11, 18, 12), matShirt, 0, 0.468, 0, upperBody);
+  shoulderBridge.scale.set(female ? 1.72 : 1.88, 0.62, 0.92);
+
+  // Schürzen-Unterteil über der Hüfte (weich anliegend)
   if (hasApron) {
-    mkPart(new THREE.BoxGeometry(0.20, 0.28, 0.014), matApron, 0, 0.33, 0.122, upperBody);
-    const apronSkirt = mkPart(new THREE.CylinderGeometry(0.156, 0.175, 0.34, 18, 1, true, -Math.PI * 0.46, Math.PI * 0.92), matApron, 0, -0.02, 0.006, upperBody);
-    apronSkirt.scale.set(1.05, 1, 0.74);
-    const apronBand = mkPart(new THREE.CylinderGeometry(0.146, 0.148, 0.026, 18), matApron, 0, 0.14, 0, upperBody);
-    apronBand.scale.set(1.06, 1, 0.76);
+    const skirt = mkPart(
+      new THREE.CylinderGeometry(0.152, 0.172, 0.31, 20, 1, true, -Math.PI * 0.44, Math.PI * 0.88),
+      matApronSkirt, 0, -0.015, 0.006, upperBody
+    );
+    skirt.scale.set(1.05, 1, 0.74);
   }
 
-  // Brustkorb-Atemgruppe & Kopf-Gruppe
+  // ==================== KOPF, 3D-GESICHT, FRISUR & OPTIONALER SCHNAUZER ====================
   const headGrp = new THREE.Group();
-  headGrp.position.set(0, 0.545, 0.008);
+  headGrp.position.set(0, 0.54, 0.008);
   upperBody.add(headGrp);
 
-  // Anatomischer Hals (LatheGeometry mit leichtem Ansatz)
+  // Anatomischer Hals (LatheGeometry)
   const neckGeo = makeAvatarLathe([
-    [0.062, -0.01], [0.049, 0.04], [0.046, 0.09], [0.050, 0.12]
-  ], 14);
+    [0.062, -0.02], [0.047, 0.035], [0.044, 0.085], [0.048, 0.12]
+  ], 16);
   mkPart(neckGeo, matSkin, 0, 0, 0, headGrp);
 
-  // Realistischer Kopf (leicht ovales Schädel-/Kinnprofil + Gesichtstextur exakt auf +Z!)
-  const headMesh = mkPart(new THREE.SphereGeometry(0.108, 24, 20), matFace, 0, 0.185, 0.006, headGrp);
-  headMesh.scale.set(0.92, 1.12, 0.98);
-  headMesh.rotation.y = -Math.PI / 2; // u=0.5 zeigt exakt nach +Z!
+  // Natürlich geformter Kopf (Kinn → Kiefer → Wangen → Schläfen → runder Schädel)
+  const headGeo = makeAvatarLathe([
+    [0.001, 0.072],
+    [0.042, 0.082],
+    [0.076, 0.110],
+    [0.094, 0.150],
+    [0.098, 0.195],
+    [0.094, 0.242],
+    [0.076, 0.280],
+    [0.044, 0.302],
+    [0.001, 0.310]
+  ], 24);
+  const headMesh = mkPart(headGeo, matSkin, 0, 0, 0.006, headGrp);
+  headMesh.scale.set(0.95, 1.0, 1.04);
 
-  // 3D-Nase (sanfter Nasenrücken & Nasenspitze)
-  const noseBridge = mkPart(new THREE.CylinderGeometry(0.009, 0.015, 0.042, 10), matSkin, 0, 0.182, 0.105, headGrp);
-  noseBridge.rotation.x = -0.22;
-  mkPart(new THREE.SphereGeometry(0.014, 10, 8), matSkin, 0, 0.164, 0.111, headGrp).scale.set(1.05, 0.85, 0.95);
-
-  // 3D-Ohren links & rechts
-  [-0.098, 0.098].forEach(ex => {
-    const ear = mkPart(new THREE.SphereGeometry(0.022, 10, 8), matSkin, ex, 0.182, -0.006, headGrp);
-    ear.scale.set(0.45, 1.15, 0.72);
+  // Sanfte Wangenwärme
+  [-0.048, 0.048].forEach(cx => {
+    const ch = mkPart(new THREE.SphereGeometry(0.022, 10, 8), matCheek, cx, 0.168, 0.082, headGrp);
+    ch.scale.set(1.1, 0.72, 0.32);
+    ch.castShadow = false;
   });
 
-  // Animierte Augenlider (für natürliches Blinzeln)
+  // Dezente, stilvolle 3D-Augen (kein gruseliger Aufkleber, fängt echtes Licht ein!)
   const eyelids = [];
   [-0.033, 0.033].forEach(ex => {
-    const lid = mkPart(new THREE.SphereGeometry(0.015, 10, 8), matSkin, ex, 0.203, 0.096, headGrp);
-    lid.scale.set(1.15, 0.08, 0.55);
+    const eye = mkPart(new THREE.SphereGeometry(0.0115, 12, 10), matEye, ex, 0.198, 0.093, headGrp);
+    eye.scale.set(1.0, 1.05, 0.65);
+    eye.castShadow = false;
+    // Feiner Lichtreflex
+    const glint = mkPart(new THREE.SphereGeometry(0.0032, 8, 6), matEyeGlint, ex - 0.003, 0.201, 0.100, headGrp);
+    glint.castShadow = false;
+    // Natürliches oberes Lid (für Blinzeln)
+    const lid = mkPart(new THREE.SphereGeometry(0.013, 10, 8), matSkin, ex, 0.204, 0.094, headGrp);
+    lid.scale.set(1.15, 0.12, 0.68);
+    lid.castShadow = false;
     eyelids.push(lid);
+    // Sauber gebogene 3D-Augenbraue
+    const brow = mkPart(new THREE.TorusGeometry(0.018, 0.0042, 8, 12, Math.PI * 0.72), matHair, ex, 0.214, 0.093, headGrp);
+    brow.rotation.z = Math.PI * 0.14;
+    brow.scale.set(1.15, 0.55, 0.75);
+    brow.castShadow = false;
   });
 
-  // Optionale feine Brille (Gold-/Metallfassung)
+  // Feine 3D-Nase
+  const nose = mkPart(new THREE.ConeGeometry(0.014, 0.038, 10), matSkin, 0, 0.175, 0.103, headGrp);
+  nose.rotation.x = 0.28;
+  nose.scale.set(0.85, 1.0, 0.85);
+  mkPart(new THREE.SphereGeometry(0.012, 10, 8), matSkin, 0, 0.163, 0.108, headGrp).scale.set(1.05, 0.75, 0.85);
+
+  // 3D-Ohren
+  [-0.093, 0.093].forEach(ex => {
+    const ear = mkPart(new THREE.SphereGeometry(0.020, 10, 8), matSkin, ex, 0.184, -0.002, headGrp);
+    ear.scale.set(0.42, 1.15, 0.72);
+  });
+
+  // Dezenter freundlicher Mund (leicht gebogene Lippenlinie)
+  const smile = mkPart(new THREE.TorusGeometry(0.022, 0.0046, 8, 14, Math.PI * 0.72), matLip, 0, 0.148, 0.091, headGrp);
+  smile.rotation.z = Math.PI + Math.PI * 0.14;
+  smile.rotation.x = -0.18;
+  smile.scale.set(1.0, 0.58, 0.7);
+  smile.castShadow = false;
+
+  // ==================== KLASSISCHER BAYERISCHER SCHNAUZER (3D-SCHNURRBART) ====================
+  if (hasMustache) {
+    const stacheGrp = new THREE.Group();
+    stacheGrp.position.set(0, 0.153, 0.104);
+    headGrp.add(stacheGrp);
+    // Zwei kräftige, sanft geschwungene Schnauzer-Flügel (nach außen leicht abfallend)
+    [-1, 1].forEach(side => {
+      const wing = new THREE.Group();
+      wing.position.set(side * 0.004, 0, 0);
+      stacheGrp.add(wing);
+      // Innerer voller Ansatz unter der Nase
+      const baseM = mkPart(new THREE.SphereGeometry(0.016, 12, 10), matHair, side * 0.014, 0.002, 0.002, wing);
+      baseM.scale.set(1.35, 0.78, 0.75);
+      // Mittlerer Bogen des Schnauzers
+      const midM = mkPart(new THREE.SphereGeometry(0.015, 12, 10), matHair, side * 0.032, -0.004, -0.004, wing);
+      midM.scale.set(1.35, 0.68, 0.70);
+      midM.rotation.z = -side * 0.34;
+      midM.rotation.y = -side * 0.28;
+      // Auslaufende Schnauzer-Spitze an den Mundwinkeln
+      const tipM = mkPart(new THREE.ConeGeometry(0.010, 0.026, 10), matHair, side * 0.047, -0.013, -0.013, wing);
+      tipM.rotation.z = side * 2.28;
+      tipM.rotation.y = -side * 0.45;
+    });
+  }
+
+  // Optionale dezente Brille
   if (glasses) {
-    const matFrame = new THREE.MeshStandardMaterial({ color: '#786248', roughness: 0.3, metalness: 0.75 });
-    const matLens = new THREE.MeshStandardMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.24, roughness: 0.08, metalness: 0.15, side: THREE.DoubleSide });
-    [-0.036, 0.036].forEach(gx => {
-      mkPart(new THREE.TorusGeometry(0.022, 0.0028, 8, 18), matFrame, gx, 0.197, 0.106, headGrp);
-      const lens = mkPart(new THREE.CircleGeometry(0.020, 16), matLens, gx, 0.197, 0.106, headGrp);
+    const matFrame = new THREE.MeshStandardMaterial({ color: '#6b5740', roughness: 0.32, metalness: 0.72 });
+    const matLens = new THREE.MeshStandardMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.20, roughness: 0.08, side: THREE.DoubleSide });
+    [-0.034, 0.034].forEach(gx => {
+      mkPart(new THREE.TorusGeometry(0.021, 0.0026, 8, 18), matFrame, gx, 0.197, 0.105, headGrp);
+      const lens = mkPart(new THREE.CircleGeometry(0.019, 16), matLens, gx, 0.197, 0.105, headGrp);
       lens.castShadow = false;
-      // Brillenbügel Richtung Ohren
-      const temple = mkPart(new THREE.CylinderGeometry(0.002, 0.002, 0.105, 6), matFrame, gx * 2.55, 0.197, 0.056, headGrp);
+      const temple = mkPart(new THREE.CylinderGeometry(0.0018, 0.0018, 0.105, 6), matFrame, gx * 2.65, 0.197, 0.055, headGrp);
       temple.rotation.x = Math.PI / 2;
     });
-    // Nasensteg
-    mkPart(new THREE.BoxGeometry(0.026, 0.003, 0.003), matFrame, 0, 0.200, 0.108, headGrp);
+    mkPart(new THREE.BoxGeometry(0.024, 0.0028, 0.0028), matFrame, 0, 0.200, 0.107, headGrp);
   }
 
-  // Realistische Frisuren (mehrschichtig & individuell)
-  // Basishaube über Oberkopf & Hinterkopf
-  const hairCap = mkPart(new THREE.SphereGeometry(0.114, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), matHair, 0, 0.195, -0.002, headGrp);
-  hairCap.scale.set(0.95, 1.12, 1.02);
-  hairCap.rotation.x = -0.18;
-  // Hinterkopf-Fülle
-  const hairBack = mkPart(new THREE.SphereGeometry(0.104, 16, 14), matHair, 0, 0.168, -0.038, headGrp);
-  hairBack.scale.set(0.96, 1.05, 0.88);
+  // ==================== SAUBERE, ENG ANLIEGENDE FRISUREN ====================
+  // Basishaube passgenau auf die Kopfform abgestimmt
+  const hairCap = mkPart(new THREE.SphereGeometry(0.104, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.60), matHair, 0, 0.205, -0.002, headGrp);
+  hairCap.scale.set(0.96, 1.08, 1.06);
+  hairCap.rotation.x = -0.22;
 
   if (hairStyle === 'bob') {
-    // Weicher schulter-/kinnlanger Bob mit Seitenscheitel & Pony
-    [-0.088, 0.088].forEach(hx => {
-      const sideLock = mkPart(new THREE.SphereGeometry(0.046, 14, 12), matHair, hx, 0.140, -0.005, headGrp);
-      sideLock.scale.set(0.62, 1.85, 1.18);
-    });
-    const backBob = mkPart(new THREE.CylinderGeometry(0.092, 0.104, 0.13, 16, 1, false, Math.PI * 0.22, Math.PI * 1.56), matHair, 0, 0.115, -0.020, headGrp);
-    backBob.scale.set(1.0, 1, 0.86);
-    // Seitlich gekämmter Pony
-    const bangs = mkPart(new THREE.SphereGeometry(0.068, 14, 10), matHair, 0.022, 0.258, 0.068, headGrp);
-    bangs.scale.set(1.38, 0.56, 0.68);
-    bangs.rotation.z = -0.22;
+    // Weicher, sauber anliegender Bob ohne abstehende Kugeln
+    const bobShell = mkPart(
+      new THREE.CylinderGeometry(0.094, 0.104, 0.135, 22, 1, false, Math.PI * 0.28, Math.PI * 1.44),
+      matHair, 0, 0.155, -0.008, headGrp
+    );
+    bobShell.scale.set(0.98, 1.0, 1.02);
+    // Sanfter Scheitel-Pony
+    const fringe = mkPart(new THREE.TorusGeometry(0.072, 0.022, 10, 18, Math.PI * 0.85), matHair, 0.008, 0.248, 0.032, headGrp);
+    fringe.rotation.x = Math.PI / 2 + 0.35;
+    fringe.rotation.z = 0.22;
+    fringe.scale.set(1.12, 0.85, 0.72);
   } else if (hairStyle === 'bun') {
-    // Gepflegter Dutt im Nacken + weiche Stirnpartie
-    const bun = mkPart(new THREE.SphereGeometry(0.052, 14, 12), matHair, 0, 0.195, -0.125, headGrp);
-    bun.scale.set(1.05, 0.92, 0.86);
-    const frontWave = mkPart(new THREE.SphereGeometry(0.065, 12, 10), matHair, -0.015, 0.262, 0.062, headGrp);
-    frontWave.scale.set(1.32, 0.52, 0.65);
+    // Glatt zurückgekämmtes Haar + gepflegter Nackendutt
+    const backCap = mkPart(new THREE.SphereGeometry(0.098, 18, 14), matHair, 0, 0.195, -0.024, headGrp);
+    backCap.scale.set(0.94, 1.02, 0.92);
+    const bun = mkPart(new THREE.SphereGeometry(0.044, 16, 12), matHair, 0, 0.188, -0.118, headGrp);
+    bun.scale.set(1.06, 0.94, 0.84);
   } else {
-    // Klassischer Kurzhaarschnitt mit Volumen oben & sauberen Schläfen
-    const topHair = mkPart(new THREE.SphereGeometry(0.088, 16, 12), matHair, 0.012, 0.278, 0.016, headGrp);
-    topHair.scale.set(1.12, 0.52, 1.06);
-    [-0.095, 0.095].forEach(sx => {
-      mkPart(new THREE.BoxGeometry(0.016, 0.058, 0.045), matHair, sx, 0.205, 0.012, headGrp);
-    });
+    // Gepflegter Kurzhaarschnitt (sauber anliegend)
+    const backShort = mkPart(new THREE.SphereGeometry(0.095, 18, 14), matHair, 0, 0.196, -0.022, headGrp);
+    backShort.scale.set(0.95, 0.98, 0.92);
+    const sideWave = mkPart(new THREE.SphereGeometry(0.076, 16, 12), matHair, 0.012, 0.268, 0.018, headGrp);
+    sideWave.scale.set(1.08, 0.44, 1.04);
   }
 
-  // Anatomische Arme mit Schulter-, Ellbogen- & Handgelenk + geformter Hand (Handfläche + Finger + Daumen)
+  // ==================== NAHTLOSE ARME & NATÜRLICH GEFORMTE HÄNDE ====================
   const upperArmGeo = makeAvatarLathe([
-    [0.038, -0.25], [0.041, -0.16], [0.046, -0.06], [0.048, 0.0], [0.036, 0.03]
-  ], 12);
+    [0.001, -0.255], [0.036, -0.245], [0.040, -0.15], [0.045, -0.05], [0.047, 0.0], [0.032, 0.035], [0.001, 0.045]
+  ], 14);
   const forearmGeo = makeAvatarLathe([
-    [0.026, -0.23], [0.031, -0.14], [0.038, -0.04], [0.037, 0.0]
-  ], 12);
+    [0.001, -0.235], [0.025, -0.225], [0.030, -0.14], [0.037, -0.04], [0.036, 0.0], [0.001, 0.015]
+  ], 14);
 
-  const shoulderX = female ? 0.195 : 0.212;
+  const shoulderX = female ? 0.172 : 0.186; // Sitzt nahtlos IN der Schulterbrücke!
   const buildArm = (sideSign) => {
     const shoulder = new THREE.Group();
-    shoulder.position.set(sideSign * shoulderX, 0.475, 0);
+    shoulder.position.set(sideSign * shoulderX, 0.468, 0);
     upperBody.add(shoulder);
-    // Deltoid-Schulterkappe
-    mkPart(new THREE.SphereGeometry(0.052, 12, 10), matShirt, 0, 0, 0, shoulder);
-    // Oberarm (Ärmel)
+    mkPart(new THREE.SphereGeometry(0.048, 12, 10), matShirt, 0, 0, 0, shoulder);
     mkPart(upperArmGeo, matShirt, 0, 0, 0, shoulder);
     if (rolledSleeves) {
-      // Hochgekrempelter Ärmel-Umschlag am Ellbogen
-      mkPart(new THREE.TorusGeometry(0.040, 0.011, 8, 14), matShirt, 0, -0.235, 0, shoulder).rotation.x = Math.PI / 2;
+      mkPart(new THREE.TorusGeometry(0.039, 0.010, 8, 14), matShirt, 0, -0.228, 0, shoulder).rotation.x = Math.PI / 2;
     }
 
     const elbow = new THREE.Group();
-    elbow.position.set(0, -0.25, 0);
+    elbow.position.set(0, -0.245, 0);
     shoulder.add(elbow);
     const forearmMat = rolledSleeves ? matSkin : matShirt;
-    mkPart(new THREE.SphereGeometry(0.037, 10, 8), forearmMat, 0, 0, 0, elbow);
+    mkPart(new THREE.SphereGeometry(0.036, 10, 8), forearmMat, 0, 0, 0, elbow);
     mkPart(forearmGeo, forearmMat, 0, 0, 0, elbow);
     if (!rolledSleeves) {
-      // Ärmelbündchen am Handgelenk
-      mkPart(new THREE.CylinderGeometry(0.031, 0.030, 0.026, 12), matShirt, 0, -0.215, 0, elbow);
+      mkPart(new THREE.CylinderGeometry(0.029, 0.028, 0.024, 12), matShirt, 0, -0.212, 0, elbow);
     }
 
-    // Geformte Hand (Handfläche + Finger + Daumen)
+    // Weich abgerundete Hand (kein Minecraft-Würfel!)
     const handGrp = new THREE.Group();
-    handGrp.position.set(0, -0.24, 0);
+    handGrp.position.set(0, -0.232, 0);
     elbow.add(handGrp);
-    mkPart(new THREE.BoxGeometry(0.052, 0.068, 0.024), matSkin, 0, -0.028, 0, handGrp);
-    // Leicht gebeugte Finger
-    const fingers = mkPart(new THREE.BoxGeometry(0.048, 0.048, 0.020), matSkin, 0, -0.072, 0.012, handGrp);
-    fingers.rotation.x = -0.35;
-    // Abgespreizter Daumen
-    const thumb = mkPart(new THREE.CylinderGeometry(0.009, 0.010, 0.042, 8), matSkin, -sideSign * 0.028, -0.032, 0.014, handGrp);
-    thumb.rotation.z = sideSign * 0.55;
+    mkPart(new THREE.SphereGeometry(0.032, 12, 10), matSkin, 0, -0.028, 0, handGrp).scale.set(0.82, 1.15, 0.52);
+    const fingers = mkPart(new THREE.SphereGeometry(0.026, 10, 8), matSkin, 0, -0.064, 0.010, handGrp);
+    fingers.scale.set(0.86, 1.05, 0.44);
+    fingers.rotation.x = -0.38;
+    const thumb = mkPart(new THREE.CylinderGeometry(0.008, 0.009, 0.038, 8), matSkin, -sideSign * 0.024, -0.028, 0.012, handGrp);
+    thumb.rotation.z = sideSign * 0.52;
     thumb.rotation.x = -0.35;
 
     return { shoulder, elbow, hand: handGrp };
@@ -2486,12 +2514,11 @@ function createAvatar3D(opts = {}) {
   const leftArm = buildArm(-1);
   const rightArm = buildArm(1);
 
-  // Hilfsfunktion für natürliches Blinzeln
   const updateBlink = (t, seed = 0) => {
     const period = 4.2 + (seed % 1.3);
     const ph = (t + seed * 1.7) % period;
-    const blink = ph < 0.16 ? Math.sin((ph / 0.16) * Math.PI) : 0;
-    const sy = 0.06 + blink * 0.92;
+    const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
+    const sy = 0.12 + blink * 1.05;
     eyelids[0].scale.y = sy;
     eyelids[1].scale.y = sy;
   };
@@ -2541,7 +2568,7 @@ function build3DAvatars(room, objects, rw, rd, warm) {
   const matDrop = new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.55, depthWrite: false });
 
   if (room.id === 'kueche') {
-    // 1. Avatar: 🍳 Kochen an der Kochinsel oder Küchenzeile (mit Kochschürze, Kochtopf & Holzlöffel)
+    // 1. Avatar: 🍳 Kochen an der Kochinsel oder Küchenzeile (mit Kochschürze, Topf & Holzlöffel)
     const insel = objects.find(o => o.type === 'insel');
     const zeile = objects.filter(o => o.type === 'zeile_top').sort((a, b) => (b.w * b.d) - (a.w * a.d))[0];
     const cookTarget = insel || zeile;
@@ -2550,17 +2577,17 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       let ax, az, potX, potZ;
       if (insel) {
         ax = c.x;
-        az = c.z - c.d / 2 - 0.35;
+        az = c.z - c.d / 2 - 0.34;
         potX = c.x + 0.14;
         potZ = c.z - 0.05;
       } else if (cookTarget.w >= cookTarget.d) {
         ax = c.x + 0.25;
-        az = c.z + c.d / 2 + 0.35;
+        az = c.z + c.d / 2 + 0.34;
         potX = ax + 0.06;
         potZ = c.z;
       } else {
         const onRight = (cookTarget.x + cookTarget.w) > room.w - 30;
-        ax = onRight ? (c.x - c.w / 2 - 0.35) : (c.x + c.w / 2 + 0.35);
+        ax = onRight ? (c.x - c.w / 2 - 0.34) : (c.x + c.w / 2 + 0.34);
         az = c.z + 0.20;
         potX = c.x;
         potZ = az;
@@ -2572,7 +2599,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         pantsColor: '#2c3038',
         hairColor: '#543828',
         skinColor: '#f0c4a5',
-        eyeColor: '#4e6e58',
         hairStyle: 'bun',
         hasApron: true,
         apronColor: '#e9e2d6',
@@ -2582,7 +2608,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       });
       placeAvatar(avCook, ax, az, potX, potZ);
 
-      // Detaillierter Edelstahl-Kochtopf mit Griffen & Inhalt
       const potGrp = new THREE.Group();
       potGrp.position.set(potX, c.h + 0.016, potZ);
       const potBody = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.106, 0.115, 20), matPot);
@@ -2600,7 +2625,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       });
       avatarsGroup3D.add(potGrp);
 
-      // Feiner aufsteigender Dampf
       const steamPuffs = [];
       for (let i = 0; i < 4; i++) {
         const puff = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), matSteam);
@@ -2609,7 +2633,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         steamPuffs.push(puff);
       }
 
-      // Echter Holzlöffel (Stiel + Laffe) in der rechten Hand
       const spoonGrp = new THREE.Group();
       spoonGrp.position.set(0, -0.04, 0.03);
       spoonGrp.rotation.x = 0.95;
@@ -2625,15 +2648,13 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         avCook.updateBlink(t, 0.4);
         avCook.upperBody.rotation.x = 0.06 + Math.sin(t * 1.3) * 0.022;
         avCook.upperBody.rotation.y = Math.sin(t * 0.7) * 0.04;
-        avCook.headGrp.rotation.x = 0.20 + Math.sin(t * 1.0) * 0.035;
+        avCook.headGrp.rotation.x = 0.18 + Math.sin(t * 1.0) * 0.035;
         avCook.headGrp.rotation.y = Math.sin(t * 0.55) * 0.14 + Math.sin(t * 1.2) * 0.04;
-        // Organische Rührbewegung rechts
         avCook.rightArm.shoulder.rotation.x = -0.66 + Math.sin(t * 2.8) * 0.10;
-        avCook.rightArm.shoulder.rotation.z = -0.12 + Math.cos(t * 2.8) * 0.07;
-        avCook.rightArm.elbow.rotation.x = -0.82 + Math.cos(t * 2.8) * 0.10;
-        // Linke Hand ruhig am Topfgriff / der Arbeitsplatte
-        avCook.leftArm.shoulder.rotation.x = -0.54 + Math.sin(t * 1.3) * 0.025;
-        avCook.leftArm.elbow.rotation.x = -0.64;
+        avCook.rightArm.shoulder.rotation.z = -0.10 + Math.cos(t * 2.8) * 0.06;
+        avCook.rightArm.elbow.rotation.x = -0.80 + Math.cos(t * 2.8) * 0.09;
+        avCook.leftArm.shoulder.rotation.x = -0.52 + Math.sin(t * 1.3) * 0.025;
+        avCook.leftArm.elbow.rotation.x = -0.62;
         steamPuffs.forEach((p, idx) => {
           const phase = (t * 0.48 + idx / 4) % 1;
           p.position.y = c.h + 0.14 + phase * 0.38;
@@ -2644,7 +2665,7 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       });
     }
 
-    // 2. Avatar: ☕ Gemütlich Kaffee trinken am Esstisch / auf der Eckbank (mit Strickjacke, Brille & Porzellantasse)
+    // 2. Avatar: ☕ Gemütlich Kaffee trinken am Esstisch / auf der Eckbank – MIT KLASSISCHEM SCHNAUZER!
     const table = objects.find(o => o.type === 'esstisch');
     const benches = objects.filter(o => o.type === 'eckbank');
     if (table) {
@@ -2653,8 +2674,11 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       if (benches.length) {
         const mainBench = [...benches].sort((a, b) => Math.max(b.w, b.d) - Math.max(a.w, a.d))[0];
         const bc = objC(mainBench);
-        sx = bc.x;
-        sz = bc.z;
+        // Leicht nach vorn auf die Sitzfläche Richtung Tisch rücken
+        const toTX = tc.x - bc.x, toTZ = tc.z - bc.z;
+        const tLen = Math.hypot(toTX, toTZ) || 1;
+        sx = bc.x + (toTX / tLen) * 0.06;
+        sz = bc.z + (toTZ / tLen) * 0.06;
       } else {
         const alongX = table.w >= table.d;
         if (alongX) {
@@ -2672,23 +2696,22 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         }
       }
       const avDine = createAvatar3D({
-        idKey: 'dine',
-        shirtColor: '#b96952',
-        innerShirtColor: '#f5f0e8',
+        idKey: 'dine_schnauzer',
+        shirtColor: '#3f5a4a',
+        innerShirtColor: '#f5f2ea',
         pantsColor: '#3f3f46',
-        hairColor: '#c2c5cc',
-        skinColor: '#f1c7aa',
-        eyeColor: '#4b6b8a',
-        hairStyle: 'bob',
+        hairColor: '#7a7d85',
+        skinColor: '#efc3a4',
+        hairStyle: 'short',
         cardigan: true,
         glasses: true,
-        female: true,
+        hasMustache: true,
+        female: false,
         seated: true,
-        scale: 0.95
+        scale: 1.0
       });
       const placedDine = placeAvatar(avDine, sx, sz, tc.x, tc.z);
 
-      // Untertasse auf dem Esstisch direkt vor dem Sitzplatz
       const dirToTableX = tc.x - placedDine.x;
       const dirToTableZ = tc.z - placedDine.z;
       const dLen = Math.hypot(dirToTableX, dirToTableZ) || 1;
@@ -2699,7 +2722,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       saucer.castShadow = true;
       avatarsGroup3D.add(saucer);
 
-      // Porzellantasse mit Henkel in der rechten Hand
       const cupGrp = new THREE.Group();
       cupGrp.position.set(0, -0.04, 0.045);
       const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.030, 0.082, 16), matCup);
@@ -2720,16 +2742,16 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         const sip = cycle > 0.28 && cycle < 0.62 ? Math.sin(((cycle - 0.28) / 0.34) * Math.PI) : 0;
         avDine.upperBody.rotation.x = 0.03 + Math.sin(t * 1.0) * 0.018;
         avDine.headGrp.rotation.y = (Math.sin(t * 0.45) * 0.20 + Math.sin(t * 0.95) * 0.06) * (1 - sip);
-        avDine.headGrp.rotation.x = 0.08 - sip * 0.14;
-        avDine.rightArm.shoulder.rotation.x = -0.56 - sip * 0.54;
-        avDine.rightArm.shoulder.rotation.z = 0.05 + sip * 0.12;
-        avDine.rightArm.elbow.rotation.x = -0.70 - sip * 0.72;
+        avDine.headGrp.rotation.x = 0.07 - sip * 0.13;
+        avDine.rightArm.shoulder.rotation.x = -0.56 - sip * 0.52;
+        avDine.rightArm.shoulder.rotation.z = 0.05 + sip * 0.10;
+        avDine.rightArm.elbow.rotation.x = -0.68 - sip * 0.70;
         avDine.leftArm.shoulder.rotation.x = -0.44 + Math.sin(t * 0.8) * 0.02;
-        avDine.leftArm.elbow.rotation.x = -0.60;
+        avDine.leftArm.elbow.rotation.x = -0.58;
       });
     }
 
-    // 3. Avatar: 📖 Entspannen & Lesen auf dem Sofa (mit aufgeschlagenem Buch)
+    // 3. Avatar: 📖 Entspannen & Lesen auf dem Sofa (sauber auf der Sitzfläche)
     const sofa = objects.find(o => o.type === 'sofa');
     if (sofa) {
       const sc = objC(sofa);
@@ -2737,24 +2759,27 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       const onLeft = sofa.x < room.w / 2;
       const avSofa = createAvatar3D({
         idKey: 'sofa',
-        shirtColor: '#355078',
-        pantsColor: '#52493f',
-        hairColor: '#664d3b',
-        skinColor: '#edc09f',
-        eyeColor: '#526856',
-        hairStyle: 'short',
-        rolledSleeves: true,
+        shirtColor: '#b96952',
+        innerShirtColor: '#f5f0e8',
+        pantsColor: '#44403c',
+        hairColor: '#c2c5cc',
+        skinColor: '#f1c7aa',
+        hairStyle: 'bob',
+        cardigan: true,
+        female: true,
         seated: true,
-        scale: 1.0
+        scale: 0.96
       });
-      const fx = alongZ ? (onLeft ? sc.x + 1.5 : sc.x - 1.5) : sc.x;
-      const fz = alongZ ? sc.z : (sofa.y < room.d / 2 ? sc.z + 1.5 : sc.z - 1.5);
-      placeAvatar(avSofa, sc.x + (alongZ ? (onLeft ? 0.08 : -0.08) : 0), sc.z - 0.22, fx, fz);
+      // Genau vor der Rückenlehne auf dem Sitzkissen positionieren (kein Durchragen durch das Sofa!)
+      const seatX = sc.x + (alongZ ? (onLeft ? 0.16 : -0.16) : 0);
+      const seatZ = sc.z + (alongZ ? -0.18 : (sofa.y < room.d / 2 ? 0.16 : -0.16));
+      const fx = alongZ ? (onLeft ? seatX + 1.5 : seatX - 1.5) : seatX;
+      const fz = alongZ ? seatZ : (sofa.y < room.d / 2 ? seatZ + 1.5 : seatZ - 1.5);
+      placeAvatar(avSofa, seatX, seatZ, fx, fz);
 
-      // Aufgeschlagenes Buch mit angewinkelten Seitenhälften
       const bookGrp = new THREE.Group();
-      bookGrp.position.set(0, 0.27, 0.36);
-      bookGrp.rotation.x = -0.50;
+      bookGrp.position.set(0, 0.27, 0.34);
+      bookGrp.rotation.x = -0.48;
       const spine = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.19), matBook);
       bookGrp.add(spine);
       [-1, 1].forEach(side => {
@@ -2771,21 +2796,20 @@ function build3DAvatars(room, objects, rw, rd, warm) {
 
       avatarAnimators3D.push((t) => {
         avSofa.updateBlink(t, 3.1);
-        avSofa.upperBody.rotation.x = -0.09 + Math.sin(t * 0.85) * 0.018;
-        avSofa.headGrp.rotation.x = 0.26 + Math.sin(t * 0.45) * 0.05;
+        avSofa.upperBody.rotation.x = -0.07 + Math.sin(t * 0.85) * 0.018;
+        avSofa.headGrp.rotation.x = 0.24 + Math.sin(t * 0.45) * 0.05;
         avSofa.headGrp.rotation.y = Math.sin(t * 0.32) * 0.14;
-        avSofa.leftArm.shoulder.rotation.x = -0.60;
-        avSofa.leftArm.shoulder.rotation.z = 0.14;
-        avSofa.leftArm.elbow.rotation.x = -0.82;
+        avSofa.leftArm.shoulder.rotation.x = -0.58;
+        avSofa.leftArm.shoulder.rotation.z = 0.12;
+        avSofa.leftArm.elbow.rotation.x = -0.80;
         const pageTurn = Math.max(0, Math.sin(t * 0.85) - 0.80) * 3.4;
-        avSofa.rightArm.shoulder.rotation.x = -0.60 - pageTurn * 0.16;
-        avSofa.rightArm.shoulder.rotation.z = -0.14 - pageTurn * 0.10;
-        avSofa.rightArm.elbow.rotation.x = -0.82 - pageTurn * 0.24;
+        avSofa.rightArm.shoulder.rotation.x = -0.58 - pageTurn * 0.15;
+        avSofa.rightArm.shoulder.rotation.z = -0.12 - pageTurn * 0.09;
+        avSofa.rightArm.elbow.rotation.x = -0.80 - pageTurn * 0.22;
       });
     }
   } else {
     // BAD EG & BAD OG
-    // 1. Avatar: 🪥 Frischmachen / Hände waschen am Waschtisch vor dem Spiegel
     const vanity = objects.find(o => o.type === 'waschtisch' || o.type === 'doppelwaschtisch');
     if (vanity) {
       const vc = objC(vanity);
@@ -2793,39 +2817,37 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       const againstRight = (vanity.x + vanity.w) > room.w - 25;
       const againstBottom = (vanity.y + vanity.d) > room.d - 25;
       let ax = vc.x, az = vc.z;
-      if (againstLeft) ax = vc.x + vc.w / 2 + 0.35;
-      else if (againstRight) ax = vc.x - vc.w / 2 - 0.35;
-      else if (againstBottom) az = vc.z - vc.d / 2 - 0.35;
-      else az = vc.z + vc.d / 2 + 0.35;
+      if (againstLeft) ax = vc.x + vc.w / 2 + 0.34;
+      else if (againstRight) ax = vc.x - vc.w / 2 - 0.34;
+      else if (againstBottom) az = vc.z - vc.d / 2 - 0.34;
+      else az = vc.z + vc.d / 2 + 0.34;
 
       const avBath = createAvatar3D({
         idKey: 'bath_' + room.id,
-        shirtColor: '#5c7285',
+        shirtColor: '#4c657d',
         pantsColor: '#27303d',
-        hairColor: '#6d503d',
+        hairColor: '#5c4230',
         skinColor: '#f0c4a5',
-        eyeColor: '#4c6d7a',
         hairStyle: 'short',
         rolledSleeves: true,
-        scale: 0.97
+        scale: 0.98
       });
       placeAvatar(avBath, ax, az, vc.x, vc.z);
 
       avatarAnimators3D.push((t) => {
         avBath.updateBlink(t, 0.9);
-        avBath.upperBody.rotation.x = 0.08 + Math.sin(t * 1.4) * 0.025;
+        avBath.upperBody.rotation.x = 0.07 + Math.sin(t * 1.4) * 0.022;
         avBath.headGrp.rotation.y = Math.sin(t * 0.7) * 0.14;
-        avBath.headGrp.rotation.x = 0.06 + Math.sin(t * 1.4) * 0.05;
-        avBath.rightArm.shoulder.rotation.x = -0.66 + Math.sin(t * 3.4) * 0.09;
-        avBath.rightArm.shoulder.rotation.z = -0.10;
-        avBath.rightArm.elbow.rotation.x = -0.84 + Math.cos(t * 3.4) * 0.13;
-        avBath.leftArm.shoulder.rotation.x = -0.60 + Math.cos(t * 2.9) * 0.06;
-        avBath.leftArm.shoulder.rotation.z = 0.10;
-        avBath.leftArm.elbow.rotation.x = -0.78;
+        avBath.headGrp.rotation.x = 0.05 + Math.sin(t * 1.4) * 0.04;
+        avBath.rightArm.shoulder.rotation.x = -0.64 + Math.sin(t * 3.4) * 0.08;
+        avBath.rightArm.shoulder.rotation.z = -0.08;
+        avBath.rightArm.elbow.rotation.x = -0.82 + Math.cos(t * 3.4) * 0.12;
+        avBath.leftArm.shoulder.rotation.x = -0.58 + Math.cos(t * 2.9) * 0.05;
+        avBath.leftArm.shoulder.rotation.z = 0.08;
+        avBath.leftArm.elbow.rotation.x = -0.76;
       });
     }
 
-    // 2. Bad EG: 🧺 Wäsche am Waschturm (mit gefaltetem Handtuch & Wäschekorb)
     const wt = objects.find(o => o.type === 'waschturm');
     if (room.id === 'bad_eg' && wt) {
       const wc = objC(wt);
@@ -2838,7 +2860,6 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         pantsColor: '#374151',
         hairColor: '#c4c7ce',
         skinColor: '#f1c7aa',
-        eyeColor: '#567063',
         hairStyle: 'bob',
         cardigan: true,
         glasses: true,
@@ -2847,13 +2868,11 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       });
       placeAvatar(avLaundry, ax, az, wc.x, wc.z);
 
-      // Gefaltetes flauschiges Handtuch in den Händen
       const foldedTowel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.18), matTowelFold);
-      foldedTowel.position.set(0, 0.18, 0.30);
+      foldedTowel.position.set(0, 0.20, 0.29);
       foldedTowel.castShadow = true;
       avLaundry.upperBody.add(foldedTowel);
 
-      // Geflochtener Wäschekorb neben dem Waschturm
       const bskX = ax + (wt.x < room.w / 2 ? 0.18 : -0.18);
       const bskZ = az + 0.42;
       const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.135, 0.28, 16), matBasket);
@@ -2867,21 +2886,20 @@ function build3DAvatars(room, objects, rw, rd, warm) {
 
       avatarAnimators3D.push((t) => {
         avLaundry.updateBlink(t, 2.5);
-        const bend = 0.10 + Math.sin(t * 1.15) * 0.07;
+        const bend = 0.09 + Math.sin(t * 1.15) * 0.06;
         avLaundry.upperBody.rotation.x = bend;
-        avLaundry.headGrp.rotation.x = 0.16;
+        avLaundry.headGrp.rotation.x = 0.14;
         avLaundry.headGrp.rotation.y = Math.sin(t * 0.6) * 0.12;
-        avLaundry.leftArm.shoulder.rotation.x = -0.60 - bend * 0.6;
-        avLaundry.leftArm.shoulder.rotation.z = 0.14;
-        avLaundry.leftArm.elbow.rotation.x = -0.76;
-        avLaundry.rightArm.shoulder.rotation.x = -0.60 - bend * 0.6;
-        avLaundry.rightArm.shoulder.rotation.z = -0.14;
-        avLaundry.rightArm.elbow.rotation.x = -0.76;
-        foldedTowel.position.y = 0.22 + Math.sin(t * 1.15) * 0.03;
+        avLaundry.leftArm.shoulder.rotation.x = -0.58 - bend * 0.5;
+        avLaundry.leftArm.shoulder.rotation.z = 0.12;
+        avLaundry.leftArm.elbow.rotation.x = -0.74;
+        avLaundry.rightArm.shoulder.rotation.x = -0.58 - bend * 0.5;
+        avLaundry.rightArm.shoulder.rotation.z = -0.12;
+        avLaundry.rightArm.elbow.rotation.x = -0.74;
+        foldedTowel.position.y = 0.21 + Math.sin(t * 1.15) * 0.025;
       });
     }
 
-    // Animierte feine Regendusch-Tropfen in Duschen (für lebendigen „🚿 Blick in die Dusche“)
     const shower = objects.find(o => o.type === 'dusche' || o.type === 'dusche_eck');
     if (shower) {
       const sc = objC(shower);
