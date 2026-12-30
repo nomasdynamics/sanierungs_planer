@@ -44,11 +44,11 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
   - Bad EG & OG: Halbhohe Duschwand (inkl. Ablage) und WC-Vorwandkasten (inkl. Ablage & 2-Tasten-Drückerplatte) immer in **reinem Weiß (`#ffffff`)** – auch im Modus *„Warm mit Eiche“*.
   - Bad EG (UG): Falls eine Dusche eine Trennwand (`halbhohe_mauer`) hat, verläuft sie immer **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
   - Bad EG (UG): Alle Standard-Varianten ohne Badewanne (V1, V2, V3, V5, V6) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
-  - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard und **keine Barhocker** an Küchen- oder Halbinseln (in keiner Variante, 2D & 3D); ohne Wanddurchbruch muss die **innere Trennwand-Tür** (`splitDoor`) in 2D verschieb-/skalierbar und in 3D synchronisiert sein.
+  - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard, **keine Barhocker** an Küchen- oder Halbinseln und **kein Kaminofen** (in keiner Variante, 2D & 3D); ohne Wanddurchbruch muss die **innere Trennwand-Tür** (`splitDoor`) in 2D verschieb-/skalierbar und in 3D synchronisiert sein.
   - Elektro: **Kein LAN / Cat7** (keine Netzwerkdosen im Katalog, in Varianten oder in der TGA-Legende).
   - Bad OG: Genau **5 Varianten** (nur **2 mit Dusche**, **3 ohne Dusche**); in jeder Variante sitzt das **WC an der oberen Wand (rechts vom linken Nord-Fenster)** und der **Waschtisch gegenüber an der unteren Wand**.
   - 3D-Tageslicht-Ausrichtung: **Wohnküche** oberes Fenster = **Süden** (3 Seitenfenster rechts = Westen), **Bad EG** oberes Fenster = **Norden**, **Bad OG** linkes Fenster = **Norden** (oben/WC = Osten, unten/Waschtisch = Westen, rechts/Tür = Süden); Sonnenlicht darf **nur durch die realen Fensteröffnungen** und **niemals durch die Decke, Innentüren oder ausgeblendete Cutaway-Wände** einfallen.
   - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
   - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.
-  - Kostenkalkulation: Lose Möbel (`sofa`, `esstisch`, `eckbank`, `couchtisch`, `lowboard`, `sitzbank`), `kaminofen` sowie Leuchten/Accessoires bleiben in 2D/3D sichtbar, fließen aber nicht in die Renovierungskosten ein.
+  - Kostenkalkulation: Lose Möbel (`sofa`, `esstisch`, `eckbank`, `couchtisch`, `lowboard`, `sitzbank`) sowie Leuchten/Accessoires bleiben in 2D/3D sichtbar, fließen aber nicht in die Renovierungskosten ein.
 - **Saubere Git-Commits:** Nach abgeschlossenen Änderungen Syntax prüfen (`node --check js/*.js`), das Pflichtenheft mitaktualisieren und sauber committen.

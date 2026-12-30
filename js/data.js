@@ -89,7 +89,7 @@ const LAYERS = [
 
 // Einrichtung & Zubehör, die im 2D/3D-Plan sichtbar bleiben, aber nicht in die Renovierungs-Kalkulation einfließen
 const NON_RENOVATION_TYPES = new Set([
-  'eckbank', 'esstisch', 'sofa', 'couchtisch', 'lowboard', 'kaminofen', 'sitzbank'
+  'eckbank', 'esstisch', 'sofa', 'couchtisch', 'lowboard', 'sitzbank'
 ]);
 
 const CATALOG = [
@@ -102,7 +102,6 @@ const CATALOG = [
   { type: 'sofa', cat: 'moebel', name: 'Sofa 3-Sitzer', w: 95, d: 210, h: 82, cost: 0, trade: 'schreiner', nonRenovation: true },
   { type: 'couchtisch', cat: 'moebel', name: 'Couchtisch rund', w: 85, d: 85, h: 42, cost: 0, trade: 'schreiner', nonRenovation: true },
   { type: 'lowboard', cat: 'moebel', name: 'Lowboard / Sideboard', w: 160, d: 45, h: 48, cost: 0, trade: 'schreiner', nonRenovation: true },
-  { type: 'kaminofen', cat: 'moebel', name: 'Kaminofen', w: 55, d: 55, h: 115, cost: 0, trade: 'rohbau', nonRenovation: true },
   { type: 'einbauschrank', cat: 'moebel', name: 'Einbauschrank deckenhoch', w: 85, d: 55, h: 220, cost: 1650, trade: 'schreiner' },
   { type: 'hauswirtschaft', cat: 'moebel', name: 'Hauswirtschaftsschrank (WM/TR)', w: 120, d: 65, h: 220, cost: 1950, trade: 'schreiner' },
   { type: 'waschturm', cat: 'moebel', name: 'Waschturm (WM + Trockner)', w: 65, d: 65, h: 175, cost: 1250, trade: 'schreiner' },
@@ -160,14 +159,13 @@ function getDefaultVariants() {
         bullets: [
           '120–125 cm breite Durchgänge rund um die Kochinsel – voll rollator- und rollstuhltauglich.',
           'Ergonomische Hochschränke (Backofen/Kühlschrank auf Griffhöhe) fernab von Fenstern & Eingangstür.',
-          'Spüle am Nordfenster für optimales Tageslicht; Kaminofen sicher am Durchbruch-Pfeiler im Wohnbereich.'
+          'Spüle am Nordfenster für optimales Tageslicht; offener, barrierefreier Übergang in den Wohnbereich.'
         ],
         objects: [
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
           mkObj('hochschrank', 5, 70, { w: 60, d: 240, name: 'Hochschrankwand (BO/KS auf Griffhöhe)' }),
           mkObj('insel', 190, 185, { w: 190, d: 90, name: 'Kochinsel' }),
           mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche (1,80 m)' }),
-          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 180, d: 45, name: 'Sideboard Süd' }),
@@ -192,7 +190,6 @@ function getDefaultVariants() {
           mkObj('eckbank', 195, 205, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
           mkObj('eckbank', 340, 205, { w: 55, d: 210, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('esstisch', 195, 270, { w: 135, d: 130, name: 'Esstisch Eiche' }),
-          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
@@ -241,7 +238,6 @@ function getDefaultVariants() {
           mkObj('eckbank', 340, 350, { w: 55, d: 180, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('eckbank', 205, 475, { w: 135, d: 55, rot: 180, name: 'L-Eckbank (Schenkel Süd)' }),
           mkObj('esstisch', 205, 365, { w: 125, d: 100, name: 'Esstisch Eiche' }),
-          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
@@ -296,10 +292,10 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v7',
-        name: 'V7: Große Koch- & Vorbereitungsinsel + Kamin-Lounge',
+        name: 'V7: Große Koch- & Vorbereitungsinsel + Wohn-Lounge',
         breakthrough: true,
         bullets: [
-          'Große 2,00 m Kochinsel als zentraler Treffpunkt mit freiem Blick in den Wohn- und Kaminbereich.',
+          'Große 2,00 m Kochinsel als zentraler Treffpunkt mit freiem Blick in den offenen Wohnbereich.',
           'Hochschrankwand an der fensterlosen Westwand – alle 5 Fenster bleiben komplett unverbaut.',
           'Rundum breite Laufwege (≥ 115 cm) und komplett freier Türschwenkbereich.'
         ],
@@ -308,7 +304,6 @@ function getDefaultVariants() {
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Abstellzeile Nord (unterm Fenster)' }),
           mkObj('insel', 175, 185, { w: 200, d: 100, name: 'Große Koch- & Vorbereitungsinsel' }),
           mkObj('esstisch', 155, 375, { w: 190, d: 95, name: 'Esstisch Eiche' }),
-          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
@@ -319,12 +314,12 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v8',
-        name: 'V8: Kochinsel, große L-Eckbank & Kamin-Stube',
+        name: 'V8: Kochinsel, große L-Eckbank & Wohnstube',
         breakthrough: true,
         bullets: [
-          'Vereint moderne Kochinsel mit bayerischer L-Eckbank und offener Kamin-Wohnstube.',
+          'Vereint moderne Kochinsel mit bayerischer L-Eckbank und offener Wohnstube.',
           'Eingangsbereich (Westtür) und Durchbruch komplett hindernisfrei für sicheres Gehen im Alter.',
-          'Klare Zonen-Gliederung: Kochen (Nord), geselliges Essen (Mitte) und Entspannen am Kamin (Süd).'
+          'Klare Zonen-Gliederung: Kochen (Nord), geselliges Essen (Mitte) und Entspannen im Wohnbereich (Süd).'
         ],
         objects: [
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
@@ -333,7 +328,6 @@ function getDefaultVariants() {
           mkObj('eckbank', 195, 320, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
           mkObj('eckbank', 340, 320, { w: 55, d: 205, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('esstisch', 195, 385, { w: 135, d: 125, name: 'Großer Esstisch Eiche' }),
-          mkObj('kaminofen', 15, 580, { name: 'Kaminofen (am Pfeiler)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45, name: 'Sideboard Süd' }),
@@ -601,12 +595,12 @@ const TRADE_DEFINITIONS = [
     laborShare: 0.90,
     baseItems: [
       { id: 'fp_statik', desc: 'Statik & Tragwerksplanung: Berechnung Wanddurchbruch Wohnküche (HEB-Stahlträger, Auflagerpressung), Prüfung 4× Kernbohrung Betondecke Bad EG sowie Tragfähigkeitsnachweis Holzbalkendecke Bad OG (Nass- vs. Trockenestrich, Lasten Dusche/Waschturm)', cost: 1850 },
-      { id: 'fp_bauphysik', desc: 'Bauphysik, GEG-Nachweis & Lüftungskonzept nach DIN 1946-6 (alle 3 Räume): Taupunkt-/Wärmebrückenprüfung (Sockel EG, Laibungen, Holzbalkenköpfe OG, Kellerdeckendämmung), Dampfbremsenkonzept & Feuchteschutz-Lüftungskonzept für Wohnküche/Nebenraum EG, Bad EG & Bad OG inkl. Abstimmung Kaminofen/Abluft', cost: 1150 }
+      { id: 'fp_bauphysik', desc: 'Bauphysik, GEG-Nachweis & Lüftungskonzept nach DIN 1946-6 (alle 3 Räume): Taupunkt-/Wärmebrückenprüfung (Sockel EG, Laibungen, Holzbalkenköpfe OG, Kellerdeckendämmung), Dampfbremsenkonzept & Feuchteschutz-Lüftungskonzept für Wohnküche/Nebenraum EG, Bad EG & Bad OG', cost: 1150 }
     ],
     checklist: [
       'Statischen Nachweis für Wanddurchbruch (HEB-Träger, Auflagerlängen/-polster) & 4 Kernbohrungen (Bewehrungslage Bad EG) VOR Abbruch schriftlich freigeben lassen',
       'Tragfähigkeit & Durchbiegung der Holzbalkendecke im Bad OG statisch prüfen (ggf. leichten Trockenestrich/Entkopplungsplatte statt schwerem Nassestrich festlegen)',
-      'Lüftungskonzept nach DIN 1946-6 für alle 3 Räume erstellen (Wohnküche & Nebenraum EG, Bad EG, Bad OG: feuchtegesteuerte Abluft + definierte Nachströmung/WRG + Abstimmung Kaminofen & Muldenlüfter mit Bezirksschornsteinfeger)',
+      'Lüftungskonzept nach DIN 1946-6 für alle 3 Räume erstellen (Wohnküche & Nebenraum EG, Bad EG, Bad OG: feuchtegesteuerte Abluft + definierte Nachströmung/WRG + Abstimmung Muldenlüfter)',
       'Bauphysik & Wärmebrücken im Altbau prüfen: kapillarbrechender Bodenaufbau EG (DIN 18533 / GEG), Kellerdeckendämmung (U ≤ 0,30 W/(m²·K) inkl. Flankendämmung), Sockel-/Fensterlaibungs-Details sowie feuchtevariable Dampfbremse an der Holzbalkendecke OG',
       'Schallschutz-Details festlegen (Trittschall-Entkopplung Bad OG, Randdämmstreifen Estrich, schallentkoppelte Vorwand- & Abwasserbefestigungen)'
     ],
@@ -684,7 +678,7 @@ const TRADE_DEFINITIONS = [
       'Schutzbereiche nach VDE 0100-701 in beiden Bädern strikt einhalten (Schutzart IP44/IPX4)',
       'Separate Absicherung für Induktionskochfeld (3×16A / 400V), Backofen, Geschirrspüler, WM & Trockner',
       'Stromanschluss (230V) in der WC-Vorwand für späteres Dusch-WC vorsorglich vorsehen',
-      'Steuerleitung für feuchtegesteuerte Badlüfter (Nachlauf/Feuchtesensor) sowie ggf. Fensterkontaktschalter/Unterdruckwächter (Kaminofen + Abluft nach FeuV) berücksichtigen',
+      'Steuerleitung für feuchtegesteuerte Badlüfter (Nachlauf/Feuchtesensor) & ggf. dezentrale Wohnraumlüftung vorsehen',
       'Messprotokoll nach DIN VDE 0100-600 (Erstprüfung) bei Fertigstellung aushändigen lassen'
     ],
     defects: [
@@ -774,7 +768,7 @@ function getDefaultRisks() {
   return [
     { id: 'r0', trade: 'schadstoff', title: 'Schadstofffund vor Rückbau (Asbest im Fliesenkleber, PAK oder alte KMF)', desc: 'Falls die Schadstoffuntersuchung belastete Baustoffe ergibt, wird eine Fachsanierung & Sondermüll-Entsorgung nach TRGS 519/521 erforderlich.', prob: 35, cost: 3200, status: 'offen' },
     { id: 'r_statik', trade: 'fachplanung', title: 'Statik-Auflagen Holzbalkendecke Bad OG oder Fundament-Unterfangung EG', desc: 'Statik-Prüfung erfordert ggf. leichten Trockenestrich, Balkenverstärkung im OG oder zusätzliche Fundament-Unterfangung im EG.', prob: 35, cost: 2600, status: 'offen' },
-    { id: 'r_lueftung', trade: 'fachplanung', title: 'Zusätzliche Lüftungstechnik / Unterdruckwächter (DIN 1946-6 & Kaminofen)', desc: 'Bei gleichzeitigem Betrieb von Kaminofen und Abluft-Dunstabzug/Badlüftung fordert der Schornsteinfeger ggf. Unterdruckwächter oder Umluft-Umbau.', prob: 40, cost: 1100, status: 'offen' },
+    { id: 'r_lueftung', trade: 'fachplanung', title: 'Zusätzliche Lüftungstechnik / Wärmerückgewinnung (DIN 1946-6)', desc: 'Falls das Lüftungskonzept über reine Bad-Abluft hinaus dezentrale WRG-Geräte oder zusätzliche Nachströmöffnungen in der Wohnküche fordert.', prob: 35, cost: 1100, status: 'offen' },
     { id: 'r1', trade: 'rohbau', title: 'Feuchte / mangelnde Fundamenttiefe im Küchen-Altboden', desc: 'Beim Auskoffern zeigt sich ggf. Bedarf an Unterfangung oder tieferer Schotterschicht.', prob: 40, cost: 2800, status: 'offen' },
     { id: 'r2', trade: 'rohbau', title: 'Aufwendigere Stahlträger-Auflager am Wanddurchbruch', desc: 'Mauerwerk an den Auflagern muss evtl. mit Betonpolstern verstärkt werden.', prob: 35, cost: 1600, status: 'offen' },
     { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
@@ -1126,6 +1120,30 @@ function loadState() {
         }
       }
       merged._abdichtLueftKellerMigV11 = true;
+    }
+    // Einmaliges Update: Kaminofen aus allen Varianten entfernen & Bezeichnungen bereinigen
+    if (!merged._noKaminofenMigV12) {
+      ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+        (merged.variants[rid] || []).forEach(v => {
+          v.objects = (v.objects || []).filter(o => o.type !== 'kaminofen');
+          if (v.id === 'k_v1' || v.id === 'k_v7' || v.id === 'k_v8') {
+            const defV = defVars.kueche.find(dv => dv.id === v.id);
+            if (defV) {
+              if (typeof v.name === 'string' && /kamin/i.test(v.name)) v.name = defV.name;
+              if (Array.isArray(v.bullets) && v.bullets.some(b => /kamin/i.test(b))) v.bullets = [...defV.bullets];
+            }
+          }
+        });
+      });
+      if (Array.isArray(merged.risks)) {
+        const rl = merged.risks.find(r => r.id === 'r_lueftung');
+        const defRl = getDefaultRisks().find(r => r.id === 'r_lueftung');
+        if (rl && defRl && /kaminofen/i.test(rl.title || '')) {
+          rl.title = defRl.title;
+          rl.desc = defRl.desc;
+        }
+      }
+      merged._noKaminofenMigV12 = true;
     }
     return merged;
   } catch (e) {

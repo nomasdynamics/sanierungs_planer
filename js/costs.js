@@ -372,7 +372,7 @@ function buildPrintableMarkup() {
           </tr>
         </tbody>
       </table>
-      <div style="font-size:10px;color:#71717a;">Hinweis: Reine Renovierungs- &amp; Ausbauleistungen ohne lose Möbel, Kaminofen, Leuchten &amp; Accessoires.</div>
+      <div style="font-size:10px;color:#71717a;">Hinweis: Reine Renovierungs- &amp; Ausbauleistungen ohne lose Möbel, Leuchten &amp; Accessoires.</div>
     </div>
   `;
 }
