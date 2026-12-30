@@ -413,13 +413,30 @@ function sync3DControlButtons() {
   const avChk = document.getElementById('toggle-avatars-3d');
   if (avChk) avChk.checked = state.showAvatars !== false;
 
+  const isKueche = state.activeRoom === 'kueche';
+  const curVar = typeof getActiveVariant === 'function' ? getActiveVariant() : null;
+  const curObjs = (curVar && Array.isArray(curVar.objects)) ? curVar.objects : [];
+  const hasShower = curObjs.some(o => o.type === 'dusche' || o.type === 'dusche_eck');
+  const camVisibility = {
+    door: true,
+    dining: isKueche,
+    cooking: isKueche,
+    shower: !isKueche && hasShower,
+    from_shower: !isKueche && hasShower,
+    from_wc: !isKueche,
+    from_vanity: !isKueche,
+    iso: true,
+    top: true
+  };
+
   ['door', 'dining', 'cooking', 'shower', 'from_shower', 'from_wc', 'from_vanity', 'iso', 'top'].forEach(p => {
     const btn = document.getElementById('cambtn-' + p);
     if (!btn) return;
     const isAct = activeCamPreset3D === p;
-    btn.className = isAct
+    btn.className = (isAct
       ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold shadow-sm'
-      : 'px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-semibold';
+      : 'px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-semibold')
+      + (camVisibility[p] ? '' : ' hidden');
   });
 
   const season = state.sunSeason || 'spring';
