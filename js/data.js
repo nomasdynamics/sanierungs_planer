@@ -594,6 +594,30 @@ const TRADE_DEFINITIONS = [
     requestNote: 'Wichtig: Wir benötigen vor Beginn der Entkernung eine rechtssichere Schadstofferkundung (Asbest/PAK/KMF nach GefStoffV / TRGS 519) für Küche/Nebenraum EG sowie Bad EG und Bad OG inkl. Probenahme vor Ort, Laboranalyse und schriftlichem Freigabebericht für die ausführenden Handwerker.'
   },
   {
+    id: 'fachplanung',
+    name: 'Statik, Bauphysik & Lüftungskonzept (Fachplanung)',
+    shortName: 'Statik / Bauphysik',
+    color: '#7c3aed',
+    laborShare: 0.90,
+    baseItems: [
+      { id: 'fp_statik', desc: 'Statik & Tragwerksplanung: Berechnung Wanddurchbruch Wohnküche (HEB-Stahlträger, Auflagerpressung), Prüfung 4× Kernbohrung Betondecke Bad EG sowie Tragfähigkeitsnachweis Holzbalkendecke Bad OG (Nass- vs. Trockenestrich, Lasten Dusche/Waschturm)', cost: 1850 },
+      { id: 'fp_bauphysik', desc: 'Bauphysik, GEG-Nachweis & Lüftungskonzept nach DIN 1946-6: Taupunkt-/Wärmebrückenprüfung (Sockel EG, Laibungen, Holzbalkenköpfe OG, Kellerdecke), Dampfbremsenkonzept & Feuchteschutz-Lüftungskonzept inkl. Abstimmung Kaminofen/Abluft', cost: 1150 }
+    ],
+    checklist: [
+      'Statischen Nachweis für Wanddurchbruch (HEB-Träger, Auflagerlängen/-polster) & 4 Kernbohrungen (Bewehrungslage Bad EG) VOR Abbruch schriftlich freigeben lassen',
+      'Tragfähigkeit & Durchbiegung der Holzbalkendecke im Bad OG statisch prüfen (ggf. leichten Trockenestrich/Entkopplungsplatte statt schwerem Nassestrich festlegen)',
+      'Lüftungskonzept nach DIN 1946-6 erstellen (Feuchteschutz Bäder EG/OG + definierte Nachströmung/Türunterschnitt + Abstimmung Kaminofen & Abluft mit Bezirksschornsteinfeger)',
+      'Bauphysik & Wärmebrücken im Altbau prüfen: kapillarbrechender Bodenaufbau EG (DIN 18533 / GEG), Kellerdeckendämmung, Sockel-/Fensterlaibungs-Details sowie feuchtevariable Dampfbremse an der Holzbalkendecke OG',
+      'Schallschutz-Details festlegen (Trittschall-Entkopplung Bad OG, Randdämmstreifen Estrich, schallentkoppelte Vorwand- & Abwasserbefestigungen)'
+    ],
+    defects: [
+      { title: 'Wanddurchbruch oder Kernbohrungen ohne Statik-Nachweis', desc: 'Führt zu Rissen im Obergeschoss, unzulässiger Deckendurchbiegung oder Beschädigung tragender Bewehrung.' },
+      { title: 'Fehlendes Lüftungskonzept (DIN 1946-6) & ungelöste Wärmebrücken', desc: 'Nach luftdichter Sanierung bildet sich Tauwasser und Schimmel an kühlen Altbau-Außenwänden, Fensterlaibungen oder in der Holzbalkendecke.' },
+      { title: 'Überlastung oder Durchfeuchtung der Holzbalkendecke im Bad OG', desc: 'Zu schwerer Bodenaufbau oder fehlende feuchtevariable Dampfbremse/Abdichtung verursacht Risse in Fliesen und Fäulnis an Balkenköpfen.' }
+    ],
+    requestNote: 'Wichtig: Wir benötigen vor Baubeginn eine koordinierte Fachplanung für Statik (2,80 m Wanddurchbruch EG, 4 Kernbohrungen Betondecke Bad EG, Tragfähigkeit Holzbalkendecke Bad OG) sowie Bauphysik & Lüftungskonzept nach DIN 1946-6 / GEG (Wärmebrücken, Feuchteschutz Bäder, Kaminofen-Sicherheitsschaltung).'
+  },
+  {
     id: 'rohbau',
     name: 'Rohbau, Abbruch & Estrich',
     shortName: 'Rohbau/Estrich',
@@ -604,7 +628,7 @@ const TRADE_DEFINITIONS = [
       { id: 'rb_einr', desc: 'Baustelleneinrichtung, Staubschutztüren, Schutzvlies & Bautrockner-Miete', cost: 1150 },
       { id: 'rb_boden_eg', desc: 'Neuer Bodenaufbau Wohnküche EG (22 m²) nach Stand d. Technik: Rückbau Altbestand, Schaumglasschotter, neue Stahlbeton-Bodenplatte, Abdichtung DIN 18533, GEG-Dämmung & Zementestrich', cost: 5900 },
       { id: 'rb_boden_nr', desc: 'Neuer Bodenaufbau Nebenraum EG (18 m²) nach Stand d. Technik (DIN 18533 / GEG) inkl. Zementestrich', cost: 4200, onlyIfNebenraum: true },
-      { id: 'rb_durchbruch', desc: 'Wanddurchbruch (2,80 m) inkl. Statik-Nachweis, Abstützung & HEB-Stahlträger', cost: 3400, onlyIfBreakthrough: true },
+      { id: 'rb_durchbruch', desc: 'Ausführung Wanddurchbruch (2,80 m) nach Statik: Abstützung, Auflagerpolster & Einbau HEB-Stahlträger', cost: 3400, onlyIfBreakthrough: true },
       { id: 'rb_kern', desc: '4× Kernbohrung Betondecke Bad EG in Keller (Abwasser DN 100 / Duschrinne / Steigstrang)', cost: 1200 }
     ],
     checklist: [
@@ -623,25 +647,28 @@ const TRADE_DEFINITIONS = [
   },
   {
     id: 'sanitaer',
-    name: 'Sanitär, Heizung & FBH',
-    shortName: 'Sanitär/Heizung',
+    name: 'Sanitär, Heizung, FBH & Lüftung',
+    shortName: 'Sanitär/Lüftung',
     color: '#0284c7',
     laborShare: 0.48,
     baseItems: [
       { id: 'shk_roh', desc: 'Sanitär-Rohmontage (KW/WW/Zirkulation, Abwasser DN 50/100, Vorwandgestelle EG+OG, Druckprüfung)', cost: 7600 },
-      { id: 'shk_fbh', desc: 'Fußbodenheizung-Fläche ca. 48 m² (Noppen-/Tackerplatten, Heizrohre, Heizkreisverteiler, Stellmotoren & hydraulischer Abgleich)', cost: 3850 }
+      { id: 'shk_fbh', desc: 'Fußbodenheizung-Fläche ca. 48 m² (Noppen-/Tackerplatten, Heizrohre, Heizkreisverteiler, Stellmotoren & hydraulischer Abgleich)', cost: 3850 },
+      { id: 'shk_lueftung', desc: 'Kontrollierte, feuchtegesteuerte Bad-Belüftung (Bad EG & Bad OG nach DIN 1946-6 / 18017-3) inkl. leisen Ventilatoren, Abluftführung & Nachströmung', cost: 1450 }
     ],
     checklist: [
       'Druckprüfung (Kalt-/Warmwasser & FBH) mit schriftlichem Protokoll VOR dem Schließen der Vorwände/Estrich',
       'Gefälle der Abwasserleitungen (1–2 %) und bodengleiche Duschrinne im Bad EG über Kernbohrung prüfen',
+      'Kontrollierte Bad-Abluft (feuchtegesteuert, gedämmte Abluftrohre gegen Kondensat) in Bad EG & OG + Nachströmöffnung/Türunterschnitt gemäß DIN 1946-6 umsetzen',
       'Schnittstelle Trockenbau klären: SHK stellt Vorwandgestelle, Trockenbauer beplankt doppelt mit GKBI + OSB',
       'Hydraulischer Abgleich und Aufheizprotokoll (Funktions- & Belegreifheizen) für Estrich schriftlich vereinbaren'
     ],
     defects: [
       { title: 'Zu geringes Abwassergefälle bei bodengleicher Dusche', desc: 'Führt zu stehendem Wasser in der Duschrinne und regelmäßigen Verstopfungen.' },
+      { title: 'Unzureichende Badlüftung / ungedämmte Abluftrohre im Kaltbereich', desc: 'Führt zu Feuchtestau, Kondensat-Rücklauf und Schimmelbildung – besonders kritisch über der Holzbalkendecke im OG.' },
       { title: 'Fehlendes Aufheizprotokoll der FBH', desc: 'Ohne dokumentiertes Aufheizprotokoll lehnen Parkett- und Fliesenleger häufig die Gewährleistung ab.' }
     ],
-    requestNote: 'Schnittstellen-Hinweis: Bitte die Metall-Vorwandelemente (2× WC, Dusch-UP, Waschtisch) präzise ausrichten und vor Beplankung durch den Trockenbauer abdrücken.'
+    requestNote: 'Schnittstellen-Hinweis: Bitte die Metall-Vorwandelemente (2× WC, Dusch-UP, Waschtisch) präzise ausrichten und vor Beplankung abdrücken sowie die feuchtegesteuerte Bad-Belüftung (Bad EG & OG) gemäß Lüftungskonzept DIN 1946-6 anbieten.'
   },
   {
     id: 'elektro',
@@ -657,6 +684,7 @@ const TRADE_DEFINITIONS = [
       'Schutzbereiche nach VDE 0100-701 in beiden Bädern strikt einhalten (Schutzart IP44/IPX4)',
       'Separate Absicherung für Induktionskochfeld (3×16A / 400V), Backofen, Geschirrspüler, WM & Trockner',
       'Stromanschluss (230V) in der WC-Vorwand für späteres Dusch-WC vorsorglich vorsehen',
+      'Steuerleitung für feuchtegesteuerte Badlüfter (Nachlauf/Feuchtesensor) sowie ggf. Fensterkontaktschalter/Unterdruckwächter (Kaminofen + Abluft nach FeuV) berücksichtigen',
       'Messprotokoll nach DIN VDE 0100-600 (Erstprüfung) bei Fertigstellung aushändigen lassen'
     ],
     defects: [
@@ -681,6 +709,7 @@ const TRADE_DEFINITIONS = [
       'WC- und Dusch-Vorwände erst NACH Sanitär-Druckprüfung doppelt mit 12,5 mm GKBI beplanken',
       'Verstärkte UA-Profile in der halbhohen Duschwand (Bad EG) für sichere Befestigung der Glaswand',
       'OSB-/Holz-Verstärkungsplatten hinter GKBI neben WC und in der Dusche für spätere Haltegriffe/Klappsitz',
+      'Bauphysik: feuchtevariable Dampfbremse luftdicht an der Holzbalkendecke Bad OG anschließen; im EG ausschließlich diffusionsoffenen Kalk-/Sanierputz & Silikatfarbe verwenden',
       'Brüstungshöhe Küchenfenster prüfen, damit 90–92 cm Arbeitsplatte sauber unter das Fenster passt'
     ],
     defects: [
@@ -738,6 +767,8 @@ const TRADE_DEFINITIONS = [
 function getDefaultRisks() {
   return [
     { id: 'r0', trade: 'schadstoff', title: 'Schadstofffund vor Rückbau (Asbest im Fliesenkleber, PAK oder alte KMF)', desc: 'Falls die Schadstoffuntersuchung belastete Baustoffe ergibt, wird eine Fachsanierung & Sondermüll-Entsorgung nach TRGS 519/521 erforderlich.', prob: 35, cost: 3200, status: 'offen' },
+    { id: 'r_statik', trade: 'fachplanung', title: 'Statik-Auflagen Holzbalkendecke Bad OG oder Fundament-Unterfangung EG', desc: 'Statik-Prüfung erfordert ggf. leichten Trockenestrich, Balkenverstärkung im OG oder zusätzliche Fundament-Unterfangung im EG.', prob: 35, cost: 2600, status: 'offen' },
+    { id: 'r_lueftung', trade: 'fachplanung', title: 'Zusätzliche Lüftungstechnik / Unterdruckwächter (DIN 1946-6 & Kaminofen)', desc: 'Bei gleichzeitigem Betrieb von Kaminofen und Abluft-Dunstabzug/Badlüftung fordert der Schornsteinfeger ggf. Unterdruckwächter oder Umluft-Umbau.', prob: 40, cost: 1100, status: 'offen' },
     { id: 'r1', trade: 'rohbau', title: 'Feuchte / mangelnde Fundamenttiefe im Küchen-Altboden', desc: 'Beim Auskoffern zeigt sich ggf. Bedarf an Unterfangung oder tieferer Schotterschicht.', prob: 40, cost: 2800, status: 'offen' },
     { id: 'r2', trade: 'rohbau', title: 'Aufwendigere Stahlträger-Auflager am Wanddurchbruch', desc: 'Mauerwerk an den Auflagern muss evtl. mit Betonpolstern verstärkt werden.', prob: 35, cost: 1600, status: 'offen' },
     { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
@@ -752,6 +783,7 @@ function getDefaultRisks() {
 function getDefaultSchedule() {
   return [
     { id: 't0', name: '0. Schadstoffuntersuchung vor Rückbau (Probenahme, Laboranalyse & Freigabe)', trade: 'schadstoff', start: '2027-02-15', duration: 10, status: 'geplant', diy: false },
+    { id: 't0b', name: '0b. Statik, Bauphysik & Lüftungskonzept (DIN 1946-6, Durchbruch, Holzbalkendecke OG)', trade: 'fachplanung', start: '2027-02-18', duration: 9, status: 'geplant', diy: false },
     { id: 't1', name: '1. Baustelleneinrichtung, Entkernung & Schürfloch EG', trade: 'rohbau', start: '2027-03-01', duration: 6, status: 'geplant', diy: true },
     { id: 't2', name: '2. Wanddurchbruch Wohnküche & HEB-Stahlträger', trade: 'rohbau', start: '2027-03-08', duration: 5, status: 'geplant', diy: false },
     { id: 't3', name: '3. Neuer Bodenaufbau EG (Stand d. Technik) & 4× Kernbohrung Bad EG', trade: 'rohbau', start: '2027-03-15', duration: 7, status: 'geplant', diy: false },
@@ -773,6 +805,7 @@ function getDefaultSchedule() {
 function getDefaultContacts() {
   return {
     schadstoff: [],
+    fachplanung: [],
     rohbau: [],
     sanitaer: [],
     elektro: [],
@@ -801,7 +834,7 @@ function getDefaultState() {
     useRiskBuffer: false,
     nebenraumBoden: true,
     zaehlerschrank: true,
-    diy: { schadstoff: 0, rohbau: 15, sanitaer: 0, elektro: 0, trockenbau: 20, fliesen: 0, schreiner: 0 },
+    diy: { schadstoff: 0, fachplanung: 0, rohbau: 15, sanitaer: 0, elektro: 0, trockenbau: 20, fliesen: 0, schreiner: 0 },
     costOverrides: {},
     customCostItems: [],
     owner: { name: '', city: 'Pfarrkirchen', phone: '', timeline: 'Frühjahr 2027' },
@@ -990,6 +1023,35 @@ function loadState() {
         if (t0) t0.trade = 'schadstoff';
       }
       merged._schadstoffTradeMigV9 = true;
+    }
+    // Einmaliges Update: Gewerk Statik, Bauphysik & Lüftungskonzept (fachplanung) in Risiken & Ablaufplan ergänzen
+    if (!merged._bauphysikStatikMigV10) {
+      const defRisks = getDefaultRisks();
+      if (Array.isArray(merged.risks)) {
+        ['r_lueftung', 'r_statik'].forEach(rid => {
+          if (!merged.risks.some(r => r.id === rid)) {
+            const defR = defRisks.find(r => r.id === rid);
+            if (defR) {
+              const r0Idx = merged.risks.findIndex(r => r.id === 'r0');
+              merged.risks.splice(r0Idx >= 0 ? r0Idx + 1 : 0, 0, { ...defR });
+            }
+          }
+        });
+      }
+      if (Array.isArray(merged.schedule) && !merged.schedule.some(t => t.id === 't0b')) {
+        const defT0b = { ...getDefaultSchedule().find(t => t.id === 't0b') };
+        const t1 = merged.schedule.find(t => t.id === 't1') || merged.schedule[0];
+        if (t1 && t1.start) {
+          const d = new Date(t1.start + 'T12:00:00Z');
+          if (!Number.isNaN(d.getTime())) {
+            d.setUTCDate(d.getUTCDate() - 11);
+            defT0b.start = d.toISOString().slice(0, 10);
+          }
+        }
+        const t0Idx = merged.schedule.findIndex(t => t.id === 't0');
+        merged.schedule.splice(t0Idx >= 0 ? t0Idx + 1 : 0, 0, defT0b);
+      }
+      merged._bauphysikStatikMigV10 = true;
     }
     return merged;
   } catch (e) {

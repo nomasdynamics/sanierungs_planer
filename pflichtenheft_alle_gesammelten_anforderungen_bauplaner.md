@@ -72,7 +72,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **Reine Renovierungs- & Ausbau-Kalkulation:**
   - **Ausgeschlossen aus den Kosten (bleiben aber in 2D/3D):** Alle losen Möbel (*Sofa, Esstisch, Eckbank, Couchtisch, Lowboard, Bad-Sitzbank*), **Kaminofen** sowie **Pendelleuchten, Bad-Accessoires, Föhn etc.**
   - Klare Elektro-Bezeichnungen (z. B. *„Doppelsteckdose Waschtisch“*).
-- [x] **7 Gewerke:** **Schadstoffuntersuchung (Gutachter / Labor)** (vor dem Rückbau nach TRGS 519 / GefStoffV), Rohbau/Abbruch/Estrich, Sanitär/Heizung/FBH, Elektro, Putz/Trockenbau/Maler (inkl. WC-/Dusch-Vorwände mit UA-Profilen & OSB-Verstärkungen), Fliesen/Abdichtung (DIN 18534), Küche/Böden/Türen (Schreiner).
+- [x] **8 Gewerke:** **Schadstoffuntersuchung (Gutachter / Labor)** (vor dem Rückbau nach TRGS 519 / GefStoffV), **Statik, Bauphysik & Lüftungskonzept (Fachplanung)** (Wanddurchbruch/HEB-Träger, Kernbohrungen, Holzbalkendecke OG, GEG/Wärmebrücken, DIN 1946-6), Rohbau/Abbruch/Estrich, Sanitär/Heizung/FBH/**Lüftung** (feuchtegesteuerte Bad-Belüftung EG & OG), Elektro (inkl. Unterdruckwächter/Fensterkontakt bei Kaminofen), Putz/Trockenbau/Maler (inkl. WC-/Dusch-Vorwände mit UA-Profilen, OSB-Verstärkungen & feuchtevariabler Dampfbremse Bad OG), Fliesen/Abdichtung (DIN 18534), Küche/Böden/Türen (Schreiner).
 - [x] **Volle Bearbeitbarkeit:** Jede Position einzeln an-/abwählbar, Text & Betrag direkt editierbar, eigene Positionen hinzufügbar, Reset auf Standardpreise.
 - [x] **Steuerung:** Eigenleistungs-Anteil (Lohn %) je Gewerk, Brutto/Netto (19%), Altbau-Puffer (0–25%) *oder* Kopplung an gewichteten Risikopuffer (Tab 5), Optionen für Nebenraum-Boden (18 m²) & neuen Zählerschrank (+4.800 €).
 - [x] **Funktionierendes Drucken / PDF & CSV-Export:**
@@ -104,7 +104,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 ---
 
 ## 8. Tab 7: Ablaufplan / Interaktives Gantt-Chart
-- [x] Realistischer Standard-Bauzeitenplan (15 Phasen inkl. vorgelagerter **Phase 0: Schadstoffuntersuchung vor Rückbau**, ab Frühjahr 2027, inkl. 21 Tage Estrich-Trocknung & paralleler Eigenleistungsphasen).
+- [x] Realistischer Standard-Bauzeitenplan (16 Phasen inkl. vorgelagerter **Phase 0: Schadstoffuntersuchung vor Rückbau** und **Phase 0b: Statik, Bauphysik & Lüftungskonzept**, ab Frühjahr 2027, inkl. 21 Tage Estrich-Trocknung & paralleler Eigenleistungsphasen).
 - [x] Globales Baubeginn-Datum verschiebt den gesamten Ablaufplan synchron.
 - [x] **Direkte Interaktion im Gantt-Chart (Maus & Touch):**
   - Balken ziehen → Startdatum verschieben
@@ -155,3 +155,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-30 | 3D | Dritte Farbvariante „Modern Schwarz“ (`mat3d: 'black'`) für die 3D-Einrichtung ergänzt (mattschwarze Küchen-/Badmöbel, dunkle Stein-Arbeitsplatte, schwarze Tische/Türen, Chromgriffe, anthrazitfarbene Polster & heller Kontrastteppich; halbhohe Duschwand & Geberit WC-Vorwandkasten bleiben reinweiß `#ffffff`). | Umgesetzt |
 | 2026-12-30 | Kosten / Risiken / Gantt | Schadstoffuntersuchung vor dem Rückbau (Asbest/PAK/KMF nach TRGS 519 / GefStoffV) durchgängig ergänzt: Kostenposition im Rohbau (950 €), Hinweis im Rohbau-Anfragetext, Checklistenpunkt, Baumangel-Warnung & Risikoposition in Tab 5 sowie vorgelagerte Phase 0 im Gantt-Ablaufplan (14 Tage vor Abbruch, inkl. `localStorage`-Migration `_schadstoffMigV8`). | Umgesetzt |
 | 2026-12-30 | Handwerker / Kosten / Risiken / Gantt | Schadstoffuntersuchung als eigenes 7. Gewerk „Schadstoffuntersuchung (Gutachter / Labor)“ (`schadstoff`) in `TRADE_DEFINITIONS` ausgegliedert – mit eigenem Reiter, Anfragetext, Kontakt-/Angebotsvergleich in Tab 4, eigenem Block in Kostenschätzung/Tracking, eigener Checkliste/Risiko-Sektion in Tab 5 und eigener Farbe in Phase 0 des Gantt-Charts (inkl. `localStorage`-Migration `_schadstoffTradeMigV9`). | Geändert / Umgesetzt |
+| 2026-12-30 | Statik / Bauphysik / Lüftung | Bauphysik, Belüftung & Statik umfassend integriert: eigenes 8. Gewerk „Statik, Bauphysik & Lüftungskonzept (Fachplanung)“ (`fachplanung`, 1.850 € Statik + 1.150 € Bauphysik/GEG/DIN 1946-6) in allen Tabs inkl. Phase 0b im Gantt-Chart; feuchtegesteuerte Bad-Belüftung (1.450 €) in Sanitär/Lüftung; Checklisten/Mängel- & Risiko-Positionen zu Holzbalkendecke OG, Kernbohrungen, Wärmebrücken, feuchtevariabler Dampfbremse und Kaminofen-Unterdruckwächter (FeuV) ergänzt (inkl. `localStorage`-Migration `_bauphysikStatikMigV10`). | Umgesetzt |
