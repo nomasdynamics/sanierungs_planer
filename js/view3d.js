@@ -2225,7 +2225,7 @@ function createAvatar3D(opts = {}) {
     map: getFabricTex('av_p3_' + pantsColor, pantsColor, 3, 4),
     roughness: 0.90
   });
-  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.72, metalness: 0.04 });
+  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
   const matShoe = new THREE.MeshStandardMaterial({ color: barefoot ? skinColor : shoeColor, roughness: 0.58 });
   const matSole = new THREE.MeshStandardMaterial({ color: '#e7e5e4', roughness: 0.85 });
   const matBelt = new THREE.MeshStandardMaterial({ color: '#3b2b22', roughness: 0.55 });
@@ -2453,36 +2453,45 @@ function createAvatar3D(opts = {}) {
     mkPart(new THREE.BoxGeometry(0.024, 0.0028, 0.0028), matFrame, 0, 0.200, 0.107, headGrp);
   }
 
-  // ==================== SAUBERE, ENG ANLIEGENDE FRISUREN ====================
-  // Basishaube passgenau auf die Kopfform abgestimmt
-  const hairCap = mkPart(new THREE.SphereGeometry(0.104, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.60), matHair, 0, 0.205, -0.002, headGrp);
-  hairCap.scale.set(0.96, 1.08, 1.06);
-  hairCap.rotation.x = -0.22;
+  // ==================== SAUBERE, GESICHTSFREIE FRISUREN (KEIN DURCHSCHIMMERN IM GESICHT) ====================
+  const mkHairPart = (geo, x, y, z) => {
+    const m = mkPart(geo, matHair, x, y, z, headGrp);
+    m.name = 'avatar_hair';
+    return m;
+  };
+  // Oberkopf-Kappe: endet sauber hoch an der Stirn (y >= 0.255, weit über Augenbrauen) und legt sich nach hinten über den Schädel
+  const hairCap = mkHairPart(
+    new THREE.SphereGeometry(0.106, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.43),
+    0, 0.214, -0.010
+  );
+  hairCap.scale.set(0.98, 1.04, 1.04);
+  hairCap.rotation.x = -0.34;
+
+  // Hinterkopf-Schale: ausschließlich hintere Kopfhälfte (phi 1.06π..1.94π => z strikt negativ, nie im Gesicht!)
+  const hairBackHem = mkHairPart(
+    new THREE.SphereGeometry(0.105, 18, 14, Math.PI * 1.06, Math.PI * 0.88, Math.PI * 0.20, Math.PI * 0.62),
+    0, 0.198, -0.006
+  );
+  hairBackHem.scale.set(0.98, 1.04, 1.04);
 
   if (hairStyle === 'bob') {
-    // Weicher, sauber anliegender Bob ohne abstehende Kugeln
-    const bobShell = mkPart(
-      new THREE.CylinderGeometry(0.094, 0.104, 0.135, 22, 1, false, Math.PI * 0.28, Math.PI * 1.44),
-      matHair, 0, 0.155, -0.008, headGrp
+    // Offene, sauber außen um Hinterkopf & Nacken laufende Bob-Schale (hinter den Wangen/Ohren, z <= +0.015)
+    const bobShell = mkHairPart(
+      new THREE.CylinderGeometry(0.103, 0.112, 0.132, 22, 1, true, Math.PI * 0.45, Math.PI * 1.10),
+      0, 0.155, -0.014
     );
-    bobShell.scale.set(0.98, 1.0, 1.02);
-    // Sanfter Scheitel-Pony
-    const fringe = mkPart(new THREE.TorusGeometry(0.072, 0.022, 10, 18, Math.PI * 0.85), matHair, 0.008, 0.248, 0.032, headGrp);
-    fringe.rotation.x = Math.PI / 2 + 0.35;
-    fringe.rotation.z = 0.22;
-    fringe.scale.set(1.12, 0.85, 0.72);
+    bobShell.scale.set(0.99, 1.0, 1.02);
+    // Sanfte obere Pony-Welle hoch über der Stirn (y >= 0.255)
+    const topWave = mkHairPart(new THREE.SphereGeometry(0.072, 16, 12), 0.010, 0.286, 0.006);
+    topWave.scale.set(1.12, 0.36, 0.94);
   } else if (hairStyle === 'bun') {
-    // Glatt zurückgekämmtes Haar + gepflegter Nackendutt
-    const backCap = mkPart(new THREE.SphereGeometry(0.098, 18, 14), matHair, 0, 0.195, -0.024, headGrp);
-    backCap.scale.set(0.94, 1.02, 0.92);
-    const bun = mkPart(new THREE.SphereGeometry(0.044, 16, 12), matHair, 0, 0.188, -0.118, headGrp);
+    // Gepflegter Nackendutt (komplett am Hinterkopf)
+    const bun = mkHairPart(new THREE.SphereGeometry(0.045, 16, 12), 0, 0.188, -0.126);
     bun.scale.set(1.06, 0.94, 0.84);
   } else {
-    // Gepflegter Kurzhaarschnitt (sauber anliegend)
-    const backShort = mkPart(new THREE.SphereGeometry(0.095, 18, 14), matHair, 0, 0.196, -0.022, headGrp);
-    backShort.scale.set(0.95, 0.98, 0.92);
-    const sideWave = mkPart(new THREE.SphereGeometry(0.076, 16, 12), matHair, 0.012, 0.268, 0.018, headGrp);
-    sideWave.scale.set(1.08, 0.44, 1.04);
+    // Gepflegter Kurzhaarschnitt mit sauberem Scheitel-Volumen oben auf dem Kopf
+    const sideWave = mkHairPart(new THREE.SphereGeometry(0.074, 16, 12), 0.010, 0.287, 0.002);
+    sideWave.scale.set(1.08, 0.34, 0.96);
   }
 
   // ==================== NAHTLOSE ARME & NATÜRLICH GEFORMTE HÄNDE ====================
@@ -2651,27 +2660,28 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       }
 
       const spoonGrp = new THREE.Group();
-      spoonGrp.position.set(0, -0.04, 0.03);
-      spoonGrp.rotation.x = 0.95;
-      const spHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.25, 8), matSpoon);
-      spHandle.position.y = -0.08;
-      const spBowl = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), matSpoon);
-      spBowl.scale.set(0.85, 1.35, 0.35);
-      spBowl.position.y = -0.21;
+      spoonGrp.position.set(0, -0.03, 0.025);
+      spoonGrp.rotation.x = 0.55;
+      const spHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0075, 0.18, 8), matSpoon);
+      spHandle.position.y = -0.04;
+      const spBowl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), matSpoon);
+      spBowl.scale.set(0.85, 1.30, 0.35);
+      spBowl.position.y = -0.135;
       spoonGrp.add(spHandle, spBowl);
       avCook.rightArm.hand.add(spoonGrp);
 
       avatarAnimators3D.push((t) => {
         avCook.updateBlink(t, 0.4);
-        avCook.upperBody.rotation.x = 0.06 + Math.sin(t * 1.3) * 0.022;
-        avCook.upperBody.rotation.y = Math.sin(t * 0.7) * 0.04;
+        avCook.upperBody.rotation.x = 0.04 + Math.sin(t * 1.3) * 0.018;
+        avCook.upperBody.rotation.y = Math.sin(t * 0.7) * 0.035;
         avCook.headGrp.rotation.x = 0.18 + Math.sin(t * 1.0) * 0.035;
         avCook.headGrp.rotation.y = Math.sin(t * 0.55) * 0.14 + Math.sin(t * 1.2) * 0.04;
-        avCook.rightArm.shoulder.rotation.x = -0.66 + Math.sin(t * 2.8) * 0.10;
-        avCook.rightArm.shoulder.rotation.z = -0.10 + Math.cos(t * 2.8) * 0.06;
-        avCook.rightArm.elbow.rotation.x = -0.80 + Math.cos(t * 2.8) * 0.09;
-        avCook.leftArm.shoulder.rotation.x = -0.52 + Math.sin(t * 1.3) * 0.025;
-        avCook.leftArm.elbow.rotation.x = -0.62;
+        // Hände sauber ÜBER der 90 cm Arbeitsplatte (y >= 0.98 m) – kein Durchdringen von Insel/Zeile!
+        avCook.rightArm.shoulder.rotation.x = -0.56 + Math.sin(t * 2.8) * 0.07;
+        avCook.rightArm.shoulder.rotation.z = -0.10 + Math.cos(t * 2.8) * 0.05;
+        avCook.rightArm.elbow.rotation.x = -1.16 + Math.cos(t * 2.8) * 0.08;
+        avCook.leftArm.shoulder.rotation.x = -0.46 + Math.sin(t * 1.3) * 0.02;
+        avCook.leftArm.elbow.rotation.x = -1.04;
         steamPuffs.forEach((p, idx) => {
           const phase = (t * 0.48 + idx / 4) % 1;
           p.position.y = c.h + 0.14 + phase * 0.38;
@@ -2757,14 +2767,15 @@ function build3DAvatars(room, objects, rw, rd, warm) {
         avDine.updateBlink(t, 1.9);
         const cycle = (t % 6.8) / 6.8;
         const sip = cycle > 0.28 && cycle < 0.62 ? Math.sin(((cycle - 0.28) / 0.34) * Math.PI) : 0;
-        avDine.upperBody.rotation.x = 0.03 + Math.sin(t * 1.0) * 0.018;
+        avDine.upperBody.rotation.x = 0.02 + Math.sin(t * 1.0) * 0.015;
         avDine.headGrp.rotation.y = (Math.sin(t * 0.45) * 0.20 + Math.sin(t * 0.95) * 0.06) * (1 - sip);
-        avDine.headGrp.rotation.x = 0.07 - sip * 0.13;
-        avDine.rightArm.shoulder.rotation.x = -0.56 - sip * 0.52;
-        avDine.rightArm.shoulder.rotation.z = 0.05 + sip * 0.10;
-        avDine.rightArm.elbow.rotation.x = -0.68 - sip * 0.70;
-        avDine.leftArm.shoulder.rotation.x = -0.44 + Math.sin(t * 0.8) * 0.02;
-        avDine.leftArm.elbow.rotation.x = -0.58;
+        avDine.headGrp.rotation.x = 0.06 - sip * 0.12;
+        // Beide Hände sauber ÜBER der 76 cm Tischplatte (y >= 0.78 m) – kein Durchdringen des Esstischs!
+        avDine.rightArm.shoulder.rotation.x = -0.54 - sip * 0.34;
+        avDine.rightArm.shoulder.rotation.z = 0.06 + sip * 0.08;
+        avDine.rightArm.elbow.rotation.x = -1.52 - sip * 0.32;
+        avDine.leftArm.shoulder.rotation.x = -0.48 + Math.sin(t * 0.8) * 0.015;
+        avDine.leftArm.elbow.rotation.x = -1.68;
       });
     }
 
@@ -2853,22 +2864,24 @@ function build3DAvatars(room, objects, rw, rd, warm) {
 
       avatarAnimators3D.push((t) => {
         avBath.updateBlink(t, 0.9);
-        avBath.upperBody.rotation.x = 0.07 + Math.sin(t * 1.4) * 0.022;
+        avBath.upperBody.rotation.x = 0.04 + Math.sin(t * 1.4) * 0.018;
         avBath.headGrp.rotation.y = Math.sin(t * 0.7) * 0.14;
         avBath.headGrp.rotation.x = 0.05 + Math.sin(t * 1.4) * 0.04;
-        avBath.rightArm.shoulder.rotation.x = -0.64 + Math.sin(t * 3.4) * 0.08;
+        // Hände sauber über dem 85 cm Waschtischbecken
+        avBath.rightArm.shoulder.rotation.x = -0.52 + Math.sin(t * 3.4) * 0.06;
         avBath.rightArm.shoulder.rotation.z = -0.08;
-        avBath.rightArm.elbow.rotation.x = -0.82 + Math.cos(t * 3.4) * 0.12;
-        avBath.leftArm.shoulder.rotation.x = -0.58 + Math.cos(t * 2.9) * 0.05;
+        avBath.rightArm.elbow.rotation.x = -1.08 + Math.cos(t * 3.4) * 0.09;
+        avBath.leftArm.shoulder.rotation.x = -0.48 + Math.cos(t * 2.9) * 0.04;
         avBath.leftArm.shoulder.rotation.z = 0.08;
-        avBath.leftArm.elbow.rotation.x = -0.76;
+        avBath.leftArm.elbow.rotation.x = -1.04;
       });
     }
 
     const wt = objects.find(o => o.type === 'waschturm');
     if (room.id === 'bad_eg' && wt) {
       const wc = objC(wt);
-      const ax = wt.x < room.w / 2 ? wc.x + wc.w / 2 + 0.38 : wc.x - wc.w / 2 - 0.38;
+      // Ausreichend Abstand vor dem Waschturm (52 cm vor Gerätefront), damit Hände & Handtuch nie ins Gerät ragen
+      const ax = wt.x < room.w / 2 ? wc.x + wc.w / 2 + 0.52 : wc.x - wc.w / 2 - 0.52;
       const az = wc.z + 0.08;
       const avLaundry = createAvatar3D({
         idKey: 'laundry',
@@ -2885,8 +2898,8 @@ function build3DAvatars(room, objects, rw, rd, warm) {
       });
       placeAvatar(avLaundry, ax, az, wc.x, wc.z);
 
-      const foldedTowel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.18), matTowelFold);
-      foldedTowel.position.set(0, 0.20, 0.29);
+      const foldedTowel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.052, 0.16), matTowelFold);
+      foldedTowel.position.set(0, 0.22, 0.24);
       foldedTowel.castShadow = true;
       avLaundry.upperBody.add(foldedTowel);
 
@@ -2903,17 +2916,17 @@ function build3DAvatars(room, objects, rw, rd, warm) {
 
       avatarAnimators3D.push((t) => {
         avLaundry.updateBlink(t, 2.5);
-        const bend = 0.09 + Math.sin(t * 1.15) * 0.06;
+        const bend = 0.04 + Math.sin(t * 1.15) * 0.035;
         avLaundry.upperBody.rotation.x = bend;
-        avLaundry.headGrp.rotation.x = 0.14;
+        avLaundry.headGrp.rotation.x = 0.12;
         avLaundry.headGrp.rotation.y = Math.sin(t * 0.6) * 0.12;
-        avLaundry.leftArm.shoulder.rotation.x = -0.58 - bend * 0.5;
-        avLaundry.leftArm.shoulder.rotation.z = 0.12;
-        avLaundry.leftArm.elbow.rotation.x = -0.74;
-        avLaundry.rightArm.shoulder.rotation.x = -0.58 - bend * 0.5;
-        avLaundry.rightArm.shoulder.rotation.z = -0.12;
-        avLaundry.rightArm.elbow.rotation.x = -0.74;
-        foldedTowel.position.y = 0.21 + Math.sin(t * 1.15) * 0.025;
+        avLaundry.leftArm.shoulder.rotation.x = -0.34 - bend * 0.4;
+        avLaundry.leftArm.shoulder.rotation.z = 0.14;
+        avLaundry.leftArm.elbow.rotation.x = -1.10;
+        avLaundry.rightArm.shoulder.rotation.x = -0.34 - bend * 0.4;
+        avLaundry.rightArm.shoulder.rotation.z = -0.14;
+        avLaundry.rightArm.elbow.rotation.x = -1.10;
+        foldedTowel.position.y = 0.23 + Math.sin(t * 1.15) * 0.02;
       });
     }
 
