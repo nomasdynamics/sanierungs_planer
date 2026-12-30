@@ -8,6 +8,7 @@ let sunSceneRefs = null;
 let sunPlaying = false;
 let lastAnimTime3D = 0;
 let avatarsGroup3D = null;
+let avatarRoots3D = [];
 let avatarAnimators3D = [];
 let activeCamPreset3D = 'iso';
 
@@ -412,13 +413,13 @@ function sync3DControlButtons() {
   const avChk = document.getElementById('toggle-avatars-3d');
   if (avChk) avChk.checked = state.showAvatars !== false;
 
-  ['door', 'dining', 'cooking', 'shower', 'iso', 'top'].forEach(p => {
+  ['door', 'dining', 'cooking', 'shower', 'from_shower', 'from_wc', 'from_vanity', 'iso', 'top'].forEach(p => {
     const btn = document.getElementById('cambtn-' + p);
     if (!btn) return;
     const isAct = activeCamPreset3D === p;
     btn.className = isAct
-      ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white text-xs font-semibold shadow-sm'
-      : 'px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold';
+      ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold shadow-sm'
+      : 'px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-semibold';
   });
 
   const season = state.sunSeason || 'spring';
@@ -625,6 +626,18 @@ function updateWallCutaway() {
   });
 }
 
+function updateAvatarCameraProximity() {
+  if (!camera3D || !avatarRoots3D.length) return;
+  const cx = camera3D.position.x;
+  const cz = camera3D.position.z;
+  for (let i = 0; i < avatarRoots3D.length; i++) {
+    const root = avatarRoots3D[i];
+    const distXZ = Math.hypot(cx - root.position.x, cz - root.position.z);
+    // In Ego-Perspektive (direkt am Platz eines Avatars) nur diesen einen Avatar ausblenden, damit er nie die Sicht versperrt
+    root.visible = distXZ >= 0.56;
+  }
+}
+
 function update3DCameraPos() {
   if (!camera3D) return;
   const x = orbitTarget.x + orbitRadius * Math.sin(orbitPhi) * Math.sin(orbitTheta);
@@ -633,6 +646,7 @@ function update3DCameraPos() {
   camera3D.position.set(x, Math.max(0.35, y), z);
   camera3D.lookAt(orbitTarget);
   updateWallCutaway();
+  updateAvatarCameraProximity();
 }
 
 function set3DCameraFromLook(camX, camY, camZ, tgtX, tgtY, tgtZ) {
@@ -652,7 +666,7 @@ function set3DCamera(preset) {
   if ((preset === 'dining' || preset === 'cooking') && state.activeRoom !== 'kueche') {
     if (typeof selectRoom === 'function') selectRoom('kueche');
     if (typeof showToast === 'function') showToast('Wechsel zur Wohnküche EG');
-  } else if (preset === 'shower' && state.activeRoom === 'kueche') {
+  } else if ((preset === 'shower' || preset === 'from_shower' || preset === 'from_wc' || preset === 'from_vanity') && state.activeRoom === 'kueche') {
     if (typeof selectRoom === 'function') selectRoom('bad_eg');
     if (typeof showToast === 'function') showToast('Wechsel ins Bad EG');
   }
@@ -776,6 +790,71 @@ function set3DCamera(preset) {
       set3DCameraFromLook(camX, 1.54, camZ, sc.x, 1.15, sc.z);
     } else {
       if (typeof showToast === 'function') showToast('Diese Variante hat keine Dusche – zeige Blick von der Tür.');
+      set3DCamera('door');
+      return;
+    }
+  } else if (preset === 'from_shower') {
+    // 🚿 Blick aus der Dusche heraus in den Raum (Stehhöhe ~1,62 m)
+    const shower = objects.find(o => o.type === 'dusche' || o.type === 'dusche_eck');
+    if (shower) {
+      const sc = objCenter(shower);
+      const camX = Math.max(-rw / 2 + 0.25, Math.min(rw / 2 - 0.25, sc.x));
+      const camZ = Math.max(-rd / 2 + 0.25, Math.min(rd / 2 - 0.25, sc.z));
+      let tgtX, tgtZ;
+      if (room.id === 'bad_eg' && sc.x > 0 && sc.z < 0) {
+        // Aus der Walk-In-Dusche nach West/Süd-West in Richtung Waschtisch & Bad blicken
+        tgtX = -rw / 2 + 0.28;
+        tgtZ = Math.min(rd / 2 - 0.45, sc.z + 1.05);
+      } else {
+        const toCX = -sc.x;
+        const toCZ = -sc.z;
+        const len = Math.hypot(toCX, toCZ) || 1;
+        tgtX = sc.x + (toCX / len) * 1.45;
+        tgtZ = sc.z + (toCZ / len) * 1.45;
+      }
+      set3DCameraFromLook(camX, 1.62, camZ, tgtX, 1.12, tgtZ);
+    } else {
+      if (typeof showToast === 'function') showToast('Diese Variante hat keine Dusche – zeige Blick von der Tür.');
+      set3DCamera('door');
+      return;
+    }
+  } else if (preset === 'from_wc') {
+    // 🚽 Blick vom Klo (Sitzhöhe ~1,18 m in Blickrichtung des Geberit-WCs)
+    const wc = objects.find(o => o.type === 'wand_wc' || o.type === 'dusch_wc');
+    if (wc) {
+      const wcc = objCenter(wc);
+      const againstTop = wc.y <= 25;
+      const againstBottom = (wc.y + wc.d) >= room.d - 25;
+      const againstRight = (wc.x + wc.w) >= room.w - 25;
+      const againstLeft = wc.x <= 25;
+      let dx = 0, dz = 1;
+      if (againstTop) { dx = 0; dz = 1; }
+      else if (againstBottom) { dx = 0; dz = -1; }
+      else if (againstRight) { dx = -1; dz = 0; }
+      else if (againstLeft) { dx = 1; dz = 0; }
+      const camX = Math.max(-rw / 2 + 0.22, Math.min(rw / 2 - 0.22, wcc.x + dx * 0.14));
+      const camZ = Math.max(-rd / 2 + 0.22, Math.min(rd / 2 - 0.22, wcc.z + dz * 0.14));
+      set3DCameraFromLook(camX, 1.18, camZ, camX + dx * 1.35, 1.04, camZ + dz * 1.35);
+    } else {
+      set3DCamera('door');
+      return;
+    }
+  } else if (preset === 'from_vanity') {
+    // 🪞 Blick vom Waschbecken in den Raum (Stehhöhe ~1,58 m)
+    const vanity = objects.find(o => o.type === 'waschtisch' || o.type === 'doppelwaschtisch');
+    if (vanity) {
+      const vc = objCenter(vanity);
+      const againstLeft = vanity.x < 25;
+      const againstRight = (vanity.x + vanity.w) > room.w - 25;
+      const againstBottom = (vanity.y + vanity.d) > room.d - 25;
+      let dx = 0, dz = 1;
+      if (againstLeft) { dx = 1; dz = 0; }
+      else if (againstRight) { dx = -1; dz = 0; }
+      else if (againstBottom) { dx = 0; dz = -1; }
+      const camX = Math.max(-rw / 2 + 0.22, Math.min(rw / 2 - 0.22, vc.x + dx * (vc.w / 2 + 0.22)));
+      const camZ = Math.max(-rd / 2 + 0.22, Math.min(rd / 2 - 0.22, vc.z + dz * (vc.d / 2 + 0.22)));
+      set3DCameraFromLook(camX, 1.58, camZ, camX + dx * 1.45, 1.10, camZ + dz * 1.45);
+    } else {
       set3DCamera('door');
       return;
     }
@@ -2423,6 +2502,7 @@ function createAvatar3D(opts = {}) {
 function build3DAvatars(room, objects, rw, rd, warm) {
   avatarsGroup3D = new THREE.Group();
   avatarsGroup3D.visible = state.showAvatars !== false;
+  avatarRoots3D = [];
   avatarAnimators3D = [];
   scene3D.add(avatarsGroup3D);
 
@@ -2440,6 +2520,7 @@ function build3DAvatars(room, objects, rw, rd, warm) {
     av.root.position.set(cx, 0, cz);
     av.root.rotation.y = Math.atan2(faceX - cx, faceZ - cz);
     avatarsGroup3D.add(av.root);
+    avatarRoots3D.push(av.root);
     return { x: cx, z: cz };
   };
 
