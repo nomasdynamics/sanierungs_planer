@@ -601,13 +601,13 @@ const TRADE_DEFINITIONS = [
     laborShare: 0.90,
     baseItems: [
       { id: 'fp_statik', desc: 'Statik & Tragwerksplanung: Berechnung Wanddurchbruch Wohnküche (HEB-Stahlträger, Auflagerpressung), Prüfung 4× Kernbohrung Betondecke Bad EG sowie Tragfähigkeitsnachweis Holzbalkendecke Bad OG (Nass- vs. Trockenestrich, Lasten Dusche/Waschturm)', cost: 1850 },
-      { id: 'fp_bauphysik', desc: 'Bauphysik, GEG-Nachweis & Lüftungskonzept nach DIN 1946-6: Taupunkt-/Wärmebrückenprüfung (Sockel EG, Laibungen, Holzbalkenköpfe OG, Kellerdecke), Dampfbremsenkonzept & Feuchteschutz-Lüftungskonzept inkl. Abstimmung Kaminofen/Abluft', cost: 1150 }
+      { id: 'fp_bauphysik', desc: 'Bauphysik, GEG-Nachweis & Lüftungskonzept nach DIN 1946-6 (alle 3 Räume): Taupunkt-/Wärmebrückenprüfung (Sockel EG, Laibungen, Holzbalkenköpfe OG, Kellerdeckendämmung), Dampfbremsenkonzept & Feuchteschutz-Lüftungskonzept für Wohnküche/Nebenraum EG, Bad EG & Bad OG inkl. Abstimmung Kaminofen/Abluft', cost: 1150 }
     ],
     checklist: [
       'Statischen Nachweis für Wanddurchbruch (HEB-Träger, Auflagerlängen/-polster) & 4 Kernbohrungen (Bewehrungslage Bad EG) VOR Abbruch schriftlich freigeben lassen',
       'Tragfähigkeit & Durchbiegung der Holzbalkendecke im Bad OG statisch prüfen (ggf. leichten Trockenestrich/Entkopplungsplatte statt schwerem Nassestrich festlegen)',
-      'Lüftungskonzept nach DIN 1946-6 erstellen (Feuchteschutz Bäder EG/OG + definierte Nachströmung/Türunterschnitt + Abstimmung Kaminofen & Abluft mit Bezirksschornsteinfeger)',
-      'Bauphysik & Wärmebrücken im Altbau prüfen: kapillarbrechender Bodenaufbau EG (DIN 18533 / GEG), Kellerdeckendämmung, Sockel-/Fensterlaibungs-Details sowie feuchtevariable Dampfbremse an der Holzbalkendecke OG',
+      'Lüftungskonzept nach DIN 1946-6 für alle 3 Räume erstellen (Wohnküche & Nebenraum EG, Bad EG, Bad OG: feuchtegesteuerte Abluft + definierte Nachströmung/WRG + Abstimmung Kaminofen & Muldenlüfter mit Bezirksschornsteinfeger)',
+      'Bauphysik & Wärmebrücken im Altbau prüfen: kapillarbrechender Bodenaufbau EG (DIN 18533 / GEG), Kellerdeckendämmung (U ≤ 0,30 W/(m²·K) inkl. Flankendämmung), Sockel-/Fensterlaibungs-Details sowie feuchtevariable Dampfbremse an der Holzbalkendecke OG',
       'Schallschutz-Details festlegen (Trittschall-Entkopplung Bad OG, Randdämmstreifen Estrich, schallentkoppelte Vorwand- & Abwasserbefestigungen)'
     ],
     defects: [
@@ -654,21 +654,21 @@ const TRADE_DEFINITIONS = [
     baseItems: [
       { id: 'shk_roh', desc: 'Sanitär-Rohmontage (KW/WW/Zirkulation, Abwasser DN 50/100, Vorwandgestelle EG+OG, Druckprüfung)', cost: 7600 },
       { id: 'shk_fbh', desc: 'Fußbodenheizung-Fläche ca. 48 m² (Noppen-/Tackerplatten, Heizrohre, Heizkreisverteiler, Stellmotoren & hydraulischer Abgleich)', cost: 3850 },
-      { id: 'shk_lueftung', desc: 'Kontrollierte, feuchtegesteuerte Bad-Belüftung (Bad EG & Bad OG nach DIN 1946-6 / 18017-3) inkl. leisen Ventilatoren, Abluftführung & Nachströmung', cost: 1450 }
+      { id: 'shk_lueftung', desc: 'Kontrollierte Belüftung für alle 3 Räume nach DIN 1946-6 / DIN 18017-3: feuchtegesteuerte Bad-Abluft in Bad EG & Bad OG (gedämmte Rohre, Nachlauf) sowie Wohnraum-/Küchenlüftung in Wohnküche & Nebenraum EG (dezentrale WRG / geregelte Nachströmung & Abstimmung Muldenlüfter) inkl. Überströmöffnungen', cost: 2650 }
     ],
     checklist: [
       'Druckprüfung (Kalt-/Warmwasser & FBH) mit schriftlichem Protokoll VOR dem Schließen der Vorwände/Estrich',
-      'Gefälle der Abwasserleitungen (1–2 %) und bodengleiche Duschrinne im Bad EG über Kernbohrung prüfen',
-      'Kontrollierte Bad-Abluft (feuchtegesteuert, gedämmte Abluftrohre gegen Kondensat) in Bad EG & OG + Nachströmöffnung/Türunterschnitt gemäß DIN 1946-6 umsetzen',
+      'Gefälle der Abwasserleitungen (1–2 %) und bodengleiche Duschrinne im Bad EG über Kernbohrung prüfen (inkl. werkseitiger Dichtmanschette für DIN 18534)',
+      'Kontrollierte Belüftung in allen 3 Räumen umsetzen: feuchtegesteuerte Abluft (gedämmte Rohre gegen Kondensat) in Bad EG & Bad OG + geregelte Wohnraum-/Küchenlüftung (WRG / Nachströmung + Türunterschnitt) in Wohnküche & Nebenraum EG nach DIN 1946-6',
       'Schnittstelle Trockenbau klären: SHK stellt Vorwandgestelle, Trockenbauer beplankt doppelt mit GKBI + OSB',
       'Hydraulischer Abgleich und Aufheizprotokoll (Funktions- & Belegreifheizen) für Estrich schriftlich vereinbaren'
     ],
     defects: [
       { title: 'Zu geringes Abwassergefälle bei bodengleicher Dusche', desc: 'Führt zu stehendem Wasser in der Duschrinne und regelmäßigen Verstopfungen.' },
-      { title: 'Unzureichende Badlüftung / ungedämmte Abluftrohre im Kaltbereich', desc: 'Führt zu Feuchtestau, Kondensat-Rücklauf und Schimmelbildung – besonders kritisch über der Holzbalkendecke im OG.' },
+      { title: 'Fehlende/unzureichende Belüftung in Wohnküche oder Bädern / ungedämmte Abluftrohre', desc: 'Führt zu Feuchtestau, Kochdunst-Kondensat und Schimmelbildung in allen 3 Räumen – besonders kritisch über der Holzbalkendecke im Bad OG.' },
       { title: 'Fehlendes Aufheizprotokoll der FBH', desc: 'Ohne dokumentiertes Aufheizprotokoll lehnen Parkett- und Fliesenleger häufig die Gewährleistung ab.' }
     ],
-    requestNote: 'Schnittstellen-Hinweis: Bitte die Metall-Vorwandelemente (2× WC, Dusch-UP, Waschtisch) präzise ausrichten und vor Beplankung abdrücken sowie die feuchtegesteuerte Bad-Belüftung (Bad EG & OG) gemäß Lüftungskonzept DIN 1946-6 anbieten.'
+    requestNote: 'Schnittstellen-Hinweis: Bitte die Metall-Vorwandelemente (2× WC, Dusch-UP, Waschtisch) präzise ausrichten und vor Beplankung abdrücken sowie die kontrollierte Belüftung für alle 3 Räume (feuchtegesteuerte Bad-Abluft EG & OG + Wohnküchen-Lüftung/Nachströmung nach DIN 1946-6) anbieten.'
   },
   {
     id: 'elektro',
@@ -695,13 +695,14 @@ const TRADE_DEFINITIONS = [
   },
   {
     id: 'trockenbau',
-    name: 'Putz, Trockenbau & Maler',
+    name: 'Putz, Trockenbau, Dämmung & Maler',
     shortName: 'Putz/Trockenbau',
     color: '#0d9488',
     laborShare: 0.65,
     baseItems: [
       { id: 'tb_putz', desc: 'Kalk-/Sanierputz Wohnküche EG (Wände) & abgehängte Feuchtraum-Trockenbaudecken (Bad EG & OG)', cost: 5400 },
       { id: 'tb_vorwand', desc: 'Trockenbau-Vorwände Bäder: 2× WC-Vorwand (2×12,5 mm GKBI), Dusch-Vorwand/halbhohe Trennwand mit verstärkten UA-Profilen (Bad EG), Waschtisch-Vorwand (OG) inkl. altersgerechter OSB-Verstärkung für Haltegriffe/Duschsitz', cost: 1850 },
+      { id: 'tb_kellerdecke', desc: 'Kellerdeckendämmung unter Bad EG & unterkellerten EG-Bereichen (GEG U ≤ 0,30 W/(m²·K)): 10–12 cm Dämmplatten (WLG 032/035) fugenfrei verklebt/gedübelt inkl. Rohranschlüssen & Wärmebrücken-Flankendämmung', cost: 1950 },
       { id: 'tb_fb', desc: 'Innenfensterbänke (Eiche Wohnküche, Stein/Feuchtraum Bäder) inkl. Fensterlaibungen beiputzen', cost: 1350 },
       { id: 'tb_maler', desc: 'Malerarbeiten (Q3-Spachtelung, diffusionsoffene Silikatfarbe EG & Bäder)', cost: 2600 }
     ],
@@ -709,14 +710,16 @@ const TRADE_DEFINITIONS = [
       'WC- und Dusch-Vorwände erst NACH Sanitär-Druckprüfung doppelt mit 12,5 mm GKBI beplanken',
       'Verstärkte UA-Profile in der halbhohen Duschwand (Bad EG) für sichere Befestigung der Glaswand',
       'OSB-/Holz-Verstärkungsplatten hinter GKBI neben WC und in der Dusche für spätere Haltegriffe/Klappsitz',
+      'Kellerdeckendämmung nach GEG (U ≤ 0,30 W/(m²·K), mind. 10–12 cm WLG 032/035): Dämmplatten dicht gestoßen verkleben/dübeln, Rohrleitungen sauber dämmen & ca. 30 cm Flankendämmung an kalten Kellerwänden mitführen',
       'Bauphysik: feuchtevariable Dampfbremse luftdicht an der Holzbalkendecke Bad OG anschließen; im EG ausschließlich diffusionsoffenen Kalk-/Sanierputz & Silikatfarbe verwenden',
       'Brüstungshöhe Küchenfenster prüfen, damit 90–92 cm Arbeitsplatte sauber unter das Fenster passt'
     ],
     defects: [
       { title: 'Einfach beplankte oder instabile WC-/Dusch-Vorwand', desc: 'Führt zu Rissen in den Fliesenfugen und wackelnden Glasabtrennungen.' },
+      { title: 'Fugen, Lücken oder fehlende Flankendämmung bei der Kellerdeckendämmung', desc: 'Hinterströmung mit kalter Kellerluft verursacht Wärmebrücken, Fußkälte im Bad EG und Kondensat-/Schimmelgefahr an der Kellerdecke.' },
       { title: 'Gipsputz auf feuchtegefährdetem Altbau-Mauerwerk im EG', desc: 'Gips zieht Feuchtigkeit und quillt auf – im EG zwingend Kalk- oder Kalkzementputz verwenden.' }
     ],
-    requestNote: 'Wichtig: Im Trockenbau-Umfang sind ausdrücklich die Vorwände für beide WCs, die halbhohe Duschwand (mit UA-Profilen) sowie OSB-Verstärkungen für altersgerechte Haltegriffe enthalten.'
+    requestNote: 'Wichtig: Im Umfang sind ausdrücklich die Bad-Vorwände (2× WC, halbhohe Duschwand mit UA-Profilen, OSB-Verstärkungen), die luftdichte feuchtevariable Dampfbremse im Bad OG sowie die GEG-konforme Kellerdeckendämmung (10–12 cm WLG 032/035 inkl. Flankendämmung) enthalten.'
   },
   {
     id: 'fliesen',
@@ -725,19 +728,22 @@ const TRADE_DEFINITIONS = [
     color: '#6366f1',
     laborShare: 0.58,
     baseItems: [
-      { id: 'fl_bader', desc: 'Verbundabdichtung nach DIN 18534 (W2-I / W3-I) & Großformat-Feinsteinzeug (60×60 cm) Bad EG + Bad OG inkl. Silikon-Wartungsfugen', cost: 6400 }
+      { id: 'fl_abdicht', desc: 'Fachgerechte Verbundabdichtung nach DIN 18534 (Bad EG + Bad OG): W0-I bis W3-I (bodengleiche Dusche), 2-lagige Kontrastabdichtung, bahnenförmige AIV-B-Abdichtung & Entkopplung auf Holzbalkendecke (Bad OG), Werksmanschette Duschrinne, Eck-/Wand-Dichtbänder & Rohrmanschetten', cost: 1850 },
+      { id: 'fl_bader', desc: 'Fliesenarbeiten Bad EG + Bad OG: Großformat-Feinsteinzeug (60×60 cm, rutschhemmend R10/B in Duschen) im Buttering-Floating-Verfahren inkl. Gefällespachtelung & dauerelastischer Silikon-Wartungsfugen', cost: 4950 }
     ],
     checklist: [
-      'Flüssigabdichtung (2 Anstriche in Kontrastfarben) inkl. Dichtbändern in Ecken & Manschetten an Rohren',
-      'Rutschhemmung mind. R10/B im bodengleichen Duschbereich (altersgerecht)',
-      'Gefälleestrich/-spachtelung im Duschbereich sauber zur Duschrinne (mind. 1,5–2 %)',
-      'Dauerelastische Silikonfugen als Wartungsfugen sauber abziehen (kein Zementmörtel in Innenecken)'
+      'DIN 18534 Wassereinwirkungsklassen strikt einhalten: W3-I in bodengleichen Duschen (Wandflächen bis ≥ 2,00 m), W2-I auf gesamten Badböden inkl. Sockelaufkantung (≥ 5–10 cm), W1-I an Waschtisch & WC',
+      'Bad OG (Holzbalkendecke): zwingend vollflächige bahnenförmige Verbundabdichtung (AIV-B) + Entkopplungsmatte über schwingungsarmem Trockenestrich statt rissanfälligem Dünnanstrich auf Holz',
+      'Bad EG & bodengleiche Duschrinne: werkseitige Dichtmanschette lückenlos in die Verbundabdichtung einbinden; Dichtbänder in allen Wand-/Boden-Ecken, Schnittschutzbänder & elastische Rohrmanschetten an allen Durchdringungen',
+      '2-lagige Abdichtung in Kontrastfarben mit geprüfter Trockenschichtdicke vor dem Fliesenlegen per Fotodokumentation abnehmen',
+      'Rutschhemmung mind. R10/B im bodengleichen Duschbereich & 1,5–2 % Gefälle sauber zur Duschrinne; dauerelastische Silikonfugen in allen Innenecken (kein Zementmörtel)'
     ],
     defects: [
-      { title: 'Lückenhafte Abdichtung nach DIN 18534 in der Dusche', desc: 'Wasser wandert hinter die Fliesen – besonders im OG (Holzbalkendecke) drohen schwere Bauschäden.' },
+      { title: 'Lückenhafte Abdichtung nach DIN 18534 (fehlende Dichtbänder/Manschetten/Schichtdicke)', desc: 'Wasser wandert hinter die Fliesen – besonders auf der Holzbalkendecke im Bad OG drohen unbemerkte Durchfeuchtung und schwere Fäulnisschäden.' },
+      { title: 'Fehlende bahnenförmige Entkopplung/Abdichtung (AIV-B) auf Holzbalkendecke im Bad OG', desc: 'Minimale Balkenbewegungen lassen starre Flüssigabdichtungen und Fliesenfugen reißen.' },
       { title: 'Hohlliegende Großformatfliesen', desc: 'Unzureichendes Buttering-Floating-Verfahren führt zu Rissen bei Belastung.' }
     ],
-    requestNote: 'Bitte Abdichtung nach DIN 18534 (inkl. Holzbalkendecken-Entkopplung im Bad OG) und rutschhemmende Bodenfliesen (R10/B) separat ausweisen.'
+    requestNote: 'Bitte die fachgerechte Verbundabdichtung nach DIN 18534 (W2-I / W3-I, 2-lagig mit Dichtbändern, Rohrmanschetten, Duschrinne-Werksmanschette sowie bahnenförmiger AIV-B-Abdichtung & Entkopplung auf der Holzbalkendecke im Bad OG) und rutschhemmende Bodenfliesen (R10/B) separat ausweisen.'
   },
   {
     id: 'schreiner',
@@ -774,6 +780,7 @@ function getDefaultRisks() {
     { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
     { id: 'r4', trade: 'elektro', title: 'Altbestand-Leitungen (klassische Nullung) im Nebenraum', desc: 'Zusätzliche Stemmarbeiten und Neuverlegung in angrenzenden Wandbereichen.', prob: 45, cost: 1500, status: 'offen' },
     { id: 'r5', trade: 'trockenbau', title: 'Lose Putzschichten / schiefe Altbauwände (Mehrverbrauch Kalkputz)', desc: 'Höhere Putzstärken zum Ausgleich unebener Ziegelwände im EG.', prob: 60, cost: 1400, status: 'offen' },
+    { id: 'r_kellerdecke', trade: 'trockenbau', title: 'Unebene Kellerdecke / dichte Bestandsleitungen erschweren Kellerdeckendämmung', desc: 'Zusätzlicher Aufwand für Ausgleich, Dübelung, Einblas-/Flexdämmung und Rohrdämmung an der Kellerdecke.', prob: 35, cost: 850, status: 'offen' },
     { id: 'r6', trade: 'fliesen', title: 'Schadhafte Holzbalken / Fehlboden im Bad OG', desc: 'Nach Öffnen des alten Badbodens im OG müssen ggf. Balkenköpfe oder OSB-Lagen verstärkt werden.', prob: 40, cost: 2400, status: 'offen' },
     { id: 'r7', trade: 'schreiner', title: 'Lieferzeit-Verzögerung Küche / Sondermaße Türzargen', desc: 'Altbau-Wandstärken erfordern ggf. Sonder-Zargenbreiten.', prob: 30, cost: 900, status: 'offen' }
   ];
@@ -792,8 +799,8 @@ function getDefaultSchedule() {
     { id: 't6', name: '6. Kalkputz EG, Trockenbaudecken & Bad-Vorwände (WCs/Dusche/OSB)', trade: 'trockenbau', start: '2027-04-07', duration: 8, status: 'geplant', diy: false },
     { id: 't7', name: '7. Fußbodenheizung verlegen & Zementestrich einbringen', trade: 'sanitaer', start: '2027-04-19', duration: 5, status: 'geplant', diy: false },
     { id: 't8', name: '8. Estrich-Trocknungszeit & FBH-Aufheizprotokoll (21 Tage)', trade: 'rohbau', start: '2027-04-26', duration: 21, status: 'geplant', diy: false },
-    { id: 't9', name: '9. Kellerdeckendämmung & Vorarbeiten (parallel in Eigenleistung)', trade: 'trockenbau', start: '2027-05-03', duration: 10, status: 'geplant', diy: true },
-    { id: 't10', name: '10. Abdichtung DIN 18534 & Fliesenarbeiten Bad EG + OG', trade: 'fliesen', start: '2027-05-18', duration: 10, status: 'geplant', diy: false },
+    { id: 't9', name: '9. Kellerdeckendämmung (GEG, 10–12 cm WLG 032/035) & Vorarbeiten (parallel Eigenleistung)', trade: 'trockenbau', start: '2027-05-03', duration: 10, status: 'geplant', diy: true },
+    { id: 't10', name: '10. Verbundabdichtung DIN 18534 (Bad EG + Holzbalkendecke OG) & Fliesenarbeiten', trade: 'fliesen', start: '2027-05-18', duration: 10, status: 'geplant', diy: false },
     { id: 't11', name: '11. Malerarbeiten (Silikatfarbe) & Fensterbänke', trade: 'trockenbau', start: '2027-05-26', duration: 6, status: 'geplant', diy: true },
     { id: 't12', name: '12. Eichenparkett Wohnküche & Nebenraum (nach CM-Messung)', trade: 'schreiner', start: '2027-06-03', duration: 5, status: 'geplant', diy: false },
     { id: 't13', name: '13. Feinmontage Sanitär, Elektro & 3 schwellenlose Innentüren', trade: 'sanitaer', start: '2027-06-10', duration: 6, status: 'geplant', diy: false },
@@ -1101,6 +1108,24 @@ function loadState() {
         merged.schedule.splice(t0Idx >= 0 ? t0Idx + 1 : 0, 0, defT0b);
       }
       merged._bauphysikStatikMigV10 = true;
+    }
+    // Einmaliges Update: Kellerdeckendämmungs-Risiko & präzisierte Gantt-Bezeichnungen ergänzen
+    if (!merged._abdichtLueftKellerMigV11) {
+      if (Array.isArray(merged.risks) && !merged.risks.some(r => r.id === 'r_kellerdecke')) {
+        const defRk = getDefaultRisks().find(r => r.id === 'r_kellerdecke');
+        if (defRk) merged.risks.push({ ...defRk });
+      }
+      if (Array.isArray(merged.schedule)) {
+        const t9 = merged.schedule.find(t => t.id === 't9');
+        if (t9 && t9.name === '9. Kellerdeckendämmung & Vorarbeiten (parallel in Eigenleistung)') {
+          t9.name = '9. Kellerdeckendämmung (GEG, 10–12 cm WLG 032/035) & Vorarbeiten (parallel Eigenleistung)';
+        }
+        const t10 = merged.schedule.find(t => t.id === 't10');
+        if (t10 && t10.name === '10. Abdichtung DIN 18534 & Fliesenarbeiten Bad EG + OG') {
+          t10.name = '10. Verbundabdichtung DIN 18534 (Bad EG + Holzbalkendecke OG) & Fliesenarbeiten';
+        }
+      }
+      merged._abdichtLueftKellerMigV11 = true;
     }
     return merged;
   } catch (e) {
