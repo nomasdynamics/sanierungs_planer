@@ -460,7 +460,7 @@ Geplanter Ausführungszeitraum: ${state.owner.timeline || 'Frühjahr 2027'}
 Leistungsumfang laut unserer aktuellen Planung:
 ${posList || '- Gemäß Vor-Ort-Besichtigung'}
 
-${td.requestNote ? 'Wichtiger Hinweis:\n' + td.requestNote + '\n' : ''}Wir freuen uns über eine kurze Rückmeldung zur Terminvereinbarung für eine Vor-Ort-Besichtigung.
+Wir freuen uns über eine kurze Rückmeldung zur Terminvereinbarung für eine Vor-Ort-Besichtigung.
 
 Mit freundlichen Grüßen
 ${state.owner.name || '[Ihr Name]'}
