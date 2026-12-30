@@ -579,6 +579,7 @@ const TRADE_DEFINITIONS = [
     color: '#52525b',
     laborShare: 0.62,
     baseItems: [
+      { id: 'rb_schadstoff', desc: 'Schadstoffuntersuchung vor Rückbau (Asbest/KMF/PAK-Probenahme an Fliesenkleber, Putz, Estrich/Bitumen & Laborbericht nach TRGS 519 / GefStoffV)', cost: 950 },
       { id: 'rb_entkern', desc: 'Entkernung, Rückbau Altbäder/Küche & Entsorgung (Bauschutt-/Baumisch-Container)', cost: 2600 },
       { id: 'rb_einr', desc: 'Baustelleneinrichtung, Staubschutztüren, Schutzvlies & Bautrockner-Miete', cost: 1150 },
       { id: 'rb_boden_eg', desc: 'Neuer Bodenaufbau Wohnküche EG (22 m²) nach Stand d. Technik: Rückbau Altbestand, Schaumglasschotter, neue Stahlbeton-Bodenplatte, Abdichtung DIN 18533, GEG-Dämmung & Zementestrich', cost: 5900 },
@@ -587,6 +588,7 @@ const TRADE_DEFINITIONS = [
       { id: 'rb_kern', desc: '4× Kernbohrung Betondecke Bad EG in Keller (Abwasser DN 100 / Duschrinne / Steigstrang)', cost: 1200 }
     ],
     checklist: [
+      'Schadstoffuntersuchung vor Rückbau durchführen (Probenahme Fliesenkleber, Spachtelmasse, Bitumen/Estrich & Dämmung auf Asbest/PAK/KMF – Bauherren-Erkundungspflicht GefStoffV)',
       'Schürfloch im Küchenboden vor Baubeginn zur Prüfung Fundamenttiefe & Feuchte',
       'Statik-Nachweis und Auflagerlänge für HEB-Stahlträger am Wanddurchbruch prüfen',
       'Abdichtung gegen Bodenfeuchte nach DIN 18533 vollflächig & an aufgehende Wände hochgezogen',
@@ -594,10 +596,11 @@ const TRADE_DEFINITIONS = [
       'Belegreife Estrich vor Bodenbelag per CM-Messung dokumentieren (Zementestrich ≤ 1,8 CM-% bei FBH)'
     ],
     defects: [
+      { title: 'Rückbau ohne vorherige Schadstoffuntersuchung (Asbest/PAK/KMF)', desc: 'Fehlende Probenahme vor Abbruch führt zu Baustopp, Gesundheitsrisiken und hohen Entsorgungs-Mehrkosten als Sondermüll.' },
       { title: 'Fehlende oder beschädigte Bodenabdichtung (DIN 18533)', desc: 'Aufsteigende Feuchte im EG führt später zu Parkettschäden und Schimmel am Wandsockel.' },
       { title: 'Schallbrücken am Estrich', desc: 'Fehlender Randdämmstreifen oder Mörtelbrücken übertragen Trittschall ins gesamte Gebäude.' }
     ],
-    requestNote: 'Wichtig: Kein gestampfter Boden – wir benötigen einen kompletten Neuaufbau nach Stand der Technik (DIN 18533 & GEG) mit kapillarbrechender Schicht, neuer Bodenplatte, Abdichtung, Dämmung und Zementestrich für Fußbodenheizung.'
+    requestNote: 'Wichtig: Vor dem Rückbau wird eine Schadstoffuntersuchung (Asbest/PAK/KMF nach GefStoffV / TRGS 519) durchgeführt; der Freigabebericht liegt vor Baustart vor. Kein gestampfter Boden – wir benötigen einen kompletten Neuaufbau nach Stand der Technik (DIN 18533 & GEG) mit kapillarbrechender Schicht, neuer Bodenplatte, Abdichtung, Dämmung und Zementestrich für Fußbodenheizung.'
   },
   {
     id: 'sanitaer',
@@ -715,6 +718,7 @@ const TRADE_DEFINITIONS = [
 // ==================== DEFAULT RISKS ====================
 function getDefaultRisks() {
   return [
+    { id: 'r0', trade: 'rohbau', title: 'Schadstofffund vor Rückbau (Asbest im Fliesenkleber, PAK oder alte KMF)', desc: 'Falls die Schadstoffuntersuchung belastete Baustoffe ergibt, wird eine Fachsanierung & Sondermüll-Entsorgung nach TRGS 519/521 erforderlich.', prob: 35, cost: 3200, status: 'offen' },
     { id: 'r1', trade: 'rohbau', title: 'Feuchte / mangelnde Fundamenttiefe im Küchen-Altboden', desc: 'Beim Auskoffern zeigt sich ggf. Bedarf an Unterfangung oder tieferer Schotterschicht.', prob: 40, cost: 2800, status: 'offen' },
     { id: 'r2', trade: 'rohbau', title: 'Aufwendigere Stahlträger-Auflager am Wanddurchbruch', desc: 'Mauerwerk an den Auflagern muss evtl. mit Betonpolstern verstärkt werden.', prob: 35, cost: 1600, status: 'offen' },
     { id: 'r3', trade: 'sanitaer', title: 'Alter Fallstrang / Gussrohr muss bis in den Keller getauscht werden', desc: 'Korrodierte Altbau-Abflussrohre im Schacht erfordern Komplettaustausch.', prob: 50, cost: 2200, status: 'offen' },
@@ -728,6 +732,7 @@ function getDefaultRisks() {
 // ==================== DEFAULT SCHEDULE (FRÜHJAHR 2027) ====================
 function getDefaultSchedule() {
   return [
+    { id: 't0', name: '0. Schadstoffuntersuchung vor Rückbau (Probenahme, Laboranalyse & Freigabe)', trade: 'rohbau', start: '2027-02-15', duration: 10, status: 'geplant', diy: false },
     { id: 't1', name: '1. Baustelleneinrichtung, Entkernung & Schürfloch EG', trade: 'rohbau', start: '2027-03-01', duration: 6, status: 'geplant', diy: true },
     { id: 't2', name: '2. Wanddurchbruch Wohnküche & HEB-Stahlträger', trade: 'rohbau', start: '2027-03-08', duration: 5, status: 'geplant', diy: false },
     { id: 't3', name: '3. Neuer Bodenaufbau EG (Stand d. Technik) & 4× Kernbohrung Bad EG', trade: 'rohbau', start: '2027-03-15', duration: 7, status: 'geplant', diy: false },
@@ -934,6 +939,25 @@ function loadState() {
         });
       });
       merged._noBarhockerMigV7 = true;
+    }
+    // Einmaliges Update: Schadstoffuntersuchung vor Rückbau in Risiken & Ablaufplan ergänzen
+    if (!merged._schadstoffMigV8) {
+      if (Array.isArray(merged.risks) && !merged.risks.some(r => r.id === 'r0')) {
+        merged.risks.unshift(getDefaultRisks()[0]);
+      }
+      if (Array.isArray(merged.schedule) && !merged.schedule.some(t => t.id === 't0')) {
+        const defT0 = { ...getDefaultSchedule()[0] };
+        const firstStart = merged.schedule[0] && merged.schedule[0].start;
+        if (firstStart) {
+          const d = new Date(firstStart + 'T12:00:00Z');
+          if (!Number.isNaN(d.getTime())) {
+            d.setUTCDate(d.getUTCDate() - 14);
+            defT0.start = d.toISOString().slice(0, 10);
+          }
+        }
+        merged.schedule.unshift(defT0);
+      }
+      merged._schadstoffMigV8 = true;
     }
     return merged;
   } catch (e) {

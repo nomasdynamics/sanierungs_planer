@@ -72,7 +72,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 - [x] **Reine Renovierungs- & Ausbau-Kalkulation:**
   - **Ausgeschlossen aus den Kosten (bleiben aber in 2D/3D):** Alle losen Möbel (*Sofa, Esstisch, Eckbank, Couchtisch, Lowboard, Bad-Sitzbank*), **Kaminofen** sowie **Pendelleuchten, Bad-Accessoires, Föhn etc.**
   - Klare Elektro-Bezeichnungen (z. B. *„Doppelsteckdose Waschtisch“*).
-- [x] **6 Gewerke:** Rohbau/Abbruch/Estrich, Sanitär/Heizung/FBH, Elektro, Putz/Trockenbau/Maler (inkl. WC-/Dusch-Vorwände mit UA-Profilen & OSB-Verstärkungen), Fliesen/Abdichtung (DIN 18534), Küche/Böden/Türen (Schreiner).
+- [x] **6 Gewerke:** Rohbau/Abbruch/Estrich (inkl. **Schadstoffuntersuchung vor dem Rückbau** nach TRGS 519 / GefStoffV), Sanitär/Heizung/FBH, Elektro, Putz/Trockenbau/Maler (inkl. WC-/Dusch-Vorwände mit UA-Profilen & OSB-Verstärkungen), Fliesen/Abdichtung (DIN 18534), Küche/Böden/Türen (Schreiner).
 - [x] **Volle Bearbeitbarkeit:** Jede Position einzeln an-/abwählbar, Text & Betrag direkt editierbar, eigene Positionen hinzufügbar, Reset auf Standardpreise.
 - [x] **Steuerung:** Eigenleistungs-Anteil (Lohn %) je Gewerk, Brutto/Netto (19%), Altbau-Puffer (0–25%) *oder* Kopplung an gewichteten Risikopuffer (Tab 5), Optionen für Nebenraum-Boden (18 m²) & neuen Zählerschrank (+4.800 €).
 - [x] **Funktionierendes Drucken / PDF & CSV-Export:**
@@ -104,7 +104,7 @@ Dieses Dokument bündelt **alle fachlichen Anforderungen, Design-Details und Feh
 ---
 
 ## 8. Tab 7: Ablaufplan / Interaktives Gantt-Chart
-- [x] Realistischer Standard-Bauzeitenplan (14 Phasen ab Frühjahr 2027, inkl. 21 Tage Estrich-Trocknung & paralleler Eigenleistungsphasen).
+- [x] Realistischer Standard-Bauzeitenplan (15 Phasen inkl. vorgelagerter **Phase 0: Schadstoffuntersuchung vor Rückbau**, ab Frühjahr 2027, inkl. 21 Tage Estrich-Trocknung & paralleler Eigenleistungsphasen).
 - [x] Globales Baubeginn-Datum verschiebt den gesamten Ablaufplan synchron.
 - [x] **Direkte Interaktion im Gantt-Chart (Maus & Touch):**
   - Balken ziehen → Startdatum verschieben
@@ -153,3 +153,4 @@ Neue oder geänderte Anforderungen aus dem Chat werden automatisch sowohl in den
 | 2026-12-30 | 3D | Anzeige der 3D-Blickoptionen raum- und variantenabhängig geschaltet: Wohnküche zeigt Tür-, Esstisch/Eckbank- und Koch-Blick; Bad EG & Bad OG zeigen Tür-, WC-, Waschbecken- sowie (nur bei Varianten mit Dusche) Dusch-Blicke; Übersicht & Vogelperspektive immer sichtbar. | Umgesetzt |
 | 2026-12-30 | 3D | Avatar-Geometrie & Kollisionsfreiheit behoben: Haare streng hinter/oberhalb der Gesichtszone ausgerichtet (kein Durchschimmern im Gesicht bei Bob, Dutt und Kurzhaar) sowie Armposen und Abstände so korrigiert, dass Hände bei allen 19 Raumvarianten und allen Animationsphasen niemals durch Arbeitsplatten, Esstische, Waschtische oder Waschturm hindurchgehen. | Umgesetzt |
 | 2026-12-30 | 3D | Dritte Farbvariante „Modern Schwarz“ (`mat3d: 'black'`) für die 3D-Einrichtung ergänzt (mattschwarze Küchen-/Badmöbel, dunkle Stein-Arbeitsplatte, schwarze Tische/Türen, Chromgriffe, anthrazitfarbene Polster & heller Kontrastteppich; halbhohe Duschwand & Geberit WC-Vorwandkasten bleiben reinweiß `#ffffff`). | Umgesetzt |
+| 2026-12-30 | Kosten / Risiken / Gantt | Schadstoffuntersuchung vor dem Rückbau (Asbest/PAK/KMF nach TRGS 519 / GefStoffV) durchgängig ergänzt: Kostenposition im Rohbau (950 €), Hinweis im Rohbau-Anfragetext, Checklistenpunkt, Baumangel-Warnung & Risikoposition in Tab 5 sowie vorgelagerte Phase 0 im Gantt-Ablaufplan (14 Tage vor Abbruch, inkl. `localStorage`-Migration `_schadstoffMigV8`). | Umgesetzt |
