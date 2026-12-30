@@ -390,13 +390,19 @@ function sync3DControlButtons() {
 
   const mw = document.getElementById('matbtn-white');
   const mwa = document.getElementById('matbtn-warm');
+  const mb = document.getElementById('matbtn-black');
   if (mw && mwa) {
     mw.className = matMode === 'white'
-      ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm'
-      : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600';
+      ? 'px-2 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm'
+      : 'px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600';
     mwa.className = matMode === 'warm'
-      ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm'
-      : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600';
+      ? 'px-2 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm'
+      : 'px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600';
+    if (mb) {
+      mb.className = matMode === 'black'
+        ? 'px-2 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-white shadow-sm'
+        : 'px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600';
+    }
   }
   const ld = document.getElementById('lightbtn-day');
   const ln = document.getElementById('lightbtn-night');
@@ -948,6 +954,7 @@ function build3DScene() {
   const rh = 2.55;
   const wt = 0.14;
   const warm = state.mat3d === 'warm';
+  const black = state.mat3d === 'black';
 
   // Dynamische Lichtquellen für die Tagesverlauf-Simulation
   const hemi = new THREE.HemisphereLight('#ffffff', '#d6d3d1', 0.84);
@@ -987,11 +994,18 @@ function build3DScene() {
     : new THREE.MeshStandardMaterial({ map: getTileTex(Math.max(2, rw * 1.4), Math.max(2, rd * 1.4), warm), roughness: 0.42 });
   const matWood = new THREE.MeshStandardMaterial({ map: getOakTex(1, 1), roughness: 0.48 });
   const matWhitePure = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.36 });
-  const matCabinet = new THREE.MeshStandardMaterial({ color: warm ? '#f3efe9' : '#f8fafc', roughness: 0.42 });
-  const matCounter = warm ? matWood : new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.34 });
-  const matMetalDark = new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.34, metalness: 0.55 });
-  const matGroove = new THREE.MeshStandardMaterial({ color: '#a1a1aa', roughness: 0.65 });
+  const matCabinet = new THREE.MeshStandardMaterial({
+    color: black ? '#23262b' : (warm ? '#f3efe9' : '#f8fafc'),
+    roughness: black ? 0.44 : 0.42,
+    metalness: black ? 0.08 : 0.0
+  });
+  const matCounter = black
+    ? new THREE.MeshStandardMaterial({ color: '#17191d', roughness: 0.30, metalness: 0.12 })
+    : (warm ? matWood : new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.34 }));
+  const matMetalDark = new THREE.MeshStandardMaterial({ color: black ? '#141518' : '#27272a', roughness: 0.34, metalness: 0.55 });
+  const matGroove = new THREE.MeshStandardMaterial({ color: black ? '#0d0f12' : '#a1a1aa', roughness: 0.65 });
   const matChrome = new THREE.MeshStandardMaterial({ color: '#e4e4e7', roughness: 0.18, metalness: 0.88 });
+  const matHandle = black ? matChrome : matMetalDark;
   const matGlass = new THREE.MeshPhysicalMaterial({
     color: '#e0f2fe',
     transparent: true,
@@ -1011,11 +1025,19 @@ function build3DScene() {
     depthWrite: false
   });
   const matFabric = new THREE.MeshStandardMaterial({
-    map: getFabricTex(warm ? 'fabric_warm' : 'fabric_cool', warm ? '#a8a29e' : '#94a3b8', 3, 3),
+    map: getFabricTex(
+      black ? 'fabric_black' : (warm ? 'fabric_warm' : 'fabric_cool'),
+      black ? '#2c3037' : (warm ? '#a8a29e' : '#94a3b8'),
+      3, 3
+    ),
     roughness: 0.92
   });
   const matRug = new THREE.MeshStandardMaterial({
-    map: getFabricTex(warm ? 'rug_warm' : 'rug_cool', warm ? '#d6cfc4' : '#cbd5e1', 5, 5),
+    map: getFabricTex(
+      black ? 'rug_black' : (warm ? 'rug_warm' : 'rug_cool'),
+      black ? '#d4d4d8' : (warm ? '#d6cfc4' : '#cbd5e1'),
+      5, 5
+    ),
     roughness: 0.95
   });
   const matLedWarm = new THREE.MeshStandardMaterial({
@@ -1024,10 +1046,10 @@ function build3DScene() {
     emissiveIntensity: 0.35
   });
   const matCutWall = new THREE.MeshStandardMaterial({ color: '#d4d4d8', roughness: 0.85 });
-  const skMat = warm ? matWood : matWhitePure;
+  const skMat = black ? matMetalDark : (warm ? matWood : matWhitePure);
   const matWinFrame = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.32 });
-  const sillMat = warm ? matWood : matWinFrame;
-  const doorLeafMat = warm ? matWood : new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.4 });
+  const sillMat = black ? matCounter : (warm ? matWood : matWinFrame);
+  const doorLeafMat = black ? matCabinet : (warm ? matWood : new THREE.MeshStandardMaterial({ color: '#f4f4f5', roughness: 0.4 }));
 
   const interiorLights = [];
   const windowLights = [];
@@ -1442,11 +1464,11 @@ function build3DScene() {
       for (let i = 0; i < modCount; i++) {
         const u = -longLen / 2 + (i + 0.5) * modW;
         if (alongX) {
-          addBox(0.14, 0.015, 0.022, matMetalDark, cx + u, oh - 0.11, cz + frontSign * (od / 2 + 0.012), false);
+          addBox(0.14, 0.015, 0.022, matHandle, cx + u, oh - 0.11, cz + frontSign * (od / 2 + 0.012), false);
           // Schubladenfuge horizontal
           addBox(modW - 0.02, 0.006, 0.006, matGroove, cx + u, oh - 0.28, cz + frontSign * (od / 2 + 0.002), false);
         } else {
-          addBox(0.022, 0.015, 0.14, matMetalDark, cx + frontSign * (ow / 2 + 0.012), oh - 0.11, cz + u, false);
+          addBox(0.022, 0.015, 0.14, matHandle, cx + frontSign * (ow / 2 + 0.012), oh - 0.11, cz + u, false);
           addBox(0.006, 0.006, modW - 0.02, matGroove, cx + frontSign * (ow / 2 + 0.002), oh - 0.28, cz + u, false);
         }
       }
@@ -1620,7 +1642,7 @@ function build3DScene() {
       }
     } else if (o.type === 'esstisch') {
       // Tischplatte
-      const topMat = warm ? matWood : matWhitePure;
+      const topMat = black ? matCabinet : (warm ? matWood : matWhitePure);
       addBox(ow, 0.045, od, topMat, cx, oh - 0.022, cz);
       // Beine: Im Holzoptik-Modus MASSIVE Eichenholz-Beine + Holz-Zarge!
       const legMat = warm ? matWood : matMetalDark;
@@ -1674,7 +1696,7 @@ function build3DScene() {
         addDiningChair(o.x + o.w + 28, py, 'west');
       }
     } else if (o.type === 'couchtisch') {
-      const topMat = warm ? matWood : matWhitePure;
+      const topMat = black ? matCabinet : (warm ? matWood : matWhitePure);
       const legMat = warm ? matWood : matMetalDark;
       const cyl = new THREE.Mesh(
         new THREE.CylinderGeometry(Math.min(ow, od) / 2, Math.min(ow, od) / 2, 0.042, 28),
@@ -1704,7 +1726,9 @@ function build3DScene() {
         addBox(0.05, 0.06, 0.05, warm ? matWood : matMetalDark, cx + dx, 0.03, cz + dz);
       });
 
-      const cushionColors = warm ? ['#d6d3d1', '#b45309', '#e7e5e4'] : ['#cbd5e1', '#64748b', '#e2e8f0'];
+      const cushionColors = black
+        ? ['#52525b', '#a1a1aa', '#3f3f46']
+        : (warm ? ['#d6d3d1', '#b45309', '#e7e5e4'] : ['#cbd5e1', '#64748b', '#e2e8f0']);
       if (od > ow) {
         addBox(0.22, 0.78, od, matFabric, cx - ow / 2 + 0.11, 0.41, cz);
         addBox(ow, 0.56, 0.18, matFabric, cx, 0.30, cz - od / 2 + 0.09);
@@ -1836,7 +1860,7 @@ function build3DScene() {
       // Beleuchtete Dusch-Nische in der nächstgelegenen Wand
       const nearEast = (o.x + o.w) >= room.w - 20;
       const nearWest = o.x <= 20;
-      const nicheMat = new THREE.MeshStandardMaterial({ color: warm ? '#d6cfc4' : '#cbd5e1', roughness: 0.5 });
+      const nicheMat = new THREE.MeshStandardMaterial({ color: black ? '#27272a' : (warm ? '#d6cfc4' : '#cbd5e1'), roughness: 0.5 });
       if (nearEast) {
         addBox(0.04, 0.32, 0.52, nicheMat, cx + ow / 2 - 0.02, 1.32, cz, false);
         addBox(0.02, 0.02, 0.46, matLedWarm, cx + ow / 2 - 0.03, 1.46, cz, false);
@@ -2060,7 +2084,7 @@ function build3DScene() {
           addBox(0.022, 0.022, span - 0.04, tubeMat, cx, ry, cz, false);
         }
         // Gefaltetes Handtuch über mittlerer Sprosse
-        const towelMat = new THREE.MeshStandardMaterial({ color: warm ? '#e7e5e4' : '#f1f5f9', roughness: 0.92 });
+        const towelMat = new THREE.MeshStandardMaterial({ color: black ? '#3f3f46' : (warm ? '#e7e5e4' : '#f1f5f9'), roughness: 0.92 });
         addBox(0.055, 0.42, span * 0.56, towelMat, cx + (o.x < 30 ? 0.025 : -0.025), baseY + oh * 0.56, cz);
       } else {
         addBox(0.032, oh, 0.032, tubeMat, cx - span / 2 + 0.02, baseY + oh / 2, cz);
@@ -2069,7 +2093,7 @@ function build3DScene() {
           const ry = baseY + 0.08 + i * ((oh - 0.16) / 11);
           addBox(span - 0.04, 0.022, 0.022, tubeMat, cx, ry, cz, false);
         }
-        const towelMat = new THREE.MeshStandardMaterial({ color: warm ? '#e7e5e4' : '#f1f5f9', roughness: 0.92 });
+        const towelMat = new THREE.MeshStandardMaterial({ color: black ? '#3f3f46' : (warm ? '#e7e5e4' : '#f1f5f9'), roughness: 0.92 });
         addBox(span * 0.56, 0.42, 0.055, towelMat, cx, baseY + oh * 0.56, cz + (o.y <= 25 ? 0.025 : -0.025));
       }
     }
