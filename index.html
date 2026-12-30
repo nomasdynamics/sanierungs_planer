@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BauPlaner">
   <title>BauPlaner • Sanierung/Altersgerechter Umbau</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="vendor/tailwindcss.js"></script>
+  <script src="vendor/three.min.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -712,13 +712,12 @@
             <p>Diese Website wird bei einem externen Hosting-Dienstleister bereitgestellt (<em>[Hosting-Anbieter eintragen, z. B. GitHub Pages / Netlify / Cloudflare Pages]</em>). Beim Aufruf der Seite werden durch den Hoster technisch notwendige Server-Logfiles (u. a. IP-Adresse, Datum und Uhrzeit des Abrufs, abgerufene Datei, Browsertyp/Betriebssystem) verarbeitet, um die technische Auslieferung und Systemsicherheit zu gewährleisten (berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO).</p>
           </div>
           <div>
-            <h4 class="font-bold text-zinc-900 mb-0.5">5. Externe Programmbibliotheken (CDNs) – Keine Google Fonts</h4>
-            <p>Es werden <strong>keine Google Fonts</strong> oder sonstige externe Schriftdienste geladen; die Darstellung nutzt ausschließlich lokale Systemschriften Ihres Endgeräts.</p>
-            <p class="mt-1">Zur Darstellung des Layouts und der 3D-Ansicht werden Programmbibliotheken über Content Delivery Networks eingebunden: <strong>Tailwind CSS</strong> (<code>cdn.tailwindcss.com</code>, Tailwind Labs Inc.) und <strong>Three.js</strong> (<code>cdnjs.cloudflare.com</code>, Cloudflare Inc., USA). Beim Laden dieser Dateien wird aus technischen Gründen Ihre IP-Adresse an den jeweiligen Anbieter übermittelt (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an einer sicheren und effizienten Bereitstellung; bei Übermittlungen in die USA stützt sich dies auf das EU-US Data Privacy Framework bzw. Standardvertragsklauseln nach Art. 44 ff. DSGVO).</p>
+            <h4 class="font-bold text-zinc-900 mb-0.5">5. Keine externen Schriftarten &amp; keine externen CDNs</h4>
+            <p>Es werden <strong>keine Google Fonts</strong> und <strong>keine externen Content Delivery Networks (CDNs)</strong> eingebunden. Die Anwendung nutzt ausschließlich lokale Systemschriften Ihres Endgeräts; alle eingesetzten Programmbibliotheken (<strong>Tailwind CSS</strong> und <strong>Three.js</strong>) werden lokal vom selben Server ausgeliefert. Beim Aufruf der Seite erfolgt daher <strong>keine Datenübertragung an Drittanbieter</strong> (wie Google oder Cloudflare).</p>
           </div>
           <div>
-            <h4 class="font-bold text-zinc-900 mb-0.5">6. Externe Links, Telefon- &amp; E-Mail-Funktionen</h4>
-            <p>Wenn Sie im Bereich „Handwerker &amp; Anfragen“ auf eine externe Website (<code>https://…</code>), eine Telefonnummer (<code>tel:</code>) oder den E-Mail-Anfrage-Button (<code>mailto:</code>) klicken, verlassen Sie diese Anwendung bzw. öffnen Ihr eigenes Telefon- oder E-Mail-Programm. Für die Datenverarbeitung der jeweiligen Drittanbieter gelten deren eigene Datenschutzerklärungen.</p>
+            <h4 class="font-bold text-zinc-900 mb-0.5">6. Eigene Kontakte, externe Links, Telefon- &amp; E-Mail-Funktionen</h4>
+            <p>Wenn Sie im Bereich „Handwerker &amp; Anfragen“ eigene Kontakte speichern, verbleiben diese ausschließlich lokal in Ihrem Browser. Klicken Sie auf eine selbst hinterlegte Website (<code>https://…</code>), Telefonnummer (<code>tel:</code>) oder den E-Mail-Anfrage-Button (<code>mailto:</code>), verlassen Sie diese Anwendung bzw. öffnen Ihr eigenes Telefon- oder E-Mail-Programm; ab diesem Zeitpunkt gelten die Datenschutzbestimmungen des jeweiligen Zielanbieters.</p>
           </div>
           <div>
             <h4 class="font-bold text-zinc-900 mb-0.5">7. Ihre Rechte als betroffene Person (Art. 15–21, 77 DSGVO)</h4>
@@ -739,8 +738,8 @@
             <p>Hinterlegte Standardpreise stellen unverbindliche Erfahrungswerte dar und können je nach Bausubstanz, Materialwahl, regionaler Marktlage und Ausführungszeitpunkt erheblich abweichen. Eine Gewähr für die Vollständigkeit oder Richtigkeit wird ausgeschlossen.</p>
           </div>
           <div>
-            <h4 class="font-bold text-zinc-900 mb-0.5">3. Externe Links &amp; regionale Handwerker-Kontakte</h4>
-            <p>Die aufgeführten Fachbetriebe stellen eine unverbindliche Beispiel- und Orientierungsübersicht dar (keine Empfehlung, keine Partnerschaft). Für Inhalte externer verlinkter Websites sind ausschließlich deren jeweilige Betreiber verantwortlich. Falls ein genannter Betrieb eine Korrektur oder Löschung seiner Daten wünscht, genügt eine kurze Mitteilung an die im Impressum genannte E-Mail-Adresse – der Eintrag wird dann umgehend angepasst oder entfernt.</p>
+            <h4 class="font-bold text-zinc-900 mb-0.5">3. Externe Links &amp; selbst gespeicherte Kontakte</h4>
+            <p>Die Anwendung enthält keine vorbefüllten personenbezogenen Kontaktdaten von Dritten. Von Ihnen lokal hinzugefügte Kontakte und externe Links liegen in Ihrer eigenen Verantwortung; für Inhalte externer verlinkter Websites sind ausschließlich deren jeweilige Betreiber verantwortlich.</p>
           </div>
           <div>
             <h4 class="font-bold text-zinc-900 mb-0.5">4. Produkt- und Markenbezeichnungen</h4>
