@@ -801,23 +801,72 @@ function getDefaultSchedule() {
   ];
 }
 
-// ==================== EIGENE HANDWERKER-KONTAKTE (LOKAL, KEINE DRITTDATEN IM CODE) ====================
+// ==================== REGIONALE HANDWERKER & ANBIETER (RAUM PFARRKIRCHEN / ROTTAL-INN) ====================
 function getDefaultContacts() {
   return {
-    schadstoff: [],
-    fachplanung: [],
-    rohbau: [],
-    sanitaer: [],
-    elektro: [],
-    trockenbau: [],
-    fliesen: [],
-    schreiner: []
+    schadstoff: [
+      { id: 'c_schad_1', name: 'IGUTEC Ingenieurgemeinschaft für Umwelttechnologien GmbH', focus: 'Gebäudeschadstoffe, Asbestanalysen (TRGS 519), Raumluftmessungen & Sanierungsplanung', address: 'Keplerring 13, 84030 Ergolding (Einsatzgebiet Niederbayern)', phone: '0871 97319-0', email: 'info@igutec.de', web: 'https://www.igutec.de' },
+      { id: 'c_schad_2', name: 'AGROLAB Labor GmbH (Standort Bruckberg)', focus: 'Akkreditiertes Umweltlabor für Materialproben (Asbest, KMF, PAK)', address: 'Dr.-Pauling-Straße 3, 84079 Bruckberg (Niederbayern)', phone: '08765 93996-0', web: 'https://www.agrolab.com' },
+      { id: 'c_schad_3', name: 'Ingenieur- & Sachverständigenbüro Dipl.-Ing. (FH) Jürgen Koskowski', focus: 'Ö.b.u.v. Sachverständiger für Schäden an Gebäuden & Baubegleitung', address: 'Bürgerwaldstraße 1 1/2, 84330 Eggenfelden (Rottal-Inn)', web: 'https://www.koskowski.com' },
+      { id: 'c_schad_4', name: 'Landratsamt Rottal-Inn (Bautechnik / Altlasten)', focus: 'Behördliche Auskunft zu Sachverständigen & Entsorgung im Landkreis', address: 'Ringstraße 4–7, 84347 Pfarrkirchen', phone: '08561 20-0', email: 'info@rottal-inn.de', web: 'https://www.rottal-inn.de' }
+    ],
+    fachplanung: [
+      { id: 'c_fp_1', name: 'IGK Ingenieurgesellschaft Klein mbH', focus: 'Tragwerksplanung, Baustatik & Konstruktiver Ingenieurbau', address: 'Passauer Str. 101, 84347 Pfarrkirchen', phone: '08561 2388-0', web: 'https://www.igk-klein.de' },
+      { id: 'c_fp_2', name: 'Seeberger Friedl Planungsgesellschaft mbH (Büro Pfarrkirchen)', focus: 'Tragwerksplanung & Baustatik', address: 'Innere Simbacher Str. 6, 84347 Pfarrkirchen', phone: '08561 9647-0', web: 'https://www.sfp-ingenieure.de' },
+      { id: 'c_fp_3', name: 'Ingenieurbüro Herbert Göbl', focus: 'Baustatik & Tragwerksplanung', address: 'Sonnenstr. 35, 84347 Pfarrkirchen', phone: '08561 4127', web: 'https://www.ib-goebl.de' },
+      { id: 'c_fp_4', name: 'Ingenieurbüro Martin Huber', focus: 'Tragwerksplanung & Statik', address: 'Stadtplatz 14, 84347 Pfarrkirchen', phone: '08561 9892134', web: 'https://www.statik-huber.de' },
+      { id: 'c_fp_5', name: 'Energie Beratung Planung (EBP) – Florian Surner', focus: 'Energieberater (HWK), Bauphysik, GEG & Wärmeschutz', address: 'Oberham 25b, 84347 Pfarrkirchen', phone: '08561 919800', email: 'info@ebp-surner.de', web: 'https://www.ebp-surner.de' },
+      { id: 'c_fp_6', name: 'FS Energieberater (Dennis Fleischmann)', focus: 'Energieberatung vor Ort, Sanierungsfahrpläne & KfW/BAFA', address: '84347 Pfarrkirchen', phone: '0158 88652420', email: 'anfrage@fs-energieberater.de', web: 'https://www.fs-energieberater.de' }
+    ],
+    rohbau: [
+      { id: 'c_roh_1', name: 'Dierl Bau', focus: 'Hochbau, Putz- & Estricharbeiten', address: 'Haberbach 7a, 84347 Pfarrkirchen', phone: '08561 911485', web: 'https://www.dierl-bau.de' },
+      { id: 'c_roh_2', name: 'Karl Gehringer GmbH (Gehringer Bau)', focus: 'Hoch- & Tiefbau, Maurerarbeiten', address: 'Industriestr. 5, 84347 Pfarrkirchen', phone: '08561 98560', web: 'https://www.karl-gehringer-gmbh.de' },
+      { id: 'c_roh_3', name: 'Bauunternehmen Herbert Rießer GmbH', focus: 'Hochbau & Maurerarbeiten', address: 'Franz-Stelzenberger-Str. 21, 84347 Pfarrkirchen', phone: '08561 2455', web: 'https://www.riesser-bau.de' },
+      { id: 'c_roh_4', name: 'Thomas Stockinger GmbH (Estrich-Meisterbetrieb)', focus: 'Estricharbeiten aller Art', address: 'Region Pfarrkirchen / Niederbayern', phone: '08581 4129', web: 'https://estrich-stockinger-pfarrkirchen.de' },
+      { id: 'c_roh_5', name: 'STEINIG JANETZKO Bodenkonzept GmbH', focus: 'Estrich, Schalldämmung & Bodenbau', address: 'Benk 10, 84347 Pfarrkirchen', phone: '08561 984049' }
+    ],
+    sanitaer: [
+      { id: 'c_san_1', name: 'Harrer Heizung & Sanitär GmbH & Co. KG', focus: 'Heizung, FBH, Sanitär & Lüftung', address: 'Christanger Str. 10, 84347 Pfarrkirchen', phone: '08561 9625-0', web: 'https://harrer-heizung.de' },
+      { id: 'c_san_2', name: 'BayWa Haustechnik GmbH (NL Pfarrkirchen)', focus: 'Heizung, Wärmepumpen & Sanitär', address: 'Rennbahnstraße 14, 84347 Pfarrkirchen', phone: '08561 30466', email: 'pfarrkirchen@baywa-ht.de', web: 'https://www.baywa-haustechnik.de' },
+      { id: 'c_san_3', name: 'Spenglerei & Sanitär Erich Moosbauer', focus: 'Sanitärinstallation & Badmodernisierung', address: 'Lindnerstr. 6, 84347 Pfarrkirchen', phone: '08561 1410', web: 'https://www.moosbauer-spenglerei.de' },
+      { id: 'c_san_4', name: 'ELEMENTS Pfarrkirchen', focus: 'Badausstellung & Fachhandwerker-Kooperation', address: 'Passauer Str. 90, 84347 Pfarrkirchen', phone: '08561 4809692', web: 'https://www.elements-show.de' }
+    ],
+    elektro: [
+      { id: 'c_ele_1', name: 'Elektro Niedermeier GmbH', focus: 'Elektroinstallation, PV & Hausgeräte', address: 'Schellberg 4, 84347 Pfarrkirchen', phone: '08561 2581', web: 'https://elektroniedermeier.de' },
+      { id: 'c_ele_2', name: 'Michael Oswald Elektro', focus: 'Elektroinstallation & Gebäudetechnik', address: 'Äußere Simbacher Str. 30, 84347 Pfarrkirchen', phone: '08561 987870', web: 'https://m-oswald.de' },
+      { id: 'c_ele_3', name: 'Markus Füllmeier Elektro Meisterbetrieb', focus: 'Elektrotechnik & Elektroinstallation', address: 'Simon-Münich-Str. 13, 84347 Pfarrkirchen', phone: '08561 3557', web: 'https://www.elektro-fuellmeier.de' },
+      { id: 'c_ele_4', name: 'HKE-tec GmbH & Co. KG', focus: 'Elektroinstallation', address: 'Stöckl 1, 84347 Pfarrkirchen', phone: '08561 983984', web: 'https://www.hke-tec.de' }
+    ],
+    trockenbau: [
+      { id: 'c_tro_1', name: 'Seiler Stuck- und Trockenbau GmbH', focus: 'Stuck, Trockenbau, Putz & Wärmedämmung', address: 'Bahnhofstraße 20, 84347 Pfarrkirchen', phone: '08561 71909', web: 'https://www.seiler-trockenbau.de' },
+      { id: 'c_tro_2', name: 'Trockenbau Würtinger', focus: 'Trockenbau & Vorwände', address: 'Graf-von-Geldern-Str. 4, 84347 Pfarrkirchen', phone: '08561 919542', web: 'https://www.trockenbau-wuertinger.de' },
+      { id: 'c_tro_3', name: 'Maier Akustik- & Trockenbau (Rudi Maier)', focus: 'Trocken- & Akustikbau', address: 'Sonnenstraße 9, 84347 Pfarrkirchen', phone: '08561 1043', web: 'https://maier-trockenbau.de' },
+      { id: 'c_tro_4', name: 'Meister Maler (Stefan Meister)', focus: 'Maler-, Lackier- & Verputzarbeiten', address: 'Kelchham 4, 84347 Pfarrkirchen', phone: '08561 3389', web: 'https://meister-maler.eu' },
+      { id: 'c_tro_5', name: 'Gress GmbH Malerbetrieb', focus: 'Malerarbeiten, Verputz & Fassade', address: 'Postmünsterer Str. 31, 84347 Pfarrkirchen', phone: '08561 1233', web: 'https://www.gress-maler.de' }
+    ],
+    fliesen: [
+      { id: 'c_fli_1', name: 'Fliesen Marmor Mosaik Jäger (Karl Jäger)', focus: 'Fliesen-, Platten- & Mosaikverlegung', address: 'Moosäckerstraße 13, 84347 Pfarrkirchen', phone: '08561 9121091', email: 'info@fliesen-jaeger-pfarrkirchen.de', web: 'https://www.fliesen-jaeger-pfarrkirchen.de' },
+      { id: 'c_fli_2', name: 'Martin Bobek – Fliesen & Platten', focus: 'Fliesenverlegung & Badsanierung', address: 'Pflegstraße 9, 84347 Pfarrkirchen', phone: '01590 3181446', email: 'info@bobek-fliesen.de', web: 'https://www.bobek-fliesen.de' },
+      { id: 'c_fli_3', name: 'Alexander Sommer (Fliesenlegermeister)', focus: 'Fliesenleger-Meisterbetrieb', address: 'Peter-Adam-Str. 16, 84347 Pfarrkirchen', phone: '08561 985934' },
+      { id: 'c_fli_4', name: 'Müller Baukeramik GmbH', focus: 'Fliesen, Naturstein & Ausstellung', address: 'Emil-Schwate-Str. 16, 84364 Bad Birnbach', phone: '08563 96150' },
+      { id: 'c_fli_5', name: 'Fliesen Kollmer (Tobias Kollmer)', focus: 'Fliesenfachbetrieb', address: 'Mooswiesenstraße 20, 84364 Bad Birnbach', phone: '08563 6132821' }
+    ],
+    schreiner: [
+      { id: 'c_sch_1', name: 'Schreinerei Kapsreiter', focus: 'Maßküchen, Böden/Parkett, Türen & Innenausbau', address: 'Oberham 18, 84347 Pfarrkirchen', phone: '08561 1515', web: 'https://www.schreinerei-kapsreiter.de' },
+      { id: 'c_sch_2', name: 'Schreinerei Edmaier', focus: 'Küchen, Türen, Möbel & Innenausbau', address: 'Loh 4, 84347 Pfarrkirchen', phone: '08561 1508', web: 'https://www.schreinerei-edmaier.de' },
+      { id: 'c_sch_3', name: 'Schreinerei Manfred Matzeder', focus: 'Türen, Küchen & Möbelbau', address: 'Lanzing 7, 84347 Pfarrkirchen', phone: '08561 1073', web: 'https://matzeder-schreinerei.de' },
+      { id: 'c_sch_4', name: 'Möbelschreinerei Liedl', focus: 'Küchen, Einbauschränke & Badmöbel', address: 'Franz-Stelzenberger-Str. 19, 84347 Pfarrkirchen', phone: '08561 5500', web: 'https://www.moebel-liedl.de' },
+      { id: 'c_sch_5', name: 'WEKO Wohnen GmbH (Küchenstudio)', focus: 'Küchenplanung & -montage', address: 'Südeinfahrt 1, 84347 Pfarrkirchen', phone: '08561 900-0', web: 'https://www.weko.com' },
+      { id: 'c_sch_6', name: 'TTL Pfarrkirchen', focus: 'Parkett, Bodenbeläge & Verlegeservice', address: 'Franz-Stelzenberger-Str. 7b, 84347 Pfarrkirchen', phone: '08561 71845', email: 'pfarrkirchen@ttl-ttm.de', web: 'https://www.ttl-ttm.de' }
+    ]
   };
 }
 
 function getTradeContacts(tradeId) {
+  const hidden = new Set(Array.isArray(state.hiddenContactIds) ? state.hiddenContactIds : []);
+  const defaults = (getDefaultContacts()[tradeId] || []).filter(c => !hidden.has(c.id));
   const custom = (state.customContacts && Array.isArray(state.customContacts[tradeId])) ? state.customContacts[tradeId] : [];
-  return [...custom];
+  return [...defaults, ...custom];
 }
 
 // ==================== APPLICATION STATE ====================

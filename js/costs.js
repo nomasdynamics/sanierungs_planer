@@ -434,7 +434,7 @@ function renderTradesTab() {
     return `
       <button onclick="selectTrade('${td.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition-all ${active ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:bg-zinc-100'}">
         <span class="flex items-center gap-2 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${td.color}"></span><span class="truncate">${escHTML(td.shortName)}</span></span>
-        <span class="text-[10px] opacity-75 shrink-0 font-mono-num">${contactCount} Kont. · ${quoteCount} Ang.</span>
+        <span class="text-[10px] opacity-75 shrink-0 font-mono-num">${contactCount} Anb. · ${quoteCount} Ang.</span>
       </button>
     `;
   }).join('');
@@ -484,6 +484,8 @@ function renderTradeDetail() {
   const panel = document.getElementById('trade-detail-panel');
   const text = buildInquiryText(td);
   const contacts = getTradeContacts(td.id);
+  const defaultIdsForTrade = new Set((getDefaultContacts()[td.id] || []).map(c => c.id));
+  const hasHiddenInTrade = (state.hiddenContactIds || []).some(id => defaultIdsForTrade.has(id));
   const quotes = state.quotes[td.id] || [];
   const costs = calculateCosts();
   const tradeCalc = costs.trades.find(t => t.id === td.id);
@@ -494,23 +496,24 @@ function renderTradeDetail() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-bold text-zinc-900">Eigene Handwerker-Kontakte (lokal gespeichert)</h3>
-            <span class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">${contacts.length} Kontakte</span>
+            <h3 class="text-sm font-bold text-zinc-900">Regionale Anbieter &amp; Handwerker – Raum Pfarrkirchen</h3>
+            <span class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">${contacts.length} Anbieter</span>
           </div>
-          <p class="text-xs text-zinc-500">Privat auf deinem Gerät gespeicherte Fachbetriebe für <strong>${escHTML(td.name)}</strong> – direkt anrufen, anfragen oder ins Angebotsformular übernehmen.</p>
+          <p class="text-xs text-zinc-500">Fachbetriebe &amp; Büros für <strong>${escHTML(td.name)}</strong> – direkt anrufen, anfragen oder ins Angebotsformular übernehmen.</p>
         </div>
         <div class="flex items-center gap-1.5">
+          ${hasHiddenInTrade ? `<button onclick="restoreDefaultContacts('${td.id}')" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-50">Standardliste wiederherstellen</button>` : ''}
           <button onclick="toggleAddContactForm()" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">+ Eigener Kontakt</button>
         </div>
       </div>
 
       <div id="add-contact-form" class="hidden bg-zinc-50 border border-zinc-200 rounded-xl p-3 space-y-2">
-        <div class="text-xs font-semibold text-zinc-800">Neuen Handwerker für „${escHTML(td.shortName)}“ lokal speichern</div>
+        <div class="text-xs font-semibold text-zinc-800">Neuen Handwerker / Anbieter für „${escHTML(td.shortName)}“ lokal speichern</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="nc-name" type="text" placeholder="Firma / Name *" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
           <input id="nc-focus" type="text" placeholder="Schwerpunkt (z. B. Badsanierung)" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
-          <input id="nc-address" type="text" placeholder="Adresse / Ort" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
-          <input id="nc-phone" type="tel" placeholder="Telefon" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
+          <input id="nc-address" type="text" placeholder="Adresse / Ort (z. B. 84347 Pfarrkirchen)" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
+          <input id="nc-phone" type="tel" placeholder="Telefon (z. B. 08561 ...)" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
           <input id="nc-email" type="email" placeholder="E-Mail (optional)" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
           <input id="nc-web" type="url" placeholder="Website (optional)" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs">
         </div>
@@ -523,21 +526,24 @@ function renderTradeDetail() {
       ${contacts.length ? `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           ${contacts.map(c => {
+            const isCustom = !defaultIdsForTrade.has(c.id);
             const webUrl = normalizeWebUrl(c.web);
             const webHost = webUrl ? webUrl.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '') : '';
             return `
               <div class="border border-zinc-200 rounded-xl p-3 bg-zinc-50/70 hover:bg-white transition-colors flex flex-col justify-between gap-2">
                 <div class="space-y-1">
                   <div class="flex items-start justify-between gap-2">
-                    <div class="font-semibold text-xs text-zinc-900 leading-snug">${escHTML(c.name)}</div>
-                    <button onclick="removeTradeContact('${td.id}', '${escHTML(c.id)}')" title="Kontakt löschen" class="text-zinc-400 hover:text-red-600 text-xs leading-none px-1 py-0.5 shrink-0">✕</button>
+                    <div class="font-semibold text-xs text-zinc-900 leading-snug">
+                      ${escHTML(c.name)}
+                      ${isCustom ? '<span class="ml-1 text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Eigener</span>' : ''}
+                    </div>
+                    <button onclick="removeTradeContact('${td.id}', '${escHTML(c.id)}')" title="${isCustom ? 'Kontakt löschen' : 'Kontakt ausblenden'}" class="text-zinc-400 hover:text-red-600 text-xs leading-none px-1 py-0.5 shrink-0">✕</button>
                   </div>
                   ${c.focus ? `<div class="text-[11px] text-zinc-600">${escHTML(c.focus)}</div>` : ''}
                   ${c.address ? `<div class="text-[11px] text-zinc-500">📍 ${escHTML(c.address)}</div>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-200/70">
                   ${c.phone ? `<a href="${escHTML(sanitizeTelHref(c.phone))}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-mono-num font-medium text-zinc-800 hover:border-zinc-400">📞 ${escHTML(c.phone)}</a>` : ''}
-                  ${c.mobile ? `<a href="${escHTML(sanitizeTelHref(c.mobile))}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-mono-num font-medium text-zinc-800 hover:border-zinc-400">📱 ${escHTML(c.mobile)}</a>` : ''}
                   ${c.email ? `<button onclick="openContactEmail('${td.id}', '${escHTML(c.id)}')" title="${escHTML(c.email)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-medium text-zinc-800 hover:border-zinc-400">✉️ E-Mail</button>` : ''}
                   ${webUrl ? `<a href="${escHTML(webUrl)}" target="_blank" rel="noopener noreferrer" title="${escHTML(webUrl)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-medium text-zinc-700 hover:border-zinc-400">🌐 ${escHTML(webHost || 'Website')}</a>` : ''}
                   <button onclick="prefillQuoteFirm('${td.id}', '${escHTML(c.id)}')" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold hover:bg-zinc-800">+ Ins Angebot</button>
@@ -546,7 +552,7 @@ function renderTradeDetail() {
             `;
           }).join('')}
         </div>
-      ` : '<div class="text-xs text-zinc-400">Noch keine eigenen Kontakte für dieses Gewerk gespeichert. Über „+ Eigener Kontakt“ kannst du Fachbetriebe privat auf deinem Gerät hinterlegen.</div>'}
+      ` : '<div class="text-xs text-zinc-400">Keine Anbieter für dieses Gewerk eingeblendet.</div>'}
     </div>
 
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm space-y-3">
