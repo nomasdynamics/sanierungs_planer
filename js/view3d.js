@@ -7,6 +7,9 @@ let wallGroups3D = null;
 let sunSceneRefs = null;
 let sunPlaying = false;
 let lastAnimTime3D = 0;
+let avatarsGroup3D = null;
+let avatarAnimators3D = [];
+let activeCamPreset3D = 'iso';
 
 function fmtSunTime(hour) {
   const hNorm = ((Number(hour) || 0) % 24 + 24) % 24;
@@ -303,7 +306,7 @@ function initOrUpdate3D() {
         const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
         if (lastPinchDist3D !== null && dist > 0) {
           const delta = lastPinchDist3D - dist;
-          orbitRadius = Math.max(2.2, Math.min(16, orbitRadius + delta * 0.02));
+          orbitRadius = Math.max(1.0, Math.min(16, orbitRadius + delta * 0.02));
         }
         // 2-Finger-Verschieben (Pan) entlang der Grundfläche – besonders hilfreich in der 10 m Wohnküche
         if (lastPinchMid3D) {
@@ -342,7 +345,7 @@ function initOrUpdate3D() {
 
     dom.addEventListener('wheel', (e) => {
       e.preventDefault();
-      orbitRadius = Math.max(2.2, Math.min(16, orbitRadius + e.deltaY * 0.005));
+      orbitRadius = Math.max(1.0, Math.min(16, orbitRadius + e.deltaY * 0.005));
       update3DCameraPos();
     }, { passive: false });
 
@@ -356,6 +359,12 @@ function initOrUpdate3D() {
           state.sunHour = nextH;
           state.light3d = computeSunState(nextH, state.activeRoom, state.sunSeason).isNight ? 'night' : 'day';
           update3DSunLighting();
+        }
+        if (state.showAvatars !== false && avatarsGroup3D && avatarsGroup3D.visible && avatarAnimators3D.length) {
+          const tSec = (now || 0) * 0.001;
+          for (let i = 0; i < avatarAnimators3D.length; i++) {
+            avatarAnimators3D[i](tSec);
+          }
         }
         lastAnimTime3D = now || 0;
         renderer3D.render(scene3D, camera3D);
@@ -400,6 +409,17 @@ function sync3DControlButtons() {
   }
   const fw = document.getElementById('toggle-front-walls');
   if (fw) fw.checked = !!state.showFrontWalls;
+  const avChk = document.getElementById('toggle-avatars-3d');
+  if (avChk) avChk.checked = state.showAvatars !== false;
+
+  ['door', 'dining', 'cooking', 'shower', 'iso', 'top'].forEach(p => {
+    const btn = document.getElementById('cambtn-' + p);
+    if (!btn) return;
+    const isAct = activeCamPreset3D === p;
+    btn.className = isAct
+      ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white text-xs font-semibold shadow-sm'
+      : 'px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold';
+  });
 
   const season = state.sunSeason || 'spring';
   ['spring', 'summer', 'winter'].forEach(s => {
@@ -615,24 +635,160 @@ function update3DCameraPos() {
   updateWallCutaway();
 }
 
+function set3DCameraFromLook(camX, camY, camZ, tgtX, tgtY, tgtZ) {
+  orbitTarget.set(tgtX, tgtY, tgtZ);
+  const dx = camX - tgtX;
+  const dy = camY - tgtY;
+  const dz = camZ - tgtZ;
+  const r = Math.max(0.85, Math.hypot(dx, dy, dz));
+  orbitRadius = r;
+  orbitPhi = Math.max(0.16, Math.min(1.52, Math.acos(Math.max(-1, Math.min(1, dy / r)))));
+  orbitTheta = Math.atan2(dx, dz);
+  update3DCameraPos();
+}
+
 function set3DCamera(preset) {
+  // Raum-Kontext für fachspezifische Alltagsblicke automatisch herstellen
+  if ((preset === 'dining' || preset === 'cooking') && state.activeRoom !== 'kueche') {
+    if (typeof selectRoom === 'function') selectRoom('kueche');
+    if (typeof showToast === 'function') showToast('Wechsel zur Wohnküche EG');
+  } else if (preset === 'shower' && state.activeRoom === 'kueche') {
+    if (typeof selectRoom === 'function') selectRoom('bad_eg');
+    if (typeof showToast === 'function') showToast('Wechsel ins Bad EG');
+  }
+
   const room = ROOMS[state.activeRoom];
-  const diag = Math.hypot(room.w / 100, room.d / 100);
+  const v = getActiveVariant();
+  const objects = (v && v.objects) ? v.objects : [];
+  const rw = room.w / 100;
+  const rd = room.d / 100;
+  const diag = Math.hypot(rw, rd);
+  const objCenter = (o) => ({
+    x: (o.x + o.w / 2) / 100 - rw / 2,
+    z: (o.y + o.d / 2) / 100 - rd / 2,
+    w: o.w / 100,
+    d: o.d / 100
+  });
+
+  activeCamPreset3D = preset;
   orbitTarget.set(0, 0.85, 0);
+
   if (preset === 'iso') {
     orbitTheta = 0.68; orbitPhi = 0.92; orbitRadius = Math.max(4.4, diag * 0.95);
+    update3DCameraPos();
   } else if (preset === 'other') {
-    // Andere Seite (Nord-West Blick nach Süd-Ost — Cutaway öffnet Nord & West automatisch)
     orbitTheta = -2.42; orbitPhi = 0.92; orbitRadius = Math.max(4.4, diag * 0.95);
+    update3DCameraPos();
   } else if (preset === 'eye') {
     orbitTheta = 0.34; orbitPhi = 1.32; orbitRadius = Math.max(3.6, diag * 0.72); orbitTarget.set(0, 1.15, 0);
+    update3DCameraPos();
   } else if (preset === 'top') {
     orbitTheta = 0.01; orbitPhi = 0.20; orbitRadius = Math.max(5.2, diag * 1.14);
+    update3DCameraPos();
   } else if (preset === 'east' || preset === 'side') {
-    // Ost-Fenster-Seite (Blick von Ost nach West — Ostwand klappt automatisch auf)
     orbitTheta = 1.54; orbitPhi = 1.06; orbitRadius = Math.max(4.5, diag * 0.90);
+    update3DCameraPos();
+  } else if (preset === 'door') {
+    // 🚪 Blick von der Tür herein (liest reale Türposition aus room.doors[0])
+    const dr = (room.doors && room.doors[0]) || { wall: 'bottom', pos: room.w / 2 - 45, len: 90 };
+    const midM = (dr.pos + dr.len / 2) / 100;
+    if (dr.wall === 'left') {
+      const dz = midM - rd / 2;
+      const tgtZ = room.id === 'kueche' ? Math.max(-rd / 2 + 1.4, dz - 1.65) : 0;
+      set3DCameraFromLook(-rw / 2 + 0.18, 1.58, dz, 0.45, 1.02, tgtZ);
+    } else if (dr.wall === 'right') {
+      const dz = midM - rd / 2;
+      set3DCameraFromLook(rw / 2 - 0.15, 1.56, dz, -rw / 2 + 0.38, 1.00, 0);
+    } else if (dr.wall === 'top') {
+      const dx = midM - rw / 2;
+      set3DCameraFromLook(dx, 1.56, -rd / 2 + 0.18, 0, 1.02, rd / 2 - 0.55);
+    } else {
+      const dx = midM - rw / 2;
+      set3DCameraFromLook(dx, 1.56, rd / 2 - 0.16, 0.14, 1.04, -rd / 2 + 0.52);
+    }
+  } else if (preset === 'dining') {
+    // ☕ Am Esstisch / auf der Eckbank (Sitzhöhe ~1,26 m)
+    const table = objects.find(o => o.type === 'esstisch');
+    const benches = objects.filter(o => o.type === 'eckbank');
+    if (table) {
+      const tc = objCenter(table);
+      if (benches.length) {
+        const bx = benches.reduce((s, b) => s + objCenter(b).x, 0) / benches.length;
+        const bz = benches.reduce((s, b) => s + objCenter(b).z, 0) / benches.length;
+        // Vom Eckbank-Sitzplatz über den Esstisch in den Raum blicken
+        const vx = bx - tc.x;
+        const vz = bz - tc.z;
+        const vLen = Math.hypot(vx, vz) || 1;
+        const camX = Math.max(-rw / 2 + 0.25, Math.min(rw / 2 - 0.25, tc.x + (vx / vLen) * 1.35));
+        const camZ = Math.max(-rd / 2 + 0.30, Math.min(rd / 2 - 0.30, tc.z + (vz / vLen) * 1.35));
+        set3DCameraFromLook(camX, 1.28, camZ, tc.x - (vx / vLen) * 0.55, 0.92, tc.z - (vz / vLen) * 0.55);
+      } else {
+        const camX = Math.max(-rw / 2 + 0.30, Math.min(rw / 2 - 0.30, tc.x - 0.45));
+        const camZ = Math.min(rd / 2 - 0.35, tc.z + 1.45);
+        set3DCameraFromLook(camX, 1.30, camZ, tc.x + 0.10, 0.92, tc.z - 0.85);
+      }
+    } else {
+      set3DCameraFromLook(0.6, 1.32, 0.4, -0.3, 0.95, -2.2);
+    }
+  } else if (preset === 'cooking') {
+    // 🍳 Beim Kochen an der Zeile / Kochinsel (Stehhöhe ~1,60 m)
+    const insel = objects.find(o => o.type === 'insel');
+    const zeilen = objects.filter(o => o.type === 'zeile_top');
+    const mainZeile = zeilen.sort((a, b) => (b.w * b.d) - (a.w * a.d))[0];
+    if (insel) {
+      const ic = objCenter(insel);
+      // Auf der Arbeitsseite der Kochinsel stehen (Nordseite mit Blick über Kochfeld Richtung Ess-/Wohnbereich)
+      const camX = ic.x - 0.25;
+      const camZ = Math.max(-rd / 2 + 0.72, ic.z - ic.d / 2 - 0.72);
+      set3DCameraFromLook(camX, 1.62, camZ, ic.x + 0.15, 0.92, ic.z + 1.15);
+    } else if (mainZeile) {
+      const zc = objCenter(mainZeile);
+      const alongX = mainZeile.w >= mainZeile.d;
+      if (alongX) {
+        const camZ = Math.min(rd / 2 - 0.4, zc.z + zc.d / 2 + 1.25);
+        set3DCameraFromLook(zc.x - 0.35, 1.58, camZ, zc.x + 0.15, 1.02, zc.z - 0.10);
+      } else {
+        const onRight = (mainZeile.x + mainZeile.w) > room.w - 30;
+        const camX = onRight ? (zc.x - zc.w / 2 - 1.25) : (zc.x + zc.w / 2 + 1.25);
+        set3DCameraFromLook(camX, 1.58, zc.z + 0.25, zc.x, 1.02, zc.z - 0.15);
+      }
+    } else {
+      set3DCameraFromLook(0, 1.58, -2.1, 0, 1.0, -4.5);
+    }
+  } else if (preset === 'shower') {
+    // 🚿 Blick in die Dusche (Walk-In oder Eckdusche)
+    const shower = objects.find(o => o.type === 'dusche' || o.type === 'dusche_eck');
+    if (shower) {
+      const sc = objCenter(shower);
+      // Auf der offenen Raumseite Richtung Dusche blicken
+      const toCenterX = -sc.x;
+      const toCenterZ = -sc.z;
+      const len = Math.hypot(toCenterX, toCenterZ) || 1;
+      let camX = sc.x + (toCenterX / len) * 1.45;
+      let camZ = sc.z + (toCenterZ / len) * 1.45;
+      // Im Bad EG (Dusche oben rechts, Trennwand südlich davon) lieber leicht nach West versetzen für freien Blick in den Walk-In-Einstieg
+      if (room.id === 'bad_eg' && sc.x > 0 && sc.z < 0) {
+        camX = Math.max(-rw / 2 + 0.25, sc.x - sc.w / 2 - 0.95);
+        camZ = Math.min(rd / 2 - 0.30, sc.z + 0.55);
+      }
+      camX = Math.max(-rw / 2 + 0.22, Math.min(rw / 2 - 0.22, camX));
+      camZ = Math.max(-rd / 2 + 0.22, Math.min(rd / 2 - 0.22, camZ));
+      set3DCameraFromLook(camX, 1.54, camZ, sc.x, 1.15, sc.z);
+    } else {
+      if (typeof showToast === 'function') showToast('Diese Variante hat keine Dusche – zeige Blick von der Tür.');
+      set3DCamera('door');
+      return;
+    }
   }
-  update3DCameraPos();
+
+  sync3DControlButtons();
+}
+
+function toggle3DAvatars(show) {
+  state.showAvatars = !!show;
+  if (avatarsGroup3D) avatarsGroup3D.visible = state.showAvatars;
+  sync3DControlButtons();
+  saveState();
 }
 
 function set3DMaterial(mode) {
@@ -1828,6 +1984,394 @@ function build3DScene() {
     addInteriorLight('#ffdca8', 1.1, Math.max(rw, rd) * 1.4, 1.4, 0, rh - 0.25, 0);
   }
 
+  // ==================== ANIMIERTE AVATARE (ALLTAGSTÄTIGKEITEN) ====================
+  build3DAvatars(room, objects, rw, rd, warm);
+
   update3DSunLighting();
   updateWallCutaway();
+}
+
+function createAvatar3D(opts = {}) {
+  const {
+    shirtColor = '#3b82f6',
+    pantsColor = '#334155',
+    hairColor = '#4b3621',
+    skinColor = '#f1c29b',
+    shoeColor = '#27272a',
+    seated = false,
+    barefoot = false,
+    scale = 1.0
+  } = opts;
+
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
+
+  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
+  const matShirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.82 });
+  const matPants = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.86 });
+  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.75 });
+  const matShoe = new THREE.MeshStandardMaterial({ color: barefoot ? skinColor : shoeColor, roughness: 0.7 });
+
+  const mkPart = (geo, mat, x, y, z, parent) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    (parent || root).add(m);
+    return m;
+  };
+
+  const hipY = seated ? 0.48 : 0.84;
+
+  // Beine (stehend oder sitzend mit 90° angewinkelten Knien)
+  [-0.095, 0.095].forEach(lx => {
+    const hip = new THREE.Group();
+    hip.position.set(lx, hipY, 0);
+    root.add(hip);
+    if (seated) {
+      // Oberschenkel horizontal nach vorn (+Z)
+      mkPart(new THREE.CylinderGeometry(0.068, 0.056, 0.38, 12), matPants, 0, 0, 0.19, hip).rotation.x = Math.PI / 2;
+      // Unterschenkel senkrecht nach unten (-Y)
+      mkPart(new THREE.CylinderGeometry(0.054, 0.044, 0.40, 12), matPants, 0, -0.20, 0.37, hip);
+      // Schuh auf Boden
+      mkPart(new THREE.BoxGeometry(0.09, 0.065, 0.19), matShoe, 0, -0.43, 0.42, hip);
+    } else {
+      mkPart(new THREE.CylinderGeometry(0.068, 0.055, 0.42, 12), matPants, 0, -0.21, 0, hip);
+      mkPart(new THREE.CylinderGeometry(0.052, 0.044, 0.38, 12), matPants, 0, -0.60, 0, hip);
+      mkPart(new THREE.BoxGeometry(0.09, 0.065, 0.19), matShoe, 0, -0.805, 0.04, hip);
+    }
+  });
+
+  // Oberkörper-Gruppe (für leichtes Atmen / Beugen)
+  const upperBody = new THREE.Group();
+  upperBody.position.set(0, hipY, 0);
+  root.add(upperBody);
+
+  // Becken & Torso
+  mkPart(new THREE.CylinderGeometry(0.145, 0.135, 0.14, 14), matPants, 0, 0.04, 0, upperBody);
+  mkPart(new THREE.CylinderGeometry(0.17, 0.14, 0.46, 14), matShirt, 0, 0.31, 0, upperBody);
+  // Schulter-Rundung
+  mkPart(new THREE.SphereGeometry(0.165, 14, 10), matShirt, 0, 0.51, 0, upperBody).scale.set(1.18, 0.52, 0.72);
+
+  // Hals & Kopf-Gruppe
+  const headGrp = new THREE.Group();
+  headGrp.position.set(0, 0.58, 0);
+  upperBody.add(headGrp);
+  mkPart(new THREE.CylinderGeometry(0.048, 0.055, 0.09, 10), matSkin, 0, 0.03, 0, headGrp);
+  mkPart(new THREE.SphereGeometry(0.115, 16, 14), matSkin, 0, 0.16, 0.01, headGrp);
+  // Frisur (Kappe + Hinterkopf)
+  mkPart(new THREE.SphereGeometry(0.121, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), matHair, 0, 0.175, -0.005, headGrp);
+  mkPart(new THREE.SphereGeometry(0.102, 12, 10), matHair, 0, 0.135, -0.045, headGrp);
+
+  // Arme (mit Schulter- & Ellbogengelenk)
+  const buildArm = (sideSign) => {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(sideSign * 0.205, 0.50, 0);
+    upperBody.add(shoulder);
+    mkPart(new THREE.SphereGeometry(0.052, 10, 10), matShirt, 0, 0, 0, shoulder);
+    mkPart(new THREE.CylinderGeometry(0.046, 0.040, 0.26, 10), matShirt, 0, -0.13, 0, shoulder);
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.26, 0);
+    shoulder.add(elbow);
+    mkPart(new THREE.CylinderGeometry(0.038, 0.032, 0.24, 10), matSkin, 0, -0.12, 0, elbow);
+    const hand = mkPart(new THREE.SphereGeometry(0.038, 10, 10), matSkin, 0, -0.25, 0, elbow);
+    return { shoulder, elbow, hand };
+  };
+  const leftArm = buildArm(-1);
+  const rightArm = buildArm(1);
+
+  return { root, upperBody, headGrp, leftArm, rightArm };
+}
+
+function build3DAvatars(room, objects, rw, rd, warm) {
+  avatarsGroup3D = new THREE.Group();
+  avatarsGroup3D.visible = state.showAvatars !== false;
+  avatarAnimators3D = [];
+  scene3D.add(avatarsGroup3D);
+
+  const objC = (o) => ({
+    x: (o.x + o.w / 2) / 100 - rw / 2,
+    z: (o.y + o.d / 2) / 100 - rd / 2,
+    w: o.w / 100,
+    d: o.d / 100,
+    h: (o.h || 85) / 100
+  });
+
+  const placeAvatar = (av, x, z, faceX, faceZ) => {
+    const cx = Math.max(-rw / 2 + 0.28, Math.min(rw / 2 - 0.28, x));
+    const cz = Math.max(-rd / 2 + 0.28, Math.min(rd / 2 - 0.28, z));
+    av.root.position.set(cx, 0, cz);
+    av.root.rotation.y = Math.atan2(faceX - cx, faceZ - cz);
+    avatarsGroup3D.add(av.root);
+    return { x: cx, z: cz };
+  };
+
+  const matPot = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.28, metalness: 0.78 });
+  const matSpoon = new THREE.MeshStandardMaterial({ color: '#b47b44', roughness: 0.75 });
+  const matCup = new THREE.MeshStandardMaterial({ color: '#fafaf9', roughness: 0.22 });
+  const matCoffee = new THREE.MeshStandardMaterial({ color: '#3e2723', roughness: 0.35 });
+  const matBook = new THREE.MeshStandardMaterial({ color: '#1e3a5f', roughness: 0.7 });
+  const matPage = new THREE.MeshStandardMaterial({ color: '#fefce8', roughness: 0.9 });
+  const matSteam = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.36, depthWrite: false });
+  const matDrop = new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.55, depthWrite: false });
+
+  if (room.id === 'kueche') {
+    // 1. Avatar: 🍳 Kochen an der Kochinsel oder Küchenzeile
+    const insel = objects.find(o => o.type === 'insel');
+    const zeile = objects.filter(o => o.type === 'zeile_top').sort((a, b) => (b.w * b.d) - (a.w * a.d))[0];
+    const cookTarget = insel || zeile;
+    if (cookTarget) {
+      const c = objC(cookTarget);
+      let ax, az, potX, potZ;
+      if (insel) {
+        ax = c.x;
+        az = c.z - c.d / 2 - 0.34;
+        potX = c.x + 0.14;
+        potZ = c.z - 0.06;
+      } else if (cookTarget.w >= cookTarget.d) {
+        ax = c.x + 0.25;
+        az = c.z + c.d / 2 + 0.34;
+        potX = ax + 0.06;
+        potZ = c.z;
+      } else {
+        const onRight = (cookTarget.x + cookTarget.w) > room.w - 30;
+        ax = onRight ? (c.x - c.w / 2 - 0.34) : (c.x + c.w / 2 + 0.34);
+        az = c.z + 0.20;
+        potX = c.x;
+        potZ = az;
+      }
+
+      const avCook = createAvatar3D({
+        shirtColor: '#4d7c6f',
+        pantsColor: '#27272a',
+        hairColor: '#5c4033',
+        scale: 0.99
+      });
+      placeAvatar(avCook, ax, az, potX, potZ);
+
+      // Kochtopf + aufsteigender Dampf auf dem Kochfeld
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.105, 0.11, 16), matPot);
+      pot.position.set(potX, c.h + 0.065, potZ);
+      pot.castShadow = true;
+      avatarsGroup3D.add(pot);
+
+      const steamPuffs = [];
+      for (let i = 0; i < 3; i++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), matSteam);
+        puff.position.set(potX, c.h + 0.15, potZ);
+        avatarsGroup3D.add(puff);
+        steamPuffs.push(puff);
+      }
+
+      // Kochlöffel in der rechten Hand
+      const spoon = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.28, 8), matSpoon);
+      spoon.position.set(0, -0.32, 0.08);
+      spoon.rotation.x = 0.85;
+      avCook.rightArm.elbow.add(spoon);
+
+      avatarAnimators3D.push((t) => {
+        avCook.upperBody.rotation.x = 0.07 + Math.sin(t * 1.4) * 0.025;
+        avCook.headGrp.rotation.x = 0.22 + Math.sin(t * 1.1) * 0.04;
+        avCook.headGrp.rotation.y = Math.sin(t * 0.65) * 0.14;
+        // Rührbewegung rechts
+        avCook.rightArm.shoulder.rotation.x = -0.68 + Math.sin(t * 3.1) * 0.12;
+        avCook.rightArm.shoulder.rotation.z = -0.10 + Math.cos(t * 3.1) * 0.08;
+        avCook.rightArm.elbow.rotation.x = -0.78 + Math.cos(t * 3.1) * 0.10;
+        // Linke Hand stützt Topfgriff leicht ab
+        avCook.leftArm.shoulder.rotation.x = -0.52 + Math.sin(t * 1.4) * 0.03;
+        avCook.leftArm.elbow.rotation.x = -0.62;
+        // Aufsteigender Dampf
+        steamPuffs.forEach((p, idx) => {
+          const phase = (t * 0.55 + idx / 3) % 1;
+          p.position.y = c.h + 0.14 + phase * 0.36;
+          p.position.x = potX + Math.sin(t * 2.2 + idx * 2.1) * 0.035;
+          p.position.z = potZ + Math.cos(t * 1.8 + idx * 1.7) * 0.035;
+          const sc = 0.55 + phase * 0.95;
+          p.scale.setScalar(sc);
+        });
+      });
+    }
+
+    // 2. Avatar: ☕ Kaffee am Esstisch / auf der Eckbank
+    const table = objects.find(o => o.type === 'esstisch');
+    const benches = objects.filter(o => o.type === 'eckbank');
+    if (table) {
+      const tc = objC(table);
+      let sx, sz;
+      if (benches.length) {
+        // Auf dem längeren Eckbank-Schenkel Platz nehmen
+        const mainBench = [...benches].sort((a, b) => Math.max(b.w, b.d) - Math.max(a.w, a.d))[0];
+        const bc = objC(mainBench);
+        sx = bc.x;
+        sz = bc.z;
+      } else {
+        // Exakt auf einem freien Stuhlplatz am Esstisch Platz nehmen
+        const alongX = table.w >= table.d;
+        if (alongX) {
+          const colsX = Math.max(1, Math.min(3, Math.floor(table.w / 62)));
+          const pxCm = table.x + 0.5 * (table.w / colsX);
+          const pyCm = table.y + table.d + 28;
+          sx = pxCm / 100 - rw / 2;
+          sz = pyCm / 100 - rd / 2;
+        } else {
+          const colsY = Math.max(1, Math.min(3, Math.floor(table.d / 62)));
+          const pxCm = table.x - 28;
+          const pyCm = table.y + 0.5 * (table.d / colsY);
+          sx = pxCm / 100 - rw / 2;
+          sz = pyCm / 100 - rd / 2;
+        }
+      }
+      const avDine = createAvatar3D({
+        shirtColor: '#c26d4a',
+        pantsColor: '#3f3f46',
+        hairColor: '#9ca3af',
+        seated: true,
+        scale: 0.96
+      });
+      placeAvatar(avDine, sx, sz, tc.x, tc.z);
+
+      // Kaffeetasse in der rechten Hand
+      const cupGrp = new THREE.Group();
+      cupGrp.position.set(0, -0.26, 0.05);
+      const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.085, 12), matCup);
+      cupBody.castShadow = true;
+      cupGrp.add(cupBody);
+      const coffeeTop = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.008, 12), matCoffee);
+      coffeeTop.position.y = 0.038;
+      cupGrp.add(coffeeTop);
+      avDine.rightArm.elbow.add(cupGrp);
+
+      avatarAnimators3D.push((t) => {
+        // Sanfter Schluck-Rhythmus alle ~6 Sekunden
+        const cycle = (t % 6.2) / 6.2;
+        const sip = cycle > 0.25 && cycle < 0.60 ? Math.sin(((cycle - 0.25) / 0.35) * Math.PI) : 0;
+        avDine.upperBody.rotation.x = 0.04 + Math.sin(t * 1.1) * 0.02;
+        avDine.headGrp.rotation.y = Math.sin(t * 0.55) * 0.22 * (1 - sip);
+        avDine.headGrp.rotation.x = 0.08 - sip * 0.14;
+        avDine.rightArm.shoulder.rotation.x = -0.58 - sip * 0.52;
+        avDine.rightArm.elbow.rotation.x = -0.68 - sip * 0.72;
+        avDine.leftArm.shoulder.rotation.x = -0.45;
+        avDine.leftArm.elbow.rotation.x = -0.58;
+      });
+    }
+
+    // 3. Avatar: 📖 Entspannen & Lesen auf dem Sofa
+    const sofa = objects.find(o => o.type === 'sofa');
+    if (sofa) {
+      const sc = objC(sofa);
+      const alongZ = sofa.d >= sofa.w;
+      const onLeft = sofa.x < room.w / 2;
+      const avSofa = createAvatar3D({
+        shirtColor: '#3b5b8c',
+        pantsColor: '#44403c',
+        hairColor: '#6b4f3b',
+        seated: true,
+        scale: 0.98
+      });
+      const fx = alongZ ? (onLeft ? sc.x + 1.5 : sc.x - 1.5) : sc.x;
+      const fz = alongZ ? sc.z : (sofa.y < room.d / 2 ? sc.z + 1.5 : sc.z - 1.5);
+      placeAvatar(avSofa, sc.x + (alongZ ? (onLeft ? 0.08 : -0.08) : 0), sc.z - 0.22, fx, fz);
+
+      // Aufgeschlagenes Buch / Tablet in den Händen
+      const bookGrp = new THREE.Group();
+      bookGrp.position.set(0, 0.28, 0.36);
+      bookGrp.rotation.x = -0.45;
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.016, 0.18), matBook);
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.018, 0.165), matPage);
+      pages.position.y = 0.008;
+      bookGrp.add(cover, pages);
+      avSofa.upperBody.add(bookGrp);
+
+      avatarAnimators3D.push((t) => {
+        avSofa.upperBody.rotation.x = -0.08 + Math.sin(t * 0.9) * 0.02;
+        avSofa.headGrp.rotation.x = 0.26 + Math.sin(t * 0.5) * 0.06;
+        avSofa.headGrp.rotation.y = Math.sin(t * 0.35) * 0.16;
+        avSofa.leftArm.shoulder.rotation.x = -0.62;
+        avSofa.leftArm.elbow.rotation.x = -0.78;
+        const pageTurn = Math.max(0, Math.sin(t * 0.9) - 0.78) * 3.0;
+        avSofa.rightArm.shoulder.rotation.x = -0.62 - pageTurn * 0.18;
+        avSofa.rightArm.elbow.rotation.x = -0.78 - pageTurn * 0.25;
+      });
+    }
+  } else {
+    // BAD EG & BAD OG
+    // 1. Avatar: 🪥 Hände waschen / Frischmachen am Waschtisch vor dem Spiegel
+    const vanity = objects.find(o => o.type === 'waschtisch' || o.type === 'doppelwaschtisch');
+    if (vanity) {
+      const vc = objC(vanity);
+      const againstLeft = vanity.x < 25;
+      const againstRight = (vanity.x + vanity.w) > room.w - 25;
+      const againstBottom = (vanity.y + vanity.d) > room.d - 25;
+      let ax = vc.x, az = vc.z;
+      if (againstLeft) ax = vc.x + vc.w / 2 + 0.34;
+      else if (againstRight) ax = vc.x - vc.w / 2 - 0.34;
+      else if (againstBottom) az = vc.z - vc.d / 2 - 0.34;
+      else az = vc.z + vc.d / 2 + 0.34;
+
+      const avBath = createAvatar3D({
+        shirtColor: '#64748b',
+        pantsColor: '#1e293b',
+        hairColor: '#7c5c44',
+        scale: 0.97
+      });
+      placeAvatar(avBath, ax, az, vc.x, vc.z);
+
+      avatarAnimators3D.push((t) => {
+        avBath.upperBody.rotation.x = 0.08 + Math.sin(t * 1.6) * 0.03;
+        avBath.headGrp.rotation.y = Math.sin(t * 0.8) * 0.16;
+        avBath.headGrp.rotation.x = 0.10 + Math.sin(t * 1.6) * 0.05;
+        // Sanfte Wasch-/Zähneputz-Bewegung über dem Becken
+        avBath.rightArm.shoulder.rotation.x = -0.66 + Math.sin(t * 3.8) * 0.10;
+        avBath.rightArm.elbow.rotation.x = -0.82 + Math.cos(t * 3.8) * 0.14;
+        avBath.leftArm.shoulder.rotation.x = -0.58 + Math.cos(t * 3.2) * 0.06;
+        avBath.leftArm.elbow.rotation.x = -0.74;
+      });
+    }
+
+    // 2. Bad EG: 🧺 Wäsche am Waschturm (falls vorhanden) + animierter Regendusch-Strahl in jeder Dusche
+    const wt = objects.find(o => o.type === 'waschturm');
+    if (room.id === 'bad_eg' && wt) {
+      const wc = objC(wt);
+      const ax = wt.x < room.w / 2 ? wc.x + wc.w / 2 + 0.38 : wc.x - wc.w / 2 - 0.38;
+      const az = wc.z + 0.08;
+      const avLaundry = createAvatar3D({
+        shirtColor: '#b47b44',
+        pantsColor: '#374151',
+        hairColor: '#9ca3af',
+        scale: 0.96
+      });
+      placeAvatar(avLaundry, ax, az, wc.x, wc.z);
+
+      avatarAnimators3D.push((t) => {
+        const bend = 0.12 + Math.sin(t * 1.2) * 0.08;
+        avLaundry.upperBody.rotation.x = bend;
+        avLaundry.headGrp.rotation.x = 0.15;
+        avLaundry.leftArm.shoulder.rotation.x = -0.58 - bend * 0.8;
+        avLaundry.leftArm.elbow.rotation.x = -0.65;
+        avLaundry.rightArm.shoulder.rotation.x = -0.64 - Math.sin(t * 1.8) * 0.16;
+        avLaundry.rightArm.elbow.rotation.x = -0.70;
+      });
+    }
+
+    // Animierte feine Regendusch-Tropfen in Duschen (für lebendigen „🚿 Blick in die Dusche“)
+    const shower = objects.find(o => o.type === 'dusche' || o.type === 'dusche_eck');
+    if (shower) {
+      const sc = objC(shower);
+      const drops = [];
+      for (let i = 0; i < 9; i++) {
+        const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 6), matDrop);
+        const ox = ((i % 3) - 1) * 0.085;
+        const oz = (Math.floor(i / 3) - 1) * 0.085;
+        drop.position.set(sc.x + ox, 1.5, sc.z + oz);
+        avatarsGroup3D.add(drop);
+        drops.push({ mesh: drop, phaseOff: (i * 0.17) % 1 });
+      }
+      avatarAnimators3D.push((t) => {
+        drops.forEach(d => {
+          const p = (t * 1.65 + d.phaseOff) % 1;
+          d.mesh.position.y = 2.02 - p * 1.92;
+        });
+      });
+    }
+  }
 }

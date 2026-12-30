@@ -794,7 +794,8 @@ function getDefaultState() {
     light3d: 'day',
     sunHour: 13.0,
     sunSeason: 'spring',
-    showFrontWalls: false
+    showFrontWalls: false,
+    showAvatars: true
   };
 }
 
@@ -839,6 +840,9 @@ function loadState() {
     }
     if (!['spring', 'summer', 'winter'].includes(merged.sunSeason)) {
       merged.sunSeason = 'spring';
+    }
+    if (typeof merged.showAvatars !== 'boolean') {
+      merged.showAvatars = true;
     }
     merged.diy = { ...def.diy, ...(parsed.diy || {}) };
     merged.owner = { ...def.owner, ...(parsed.owner || {}) };

@@ -276,14 +276,16 @@
     <!-- ==================== TAB 2: 3D VIEW ==================== -->
     <section id="tab-3d" class="hidden">
       <div class="flex flex-col gap-2 viewport-fit-3d">
-        <div class="bg-white border border-zinc-200 rounded-2xl px-2.5 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="bg-white border border-zinc-200 rounded-2xl px-2.5 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-1.5 shrink-0">
           <div class="flex flex-wrap items-center gap-1">
-            <span class="text-[11px] font-semibold text-zinc-500 mr-0.5">Kamera:</span>
-            <button onclick="set3DCamera('iso')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Isometrie</button>
-            <button onclick="set3DCamera('other')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Andere Seite</button>
-            <button onclick="set3DCamera('eye')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Raumperspektive</button>
-            <button onclick="set3DCamera('top')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Vogelperspektive</button>
-            <button onclick="set3DCamera('east')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">Seitenfenster</button>
+            <span class="text-[11px] font-semibold text-zinc-500 mr-0.5">Blick:</span>
+            <button id="cambtn-door" onclick="set3DCamera('door')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">🚪 Blick von der Tür herein</button>
+            <button id="cambtn-dining" onclick="set3DCamera('dining')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">☕ Am Esstisch / auf der Eckbank</button>
+            <button id="cambtn-cooking" onclick="set3DCamera('cooking')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">🍳 Beim Kochen an der Zeile</button>
+            <button id="cambtn-shower" onclick="set3DCamera('shower')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold">🚿 Blick in die Dusche</button>
+            <span class="text-zinc-300 mx-0.5 hidden sm:inline">|</span>
+            <button id="cambtn-iso" onclick="set3DCamera('iso')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold" title="Gesamtüberblick (Isometrie)">Übersicht</button>
+            <button id="cambtn-top" onclick="set3DCamera('top')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold" title="Draufsicht von oben">Vogelperspektive</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <div class="flex bg-zinc-100 p-0.5 rounded-xl">
@@ -294,9 +296,13 @@
               <button onclick="set3DMaterial('white')" id="matbtn-white" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Minimalistisch Weiß</button>
               <button onclick="set3DMaterial('warm')" id="matbtn-warm" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600">Warm mit Eiche</button>
             </div>
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-zinc-200 text-xs font-medium cursor-pointer" title="Animierte Personen im Raum ein- oder ausblenden">
+              <input type="checkbox" id="toggle-avatars-3d" onchange="toggle3DAvatars(this.checked)" class="w-3.5 h-3.5 accent-zinc-900 rounded" checked>
+              <span>👤 Avatare</span>
+            </label>
             <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-zinc-200 text-xs font-medium cursor-pointer">
               <input type="checkbox" id="toggle-front-walls" onchange="toggleFrontWalls(this.checked)" class="w-3.5 h-3.5 accent-zinc-900 rounded">
-              <span>Alle 4 Wände zeigen</span>
+              <span>Alle 4 Wände</span>
             </label>
           </div>
         </div>
