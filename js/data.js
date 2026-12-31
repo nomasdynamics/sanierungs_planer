@@ -110,7 +110,7 @@ const CATALOG = [
   // Sanitär
   { type: 'dusche', cat: 'sanitaer', name: 'Walk-In Dusche (bodengleich)', w: 120, d: 100, h: 215, cost: 2650, trade: 'sanitaer' },
   { type: 'dusche_eck', cat: 'sanitaer', name: 'Eckdusche (90×90 cm)', w: 90, d: 90, h: 210, cost: 1950, trade: 'sanitaer' },
-  { type: 'halbhohe_mauer', cat: 'sanitaer', name: 'Halbhohe Duschwand + Glas', w: 115, d: 15, h: 205, cost: 980, trade: 'sanitaer' },
+  { type: 'halbhohe_mauer', cat: 'sanitaer', name: 'Halbhohe Duschmauer (reinweiß, ohne Glas)', w: 115, d: 15, h: 128, cost: 680, trade: 'sanitaer' },
   { type: 'wanne', cat: 'sanitaer', name: 'Badewanne (170×75 cm)', w: 170, d: 75, h: 58, cost: 2200, trade: 'sanitaer' },
   { type: 'waschtisch', cat: 'sanitaer', name: 'Waschtisch + Unterschrank (90 cm)', w: 50, d: 90, h: 85, cost: 1450, trade: 'sanitaer' },
   { type: 'doppelwaschtisch', cat: 'sanitaer', name: 'Doppelwaschtisch (140 cm)', w: 50, d: 140, h: 85, cost: 2350, trade: 'sanitaer' },
@@ -236,7 +236,7 @@ function getDefaultVariants() {
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
-          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
+          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, h: 128, name: 'Halbhohe Duschmauer (reinweiß, ohne Glas)' }),
           mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht, + OSB)' }),
           mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
           mkObj('waschtisch', 5, 105, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
@@ -250,22 +250,24 @@ function getDefaultVariants() {
       },
       {
         id: 'beg_v2',
-        name: 'V2: Vollbad mit Badewanne & Walk-In-Dusche',
+        name: 'V2: Doppelwaschtisch (1,35 m), Walk-In-Dusche & Waschturm',
         breakthrough: false,
         bullets: [
-          'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
-          'Halbhohe weiße Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
-          'Ohne Waschturm zugunsten der Badewanne (ideal kombinierbar mit Waschturm in Bad OG V3 oder Wohnküche V3).'
+          'Großzügiger 135 cm Doppelwaschtisch an der Westwand mit viel Ablagefläche – komplett außerhalb des Türschwenkbereichs.',
+          'Bodengleiche Walk-In-Dusche (115×115 cm) mit reinweißer halbhoher Duschmauer (ohne Glasaufsatz) parallel zum Nordfenster als Abtrennung zum WC.',
+          'Inkl. Waschturm (WM + Trockner, 65×65 cm) in der Nord-West-Ecke und über 1,45 m freier Durchgangsbreite.'
         ],
         objects: [
-          mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
-          mkObj('dusche', 160, 5, { w: 105, d: 105, name: 'Walk-In Dusche (105×105)' }),
-          mkObj('halbhohe_mauer', 160, 110, { w: 105, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
-          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
-          mkObj('waschtisch', 130, 255, { w: 80, d: 48, name: 'Waschtisch Süd-Nische (80 cm)' }),
-          mkObj('hthk', 5, 185, { w: 12, d: 50 }),
+          mkObj('dusche', 150, 5, { w: 115, d: 115, name: 'Walk-In Dusche (115×115, bodengleich)' }),
+          mkObj('halbhohe_mauer', 150, 120, { w: 115, d: 15, h: 128, name: 'Halbhohe Duschmauer (reinweiß, ohne Glas)' }),
+          mkObj('wand_wc', 207, 175, { w: 58, d: 45, name: 'Wand-WC spülrandlos (+ OSB)' }),
+          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
+          mkObj('doppelwaschtisch', 5, 85, { w: 48, d: 135, name: 'Doppelwaschtisch (135 cm)' }),
+          mkObj('hthk', 135, 293, { w: 55, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 155, 285, { name: 'Doppelsteckdose Waschtisch' })
+          mkObj('schalter', 125, 285),
+          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
+          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       },
       {
@@ -293,17 +295,17 @@ function getDefaultVariants() {
     bad_og: [
       {
         id: 'bog_v1',
-        name: 'V1: Duschbad mit Walk-In Dusche + weißer Trennwand (Favorit)',
+        name: 'V1: Duschbad mit Walk-In Dusche + weißer Duschmauer (Favorit)',
         breakthrough: false,
         bullets: [
-          'Schwellenarme Walk-In-Dusche (85×85 cm) mit reinweißer halbhoher Trennwand + ESG-Glas abseits vom Nord-Fenster.',
+          'Schwellenarme Walk-In-Dusche (85×85 cm) mit reinweißer halbhoher Duschmauer (ohne Glasaufsatz) abseits vom Nord-Fenster.',
           'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 90 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
           'Offener Einstieg, freier Türschwenkbereich und kompakte Leitungsführung auf der Holzbalkendecke.'
         ],
         objects: [
           mkObj('wand_wc', 15, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
           mkObj('dusche', 90, 5, { w: 85, d: 85, name: 'Walk-In Dusche (85×85 cm)' }),
-          mkObj('halbhohe_mauer', 110, 90, { w: 65, d: 12, name: 'Duschwand + ESG-Glas' }),
+          mkObj('halbhohe_mauer', 110, 90, { w: 65, d: 12, h: 128, name: 'Halbhohe Duschmauer (ohne Glas)' }),
           mkObj('waschtisch', 45, 207, { w: 90, d: 48, name: 'Waschtisch unten (90 cm)' }),
           mkObj('hthk', 5, 160, { w: 12, d: 55 }),
           mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
@@ -333,7 +335,7 @@ function getDefaultVariants() {
         name: 'V3: WC, Waschtisch & Waschturm OG (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Ohne Dusche: Integrierter Waschturm (WM + Trockner) direkt auf der Schlafetage – ideal in Kombination mit Bad EG V2 (Vollbad).',
+          'Ohne Dusche: Integrierter Waschturm (WM + Trockner) direkt auf der Schlafetage – kurze Wege ohne Treppensteigen.',
           'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 100 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
           'Waschturm bequem von vorne aus der Raummitte bedienbar; Tür und Nord-Fenster bleiben komplett frei.'
         ],
@@ -489,7 +491,7 @@ const TRADE_DEFINITIONS = [
     ],
     checklist: [
       'WC- und Dusch-Vorwände erst NACH Sanitär-Druckprüfung doppelt mit 12,5 mm GKBI beplanken',
-      'Verstärkte UA-Profile in der halbhohen Duschwand (Bad EG) für sichere Befestigung der Glaswand',
+      'Verstärkte UA-Profile in der halbhohen Duschmauer (Bad EG & OG) für hohe Standfestigkeit (ohne Glasaufsatz)',
       'OSB-/Holz-Verstärkungsplatten hinter GKBI neben WC und in der Dusche für spätere Haltegriffe/Klappsitz',
       'Kellerdeckendämmung nach GEG (U ≤ 0,30 W/(m²·K), mind. 10–12 cm WLG 032/035): Dämmplatten dicht gestoßen verkleben/dübeln, Rohrleitungen sauber dämmen & ca. 30 cm Flankendämmung an kalten Kellerwänden mitführen',
       'Bauphysik: feuchtevariable Dampfbremse luftdicht an der Holzbalkendecke Bad OG anschließen; im EG ausschließlich diffusionsoffenen Kalk-/Sanierputz & Silikatfarbe verwenden',
@@ -958,6 +960,25 @@ function loadState() {
         }
       });
       merged._threeVariantsPerRoomMigV15 = true;
+    }
+    // Einmaliges Update: Keine Badewanne in Bad-Varianten (Bad EG V2 = Doppelwaschtisch + Walk-In + Waschturm) & kein Glasaufsatz auf Duschmauer
+    if (!merged._noTubNoShowerGlassMigV16) {
+      ['bad_eg', 'bad_og'].forEach(rid => {
+        const customVars = (merged.variants[rid] || []).filter(v => String(v.id || '').includes('_custom_'));
+        customVars.forEach(cv => {
+          cv.objects = (cv.objects || []).filter(o => o.type !== 'wanne').map(o => {
+            if (o.type === 'halbhohe_mauer') {
+              return { ...o, h: 128, name: 'Halbhohe Duschmauer (reinweiß, ohne Glas)' };
+            }
+            return o;
+          });
+        });
+        merged.variants[rid] = [...defVars[rid], ...customVars];
+        if (!merged.variants[rid].some(v => v.id === merged.activeVariantId[rid])) {
+          merged.activeVariantId[rid] = merged.variants[rid][0].id;
+        }
+      });
+      merged._noTubNoShowerGlassMigV16 = true;
     }
     return merged;
   } catch (e) {

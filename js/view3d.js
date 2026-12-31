@@ -1895,16 +1895,11 @@ function build3DScene() {
         addInteriorLight('#fde68a', 0.55, 2.2, 1.8, cx - ow / 2 + 0.15, 1.35, cz);
       }
     } else if (o.type === 'halbhohe_mauer') {
-      // ZWINGEND: Halbhohe Duschwand inkl. oberer Ablage in REINEM WEISS (#ffffff) auch im Holzoptik-Modus + ESG-Glas
+      // ZWINGEND: Halbhohe Duschmauer inkl. oberer Ablage in REINEM WEISS (#ffffff) auch im Holzoptik-/Schwarz-Modus – OHNE Glasaufsatz!
       const wallH = 1.28;
       addBox(ow, wallH, od, matWhitePure, cx, wallH / 2, cz);
-      // Obere Ablage (reinweiß, leicht überstehend)
+      // Obere Ablage (reinweiß, leicht überstehend, komplett ohne Glas/Klemmleiste)
       addBox(ow + 0.024, 0.032, od + 0.024, matWhitePure, cx, wallH + 0.016, cz);
-      // ESG-Glasaufsatz + dezente Chrom-Klemmleiste
-      const gW = ow < od ? 0.014 : ow - 0.04;
-      const gD = ow < od ? od - 0.04 : 0.014;
-      addBox(ow < od ? 0.028 : ow - 0.02, 0.024, ow < od ? od - 0.02 : 0.028, matChrome, cx, wallH + 0.044, cz, false);
-      addBox(gW, 0.80, gD, matGlass, cx, wallH + 0.44, cz, false);
     } else if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
       // ZWINGEND: Realistisches Geberit Wand-WC (D-Form, schwebend, spülrandlos) + reinweißer Duofix-Vorwandkasten (#ffffff) inkl. Ablage & Geberit Sigma20 2-Tasten-Drückerplatte
       const againstTop = o.y <= 25 && o.d >= o.w;
