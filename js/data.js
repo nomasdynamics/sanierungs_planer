@@ -792,7 +792,7 @@ function getDefaultState() {
     sunHour: 13.0,
     sunSeason: 'spring',
     showFrontWalls: false,
-    showAvatars: true
+    showAvatars: false
   };
 }
 
@@ -839,7 +839,7 @@ function loadState() {
       merged.sunSeason = 'spring';
     }
     if (typeof merged.showAvatars !== 'boolean') {
-      merged.showAvatars = true;
+      merged.showAvatars = false;
     }
     merged.diy = { ...def.diy, ...(parsed.diy || {}) };
     merged.owner = { ...def.owner, ...(parsed.owner || {}) };
@@ -1044,6 +1044,11 @@ function loadState() {
         }
       });
       merged._consolidateVariantsMigV13 = true;
+    }
+    // Einmaliges Update: 3D-Avatare standardmäßig deaktiviert (jederzeit per Checkbox aktivierbar)
+    if (!merged._avatarsDefaultOffMigV14) {
+      merged.showAvatars = false;
+      merged._avatarsDefaultOffMigV14 = true;
     }
     return merged;
   } catch (e) {

@@ -361,7 +361,7 @@ function initOrUpdate3D() {
           state.light3d = computeSunState(nextH, state.activeRoom, state.sunSeason).isNight ? 'night' : 'day';
           update3DSunLighting();
         }
-        if (state.showAvatars !== false && avatarsGroup3D && avatarsGroup3D.visible && avatarAnimators3D.length) {
+        if (!!state.showAvatars && avatarsGroup3D && avatarsGroup3D.visible && avatarAnimators3D.length) {
           const tSec = (now || 0) * 0.001;
           for (let i = 0; i < avatarAnimators3D.length; i++) {
             avatarAnimators3D[i](tSec);
@@ -417,7 +417,7 @@ function sync3DControlButtons() {
   const fw = document.getElementById('toggle-front-walls');
   if (fw) fw.checked = !!state.showFrontWalls;
   const avChk = document.getElementById('toggle-avatars-3d');
-  if (avChk) avChk.checked = state.showAvatars !== false;
+  if (avChk) avChk.checked = !!state.showAvatars;
 
   const isKueche = state.activeRoom === 'kueche';
   const curVar = typeof getActiveVariant === 'function' ? getActiveVariant() : null;
@@ -2578,7 +2578,7 @@ function createAvatar3D(opts = {}) {
 
 function build3DAvatars(room, objects, rw, rd, warm) {
   avatarsGroup3D = new THREE.Group();
-  avatarsGroup3D.visible = state.showAvatars !== false;
+  avatarsGroup3D.visible = !!state.showAvatars;
   avatarRoots3D = [];
   avatarAnimators3D = [];
   scene3D.add(avatarsGroup3D);
