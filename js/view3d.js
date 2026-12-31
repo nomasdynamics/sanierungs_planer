@@ -93,9 +93,11 @@ function computeSunState(hour, roomId, season) {
 
   const hemiSky = lerpHex('#334155', '#e2e8f0', dayFactor);
   const hemiGround = lerpHex('#0f172a', '#c7c2bc', dayFactor);
-  const hemiIntensity = lerp(0.20, 0.44, dayFactor);
+  // In den Bädern (nur je 1 Nordfenster) dezenteres Raum-Streulicht als in der 5-Fenster-Wohnküche
+  const hemiIntensity = isKueche ? lerp(0.18, 0.40, dayFactor) : lerp(0.15, 0.28, dayFactor);
   const fillColor = lerpHex('#1e3a8a', '#dbeafe', dayFactor);
-  const fillIntensity = lerp(0.05, 0.08, dayFactor);
+  // Kein unbeschattetes Zusatz-Richtungslicht von oben (damit kein Licht durch die Decke fällt)
+  const fillIntensity = 0;
 
   const orientText = isKueche
     ? 'Küche: Oben = Süd • Rechts = West'
@@ -525,28 +527,32 @@ function update3DSunLighting() {
     renderer3D.toneMappingExposure = 1.04 + sun.nightFactor * 0.14;
   }
 
-  // Haupt-Sonnenlicht (bzw. Mondlicht nachts)
+  // Haupt-Sonnenlicht (bzw. Mondlicht nachts) – auf Raummitte in halber Raumhöhe (y = 1,275 m) gerichtet
   const { dir, hemi, fill, sunOrb, orbDist, matWindowGlass, matGlass, matCutWall, interiorLights, windowLights, emissives } = sunSceneRefs;
   const dirDist = orbDist * 1.45;
+  const targetY = dir.target ? dir.target.position.y : 1.275;
   if (sun.altDeg > -2) {
     dir.position.set(
       sun.sceneDir.x * dirDist,
-      Math.max(0.85, sun.sceneDir.y * dirDist),
+      targetY + Math.max(0.55, sun.sceneDir.y * dirDist),
       sun.sceneDir.z * dirDist
     );
   } else {
     // Sanftes Mondlicht schräg von oben
-    dir.position.set(orbDist * 0.7, orbDist * 1.1, orbDist * 0.6);
+    dir.position.set(orbDist * 0.7, targetY + orbDist * 1.1, orbDist * 0.6);
   }
   if (dir.color && dir.color.set) dir.color.set(sun.sunColor);
   dir.intensity = sun.sunIntensity;
 
-  // Hemisphere & Fill (sanftes indirektes Raum-Umgebungslicht)
+  // Hemisphere (sanftes indirektes Raum-Umgebungslicht); unbeschattetes fill bleibt aus
   if (hemi.color && hemi.color.set) hemi.color.set(sun.hemiSky);
   if (hemi.groundColor && hemi.groundColor.set) hemi.groundColor.set(sun.hemiGround);
   hemi.intensity = sun.hemiIntensity;
-  if (fill.color && fill.color.set) fill.color.set(sun.fillColor);
-  fill.intensity = sun.fillIntensity;
+  if (fill) {
+    if (fill.color && fill.color.set) fill.color.set(sun.fillColor);
+    fill.intensity = sun.fillIntensity;
+    fill.visible = sun.fillIntensity > 0.001;
+  }
 
   // Indirektes Tageslicht (Himmelslicht), das ausschließlich über die echten Fensteröffnungen in den Raum fällt
   (windowLights || []).forEach(wl => {
@@ -957,30 +963,37 @@ function build3DScene() {
   const black = state.mat3d === 'black';
 
   // Dynamische Lichtquellen für die Tagesverlauf-Simulation
-  const hemi = new THREE.HemisphereLight('#ffffff', '#d6d3d1', 0.84);
+  const hemi = new THREE.HemisphereLight('#ffffff', '#d6d3d1', 0.32);
   scene3D.add(hemi);
 
+  const orbDist = Math.max(rw, rd) * 0.72 + 2.4;
+  const dirDist = orbDist * 1.45;
+  // 3D-Halbdiagonale inkl. Wänden + Geschossdecke: garantiert, dass Decke & alle Wände in kleinen Bädern nie aus dem Shadow-Frustum geschnitten werden!
+  const halfDiag3D = Math.hypot((rw + wt * 2 + 0.36) / 2, (rh + 0.36) / 2, (rd + wt * 2 + 0.36) / 2);
+  const sc = Math.max(3.8, halfDiag3D * 1.28);
+
   const dir = new THREE.DirectionalLight('#fffbf0', 1.0);
-  dir.position.set(rw * 0.9, 6.5, rd * 0.65);
+  dir.target.position.set(0, rh / 2, 0);
+  scene3D.add(dir.target);
+  dir.position.set(rw * 0.9, rh / 2 + 5.5, rd * 0.65);
   dir.castShadow = true;
   dir.shadow.mapSize.set(2048, 2048);
   dir.shadow.camera.near = 0.5;
-  dir.shadow.camera.far = 28;
-  const sc = Math.max(rw, rd) * 0.9;
+  dir.shadow.camera.far = dirDist + sc * 2 + 6;
   dir.shadow.camera.left = -sc;
   dir.shadow.camera.right = sc;
   dir.shadow.camera.top = sc;
   dir.shadow.camera.bottom = -sc;
-  dir.shadow.bias = -0.0003;
-  dir.shadow.normalBias = 0.02;
+  dir.shadow.bias = -0.0002;
+  dir.shadow.normalBias = 0.012;
   scene3D.add(dir);
 
-  const fill = new THREE.DirectionalLight('#e0f2fe', 0.34);
+  const fill = new THREE.DirectionalLight('#e0f2fe', 0);
   fill.position.set(-rw, 3.5, -rd);
+  fill.visible = false;
   scene3D.add(fill);
 
   // Sichtbare 3D-Sonne am Himmel
-  const orbDist = Math.max(rw, rd) * 0.72 + 2.4;
   const sunOrb = new THREE.Mesh(
     new THREE.SphereGeometry ? new THREE.SphereGeometry(0.24, 18, 18) : new THREE.CylinderGeometry(0.22, 0.22, 0.22, 16),
     new THREE.MeshBasicMaterial({ color: '#fde047' })
@@ -1067,19 +1080,21 @@ function build3DScene() {
   const matShadowOnly = new THREE.MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
+    shadowSide: THREE.DoubleSide
   });
   const addShadowBoxTo = (parent, w, h, d, x, y, z) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matShadowOnly);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = false;
+    m.frustumCulled = false;
     parent.add(m);
     return m;
   };
 
-  // Lichtdichte, für die Kamera unsichtbare Geschossdecke: verhindert Lichteinfall durch die Decke!
-  addShadowBoxTo(scene3D, rw + wt * 2 + 0.06, 0.16, rd + wt * 2 + 0.06, 0, rh + 0.06, 0);
+  // Lichtdichte, für die Kamera unsichtbare Geschossdecke (greift 3 cm in alle Wandkronen ein + 14 cm Überstand): verhindert jeglichen Lichteinfall durch die Decke!
+  addShadowBoxTo(scene3D, rw + wt * 2 + 0.28, 0.24, rd + wt * 2 + 0.28, 0, rh + 0.09, 0);
 
   // Indirekte Tageslicht-Quellen direkt an den realen Fensterwänden (max. 2 Punktlichter für hohe iPad-Performance)
   const windowsByWall = {};
@@ -1240,11 +1255,17 @@ function build3DScene() {
     });
 
     // Full pierced wall segments + shadowProxy (nur Fenster lassen Licht herein; Innentüren & Wände bleiben lichtdicht!)
+    // Für shadowProxy auch West/Ost an den Ecken um wt überlappen lassen, damit kein Eck-Lichtspalt entsteht
+    const shStart = -wt;
+    const shEnd = wallLen + wt;
     let cursor = extStart;
+    let shCursor = shStart;
     openings.forEach(op => {
       if (op.start > cursor) {
         addSeg(fullGrp, cursor, op.start, 0, rh, matPlaster);
-        addShadowSeg(shadowGrp, cursor, op.start, 0, rh);
+      }
+      if (op.start > shCursor) {
+        addShadowSeg(shadowGrp, shCursor, op.start, 0, rh + 0.02);
       }
       // Below opening (spandrel / Brüstung)
       if (op.bottom > 0.005) {
@@ -1254,7 +1275,7 @@ function build3DScene() {
       // Above opening (lintel / Sturz)
       if (op.top < rh - 0.005) {
         addSeg(fullGrp, op.start, op.end, op.top, rh, matPlaster);
-        addShadowSeg(shadowGrp, op.start, op.end, op.top, rh);
+        addShadowSeg(shadowGrp, op.start, op.end, op.top, rh + 0.02);
       }
 
       const opLen = op.end - op.start;
@@ -1311,11 +1332,14 @@ function build3DScene() {
       }
 
       cursor = Math.max(cursor, op.end);
+      shCursor = Math.max(shCursor, op.end);
     });
 
     if (cursor < extEnd) {
       addSeg(fullGrp, cursor, extEnd, 0, rh, matPlaster);
-      addShadowSeg(shadowGrp, cursor, extEnd, 0, rh);
+    }
+    if (shCursor < shEnd) {
+      addShadowSeg(shadowGrp, shCursor, shEnd, 0, rh + 0.02);
     }
 
     // Umlaufende Sockelleiste (baseboard) on interior face, skipping door openings
