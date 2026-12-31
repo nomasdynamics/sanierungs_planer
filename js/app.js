@@ -180,11 +180,20 @@ function renderVariantBullets() {
     l2.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5"><span class="text-emerald-700 font-bold shrink-0">✓</span><span>${escHTML(b)}</span></li>`).join('');
   }
 
-  const t3 = document.getElementById('variant-bullets-title-3d');
-  const l3 = document.getElementById('variant-bullets-list-3d');
-  if (t3 && l3) {
-    t3.textContent = v.name;
-    l3.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5 bg-zinc-50 border border-zinc-100 rounded-xl p-2"><span class="text-emerald-700 font-bold shrink-0">✓</span><span>${escHTML(b)}</span></li>`).join('');
+  if (typeof sync3DPhaseUI === 'function' && state.phase3d && state.phase3d !== 'fertig') {
+    sync3DPhaseUI();
+  } else {
+    const eb3 = document.getElementById('variant-bullets-eyebrow-3d');
+    if (eb3) {
+      eb3.textContent = 'Planungs-Steckbrief';
+      eb3.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-800';
+    }
+    const t3 = document.getElementById('variant-bullets-title-3d');
+    const l3 = document.getElementById('variant-bullets-list-3d');
+    if (t3 && l3) {
+      t3.textContent = v.name;
+      l3.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5 bg-zinc-50 border border-zinc-100 rounded-xl p-2"><span class="text-emerald-700 font-bold shrink-0">✓</span><span>${escHTML(b)}</span></li>`).join('');
+    }
   }
 }
 

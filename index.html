@@ -311,42 +311,75 @@
           </div>
         </div>
 
-        <!-- Tagesverlauf- & Sonnenstands-Simulation -->
-        <div class="bg-white border border-zinc-200 rounded-2xl px-3 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-1.5 flex-1 min-w-[260px]">
-            <button onclick="toggleSunPlay()" id="sun-play-btn" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0">▶ Tagesverlauf</button>
-            <button onclick="stepSunHour(-1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="1 Stunde zurück">−1h</button>
-            <span id="sun-time-label" class="font-mono-num text-xs font-bold text-zinc-900 w-12 text-center shrink-0">13:00</span>
-            <button onclick="stepSunHour(1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="1 Stunde vor">+1h</button>
-            <input id="sun-hour-slider" type="range" min="0" max="24" step="0.25" value="13" oninput="setSunHour(Number(this.value))" class="flex-1 min-w-[100px] mx-1">
+        <!-- Tagesverlauf & Bauphasen-Simulation (kompakt für iPad Air 13" ohne Scrollen) -->
+        <div class="bg-white border border-zinc-200 rounded-2xl px-3 py-1.5 shadow-sm flex flex-col gap-1.5 shrink-0">
+          <!-- Zeile 1: Tagesverlauf- & Sonnenstands-Simulation -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-1 min-w-[240px]">
+              <button onclick="toggleSunPlay()" id="sun-play-btn" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap shrink-0">▶ Tagesverlauf</button>
+              <button onclick="stepSunHour(-1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="1 Stunde zurück">−1h</button>
+              <span id="sun-time-label" class="font-mono-num text-xs font-bold text-zinc-900 w-12 text-center shrink-0">13:00</span>
+              <button onclick="stepSunHour(1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="1 Stunde vor">+1h</button>
+              <input id="sun-hour-slider" type="range" min="0" max="24" step="0.25" value="13" oninput="setSunHour(Number(this.value))" class="flex-1 min-w-[90px] mx-1">
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button onclick="setSunHour(8)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">08:00</button>
+              <button onclick="setSunHour(13)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">13:00</button>
+              <button onclick="setSunHour(17.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">17:30</button>
+              <button onclick="setSunHour(21.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">21:30</button>
+              <div class="flex bg-zinc-100 p-0.5 rounded-lg ml-1">
+                <button onclick="setSunSeason('spring')" id="seasonbtn-spring" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Frühjahr</button>
+                <button onclick="setSunSeason('summer')" id="seasonbtn-summer" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Sommer</button>
+                <button onclick="setSunSeason('winter')" id="seasonbtn-winter" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Winter</button>
+              </div>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <button onclick="setSunHour(8)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">08:00</button>
-            <button onclick="setSunHour(13)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">13:00</button>
-            <button onclick="setSunHour(17.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">17:30</button>
-            <button onclick="setSunHour(21.5)" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">21:30</button>
-            <div class="flex bg-zinc-100 p-0.5 rounded-lg ml-1">
-              <button onclick="setSunSeason('spring')" id="seasonbtn-spring" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Frühjahr</button>
-              <button onclick="setSunSeason('summer')" id="seasonbtn-summer" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Sommer</button>
-              <button onclick="setSunSeason('winter')" id="seasonbtn-winter" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-600">Winter</button>
+
+          <!-- Zeile 2: Bauphasen-Visualisierung (0..8, ohne Avatare) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-100">
+            <div class="flex items-center gap-1.5 flex-1 min-w-[260px]">
+              <button onclick="togglePhasePlay()" id="phase3d-play-btn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap shrink-0" title="Alle Bauphasen automatisch nacheinander abspielen">▶ Bauablauf</button>
+              <button onclick="step3DPhase(-1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="Vorherige Bauphase">◀</button>
+              <select id="phase3d-select" onchange="set3DPhase(this.value)" class="px-2 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-900 max-w-[225px] shrink-0">
+                <option value="bestand">0. Bestand &amp; Schadstoff</option>
+                <option value="entkernung">1. Entkernung &amp; Rohbau</option>
+                <option value="boden_roh">2. Bodenaufbau &amp; Dämmung</option>
+                <option value="rohinstall">3. Rohinstall. SHK/Lüftung/Elektro</option>
+                <option value="trockenbau">4. Putz &amp; Trockenbau</option>
+                <option value="fbh_estrich">5. FBH &amp; Estrich</option>
+                <option value="abdichtung">6. Abdichtung &amp; Fliesen/Maler</option>
+                <option value="boden_tueren">7. Böden, Türen &amp; Feinmontage</option>
+                <option value="fertig" selected>8. Endzustand (Fertig)</option>
+              </select>
+              <button onclick="step3DPhase(1)" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 shrink-0" title="Nächste Bauphase">▶</button>
+              <input id="phase3d-slider" type="range" min="0" max="8" step="1" value="8" oninput="set3DPhase(Number(this.value))" class="flex-1 min-w-[100px] mx-1">
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="phase3d-step-pill" class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-lg bg-zinc-100 text-zinc-700">8 / 8</span>
+              <button onclick="set3DPhase('fertig')" id="phase3d-done-btn" class="px-2 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold">✓ Endzustand</button>
             </div>
           </div>
         </div>
 
-        <div class="relative flex-1 min-h-[300px]">
+        <div class="relative flex-1 min-h-[260px]">
           <div id="three-container" class="relative w-full h-full bg-[#9fb2c7] border border-zinc-200 rounded-2xl overflow-hidden shadow-sm"></div>
           <div id="sun-hud-badge" class="pointer-events-none absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-xl bg-zinc-900/75 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span id="sun-hud-orient" class="font-semibold text-amber-200">Küche: Oben = Süd • Rechts = West</span>
             <span class="opacity-40">|</span>
             <span id="sun-hud-status" class="font-mono-num">13:00 • Süd • 51°</span>
           </div>
+          <div id="phase3d-hud-badge" class="hidden pointer-events-none absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-xl bg-zinc-900/80 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm flex items-center gap-2">
+            <span id="phase3d-hud-dot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#d97706"></span>
+            <span id="phase3d-hud-title" class="font-semibold">Phase 1: Entkernung</span>
+            <span id="phase3d-hud-ref" class="text-[10px] text-zinc-300 font-mono-num">Gantt Phase 1</span>
+          </div>
           <div class="pointer-events-none absolute bottom-2 right-2.5 z-10 px-2.5 py-0.5 rounded-lg bg-zinc-900/60 text-white/95 text-[10px]">1 Finger = Drehen • 2 Finger = Zoom &amp; Verschieben • Doppeltipp = Zentrieren</div>
         </div>
 
-        <!-- Varianten-Steckbrief in 3D -->
+        <!-- Varianten- / Bauphasen-Steckbrief in 3D -->
         <div id="variant-bullets-card-3d" class="bg-white border border-zinc-200 rounded-2xl px-3 py-2 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2 shrink-0">
-          <div class="md:w-52 shrink-0">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Planungs-Steckbrief</div>
+          <div class="md:w-56 shrink-0">
+            <div id="variant-bullets-eyebrow-3d" class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Planungs-Steckbrief</div>
             <div id="variant-bullets-title-3d" class="text-[11px] font-bold text-zinc-900 truncate"></div>
           </div>
           <ul id="variant-bullets-list-3d" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-1.5 text-[10.5px] text-zinc-700 leading-tight"></ul>

@@ -659,6 +659,196 @@ function getTradeContacts(tradeId) {
   return [...defaults, ...custom];
 }
 
+// ==================== 3D BAUPHASEN (OHNE AVATARE) ====================
+const BUILD_PHASES_3D = [
+  {
+    id: 'bestand',
+    idx: 0,
+    short: '0. Bestand & Schadstoff',
+    title: 'Phase 0: Altbau-Bestand, Schadstoffproben & Aufmaß',
+    trade: 'schadstoff',
+    color: '#be123c',
+    ganttRef: 'Gantt Phase 0 & 0b',
+    getBullets: (roomId, v) => roomId === 'kueche'
+      ? [
+          'Altbestand vor Rückbau: gealterter Bodenbelag, alte Wände und geschlossene Trennwand.',
+          'TRGS-519-Probenahmepunkte (Asbest/PAK/KMF in Kleber, Spachtel & Belag) mit Probenahmekoffer.',
+          'Statik- & Aufmaß-Laser markiert den geplanten ' + (v && v.breakthrough ? '2,80 m Wanddurchbruch (HEB-Träger).' : 'Trennwand-Türbereich.')
+        ]
+      : [
+          'Altbau-Bad vor Entkernung: 70er-Fliesen, gealterte Wände und Bestands-Sanitärpunkte.',
+          'Schadstoff-Probenahme (TRGS 519) an Fliesenkleber, Putz und Abdichtungsresten vor Abbruch.',
+          roomId === 'bad_eg'
+            ? 'Laser-Aufmaß für 4× Kernbohrungen (DN 100) in die Betonplatte Richtung Keller.'
+            : 'Statik- & Bauphysik-Prüfung der Holzbalkendecke (Tragfähigkeit, Feuchteschutz, DIN 1946-6).'
+        ]
+  },
+  {
+    id: 'entkernung',
+    idx: 1,
+    short: '1. Entkernung & Rohbau',
+    title: 'Phase 1: Entkernung, Durchbruch / Kernbohrung & Rohmauerwerk',
+    trade: 'rohbau',
+    color: '#52525b',
+    ganttRef: 'Gantt Phase 1 & 2',
+    getBullets: (roomId, v) => roomId === 'kueche'
+      ? [
+          'Komplett entkernt bis aufs Ziegelmauerwerk; Folien-Staubschutztür, BigBags, Baustrahler & Bautrockner.',
+          v && v.breakthrough
+            ? '2,80 m Wanddurchbruch mit 4 roten Baustützen (Drehspindelstützen) & eingebautem HEB-Stahlträger.'
+            : 'Geschlossene Rohbau-Trennwand mit ausgesparter Türöffnung (ohne HEB-Stahlträger).',
+          'Schürfloch & ausgehobener Rohboden zur Prüfung von Fundamenttiefe und Bodenfeuchte.'
+        ]
+      : (roomId === 'bad_eg'
+        ? [
+            'Altfliesen & Altputz komplett entfernt; Ziegelmauerwerk, Staubschutztür, Baustrahler & BigBag.',
+            'Freigelegte Stahlbeton-Bodenplatte über dem Keller.',
+            '4 präzise Kernbohrungen (DN 100) für bodengleiche Duschrinne, WC, Waschtisch & Waschturm.'
+          ]
+        : [
+            'Altbau-Bad OG komplett entkernt bis auf das rohe Ziegelmauerwerk.',
+            'Offengelegte Holzbalkendecke mit Sicht auf Deckenbalken und Zwischenraum-Schüttung.',
+            'Statische Sichtprüfung der Balkenköpfe, Staubschutztür und Bautrocknung.'
+          ])
+  },
+  {
+    id: 'boden_roh',
+    idx: 2,
+    short: '2. Bodenaufbau & Dämmung',
+    title: 'Phase 2: Tragfähiger Rohboden, Abdichtung & Wärmedämmung',
+    trade: 'rohbau',
+    color: '#52525b',
+    ganttRef: 'Gantt Phase 3 & 9',
+    getBullets: (roomId) => roomId === 'kueche'
+      ? [
+          'Schichtweiser Neuaufbau nach Stand d. Technik: kapillarbrechender Schaumglasschotter + neue Betonplatte.',
+          'Vollflächige Bitumen-Schweißbahn nach DIN 18533 mit 12 cm hochgezogener Wand-Anschlusskehle.',
+          'GEG-konforme Wärmedämmplatten (WLG 032/035) fugendicht verlegt; HEB-Auflager fest eingemauert.'
+        ]
+      : (roomId === 'bad_eg'
+        ? [
+            'Eingesetzte DN-100-Bodenhülsen in den 4 Kernbohrungen (brand-/schallschutzgerecht abgedichtet).',
+            'GEG-Wärmedämmung auf der Betondecke + sichtbare Kellerdeckendämmung (10–12 cm) von unten.',
+            'Saubere Arbeitsfläche für die anschließende Sanitär- und Elektro-Rohinstallation.'
+          ]
+        : [
+            'Verstärkte Holzbalkendecke mit vollflächig verklebter, feuchtevariabler Dampfbremse (grüne Klebestöße).',
+            'Verschraubte OSB-3-Verlegeplatten als tragfähige, verwindungssteife Ebene (Sichtfenster auf Balken).',
+            'Trittschall-Entkopplung zu den Außenwänden für leisen Gehkomfort im OG.'
+          ])
+  },
+  {
+    id: 'rohinstall',
+    idx: 3,
+    short: '3. Rohinstall. SHK/Lüftung/Elektro',
+    title: 'Phase 3: Rohinstallation Sanitär, Lüftung (DIN 1946-6) & Elektro',
+    trade: 'sanitaer',
+    color: '#0284c7',
+    ganttRef: 'Gantt Phase 4 & 5',
+    getBullets: (roomId) => roomId === 'kueche'
+      ? [
+          'Gedämmte KW/WW-Mehrschichtrohre (blau/rot) & HT-Abwasser DN 50 zur Küchenspüle + gedämmtes Lüftungsrohr (DIN 1946-6).',
+          'Gefräste Wandschlitze mit NYM-Leitungen, Unterputzdosen & 400V-Herdanschluss exakt nach Planvariante.',
+          'Baustromverteiler aktiv; alle Anschlüsse werden vor dem Verputzen fotografisch dokumentiert.'
+        ]
+      : [
+          'Blaue Geberit Duofix Metall-Vorwandgestelle (WC/Waschtisch) & UA-Ständerwerk für die halbhohe Duschmauer.',
+          'KW/WW-Verbundrohre (blau/rot), HT-Abwasser mit 1–2 % Gefälle, UP-Duschbox, Duschrinne & gedämmte Bad-Abluft.',
+          'Elektro-Leerrohre, IP44-Zonen-gerechte Unterputzdosen (VDE 0100-701) & 230V-Dusch-WC-Anschluss; Druckprüfung!'
+        ]
+  },
+  {
+    id: 'trockenbau',
+    idx: 4,
+    short: '4. Putz & Trockenbau',
+    title: 'Phase 4: Kalkputz, grüne GKBI-Vorwände & OSB-Verstärkungen',
+    trade: 'trockenbau',
+    color: '#059669',
+    ganttRef: 'Gantt Phase 6',
+    getBullets: (roomId) => roomId === 'kueche'
+      ? [
+          'Alle Wände frisch mit diffusionsoffenem, feuchteregulierendem Kalkputz geglättet.',
+          'Metall-Eckschutzschienen an Fensterlaibungen & Durchbruch; HEB-Träger sauber verkleidet.',
+          'Abgeklebte Fenster, eingeputzte Unterputzdosen und rote/blaue Baustopfen an den Wasseranschlüssen.'
+        ]
+      : [
+          'Diffusionsoffener Kalkputz an den Wänden; doppelte grüne Feuchtraum-GKBI-Beplankung an WC-Vorwand & Duschmauer.',
+          'Eingebaute OSB-Verstärkungsplatten (hinter GKBI) für spätere Stützklappgriffe und sichere Lastabtragung.',
+          'Verspachtelte Fugen (Q2/Q3), sichtbare Baustopfen (Druckprüfung) & Geberit-Rohbauschutz.'
+        ]
+  },
+  {
+    id: 'fbh_estrich',
+    idx: 5,
+    short: '5. FBH & Estrich',
+    title: 'Phase 5: Fußbodenheizung (Heizkreise) & Estrich / Trocknung',
+    trade: 'sanitaer',
+    color: '#dc2626',
+    ganttRef: 'Gantt Phase 7 & 8',
+    getBullets: (roomId) => roomId === 'bad_og'
+      ? [
+          'Umlaufender blauer Randdämmstreifen und leichte Trockenbau-FBH-Systemplatten auf der Holzbalkendecke.',
+          'Eng verlegte rot-orange PEX-Heizrohrschleifen (10 cm Abstand) mit Anschluss am Heizkreisverteiler.',
+          'Leichte Trockenestrich-Platten (Fermacell, Stufenfalz) minimieren Deckenlast und Baufeuchte im OG.'
+        ]
+      : [
+          'Blauer umlaufender Randdämmstreifen (Schallschutz) & Noppen-/Tackerplatten mit engen PEX-Heizkreisen.',
+          'Zementestrich-Einbau mit Abziehlatte (Fortschrittsansicht: Heizrohre + frisch geglätteter Estrich).',
+          'Anschließend 21 Tage Trocknung, Funktions-/Belegreifheizen (Aufheizprotokoll) & Bautrockner.'
+        ]
+  },
+  {
+    id: 'abdichtung',
+    idx: 6,
+    short: '6. Abdichtung & Fliesen/Maler',
+    title: 'Phase 6: DIN-18534-Verbundabdichtung, Fliesenstart & Silikatfarbe',
+    trade: 'fliesen',
+    color: '#0d9488',
+    ganttRef: 'Gantt Phase 10 & 11',
+    getBullets: (roomId) => roomId === 'kueche'
+      ? [
+          'Wände und Decken fertig mit atmungsaktiver weißer Silikatfarbe gestrichen; Fensterbänke montiert.',
+          'Zementestrich geschliffen, grundiert & per CM-Messkoffer auf Belegreife (≤ 1,8 CM-%) geprüft.',
+          'Eichenparkett-Pakete liegen bereits 48 h zur Akklimatisierung im Raum.'
+        ]
+      : [
+          'Normgerechte 2-lagige Verbundabdichtung DIN 18534 (türkis-blau' + (roomId === 'bad_og' ? ', AIV-B-Bahnen auf Holzbalkendecke' : '') + ') in W2-I/W3-I.',
+          'Gelbe Dichtbänder in allen Wand-/Bodenecken, Rohrmanschetten an jedem Anschluss & Duschrinne-Werksmanschette.',
+          'Erste 60×60-Fliesen im Dünnbett verlegt (Fliesenstapel & Eimer); obere Wände in Silikatweiß gestrichen.'
+        ]
+  },
+  {
+    id: 'boden_tueren',
+    idx: 7,
+    short: '7. Böden, Türen & Feinmontage',
+    title: 'Phase 7: Fertige Böden, Türen, Sanitär- & Elektro-Feinmontage',
+    trade: 'schreiner',
+    color: '#d97706',
+    ganttRef: 'Gantt Phase 12 & 13',
+    getBullets: (roomId) => roomId === 'kueche'
+      ? [
+          'Fertig verklebtes Eichenparkett mit umlaufenden Sockelleisten und schwellenloser Innentür.',
+          'Alle Schalter, Steckdosen, Decken-LEDs, 400V-Herddose und Wasser-Eckventile fertig montiert.',
+          'Besenreiner, bezugsfertiger Raum – bereit für die Montage der Einbauküche in Phase 8.'
+        ]
+      : [
+          'Komplett verfliestes Bad mit fertiger weißer Duschmauer (ohne Glas) & WC-Vorwandkasten.',
+          'Sanitär-Feinmontage fertig: Geberit WC/Dusch-WC, Regendusche, Waschtisch + LED-Spiegel & Handtuchheizkörper.',
+          'Schwellenlose Tür, Decken-LEDs & IP44-Elektro montiert – nur mobile Geräte/Möbel (Waschturm/Schrank) folgen in Phase 8.'
+        ]
+  },
+  {
+    id: 'fertig',
+    idx: 8,
+    short: '8. Endzustand (Fertig)',
+    title: 'Phase 8: Fertigstellung, Küche, Einrichtung & Endabnahme',
+    trade: 'schreiner',
+    color: '#18181b',
+    ganttRef: 'Gantt Phase 14',
+    getBullets: null
+  }
+];
+
 // ==================== APPLICATION STATE ====================
 function getDefaultState() {
   return {
@@ -691,6 +881,7 @@ function getDefaultState() {
     light3d: 'day',
     sunHour: 13.0,
     sunSeason: 'spring',
+    phase3d: 'fertig',
     showFrontWalls: false,
     showAvatars: false
   };

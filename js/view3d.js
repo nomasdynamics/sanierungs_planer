@@ -6,11 +6,127 @@ let texCache = {};
 let wallGroups3D = null;
 let sunSceneRefs = null;
 let sunPlaying = false;
+let phasePlaying = false;
+let phasePlayAcc = 0;
 let lastAnimTime3D = 0;
 let avatarsGroup3D = null;
 let avatarRoots3D = [];
 let avatarAnimators3D = [];
 let activeCamPreset3D = 'iso';
+
+function getActive3DPhase() {
+  const list = (typeof BUILD_PHASES_3D !== 'undefined' && Array.isArray(BUILD_PHASES_3D)) ? BUILD_PHASES_3D : [];
+  if (!list.length) return { id: 'fertig', idx: 8, short: '8. Endzustand (Fertig)', title: 'Endzustand', color: '#18181b', ganttRef: 'Gantt Phase 14' };
+  const id = state && state.phase3d ? state.phase3d : 'fertig';
+  return list.find(p => p.id === id) || list[list.length - 1];
+}
+
+function set3DPhase(idOrIdx, fromAutoplay) {
+  const list = (typeof BUILD_PHASES_3D !== 'undefined' && Array.isArray(BUILD_PHASES_3D)) ? BUILD_PHASES_3D : [];
+  if (!list.length) return;
+  if (!fromAutoplay) phasePlaying = false;
+  let target = null;
+  if (typeof idOrIdx === 'number') {
+    const clamped = Math.max(0, Math.min(list.length - 1, Math.round(idOrIdx)));
+    target = list[clamped];
+  } else {
+    target = list.find(p => p.id === idOrIdx) || list[list.length - 1];
+  }
+  state.phase3d = target.id;
+  sync3DControlButtons();
+  sync3DPhaseUI();
+  build3DScene();
+  if (!fromAutoplay) saveState();
+}
+
+function step3DPhase(delta) {
+  const cur = getActive3DPhase();
+  set3DPhase(cur.idx + delta);
+}
+
+function togglePhasePlay() {
+  const list = (typeof BUILD_PHASES_3D !== 'undefined' && Array.isArray(BUILD_PHASES_3D)) ? BUILD_PHASES_3D : [];
+  if (!list.length) return;
+  phasePlaying = !phasePlaying;
+  phasePlayAcc = 0;
+  if (phasePlaying) {
+    const cur = getActive3DPhase();
+    if (cur.idx >= list.length - 1) {
+      set3DPhase(0, true);
+    }
+  }
+  sync3DPhaseUI();
+  if (!phasePlaying) saveState();
+}
+
+function sync3DPhaseUI() {
+  const p = getActive3DPhase();
+  const isFinished = p.id === 'fertig';
+  const sel = document.getElementById('phase3d-select');
+  if (sel) sel.value = p.id;
+  const slider = document.getElementById('phase3d-slider');
+  if (slider) slider.value = String(p.idx);
+  const pill = document.getElementById('phase3d-step-pill');
+  if (pill) pill.textContent = `${p.idx} / 8`;
+  const doneBtn = document.getElementById('phase3d-done-btn');
+  if (doneBtn) {
+    doneBtn.className = isFinished
+      ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-semibold'
+      : 'px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold';
+  }
+  const playBtn = document.getElementById('phase3d-play-btn');
+  if (playBtn) {
+    playBtn.textContent = phasePlaying ? '⏸ Stopp' : '▶ Bauablauf';
+    playBtn.className = phasePlaying
+      ? 'px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold whitespace-nowrap shrink-0'
+      : 'px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap shrink-0';
+  }
+  const hud = document.getElementById('phase3d-hud-badge');
+  if (hud) {
+    hud.classList.toggle('hidden', isFinished);
+    const dot = document.getElementById('phase3d-hud-dot');
+    const ttl = document.getElementById('phase3d-hud-title');
+    const ref = document.getElementById('phase3d-hud-ref');
+    if (dot) dot.style.background = p.color || '#d97706';
+    if (ttl) ttl.textContent = p.title;
+    if (ref) ref.textContent = p.ganttRef + ' • ohne Avatare';
+  }
+
+  // Avatare-Checkbox nur im Endzustand sinnvoll
+  const avChk = document.getElementById('toggle-avatars-3d');
+  if (avChk) {
+    avChk.disabled = !isFinished;
+    if (avChk.parentElement) {
+      avChk.parentElement.classList.toggle('opacity-45', !isFinished);
+      avChk.parentElement.title = isFinished
+        ? 'Animierte Personen im Raum ein- oder ausblenden'
+        : 'In den Bauphasen werden keine Avatare angezeigt';
+    }
+  }
+
+  // Unterer 3D-Steckbrief: zeigt in Bauphasen die fachlichen Arbeiten der aktiven Phase, im Endzustand den Varianten-Steckbrief
+  const eb3 = document.getElementById('variant-bullets-eyebrow-3d');
+  const t3 = document.getElementById('variant-bullets-title-3d');
+  const l3 = document.getElementById('variant-bullets-list-3d');
+  if (eb3 && t3 && l3) {
+    const v = typeof getActiveVariant === 'function' ? getActiveVariant() : null;
+    if (!isFinished && typeof p.getBullets === 'function') {
+      const pBullets = p.getBullets(state.activeRoom, v) || [];
+      eb3.textContent = `Bauphase ${p.idx}/8 • ${p.ganttRef}`;
+      eb3.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-700';
+      t3.textContent = p.short;
+      l3.innerHTML = pBullets.map(b => `<li class="flex items-start gap-1.5 bg-amber-50/70 border border-amber-200/70 rounded-xl p-2"><span class="text-amber-700 font-bold shrink-0">▸</span><span>${escHTML(b)}</span></li>`).join('');
+    } else if (v) {
+      const bullets = (Array.isArray(v.bullets) && v.bullets.length)
+        ? v.bullets
+        : ['Individuell angepasste Raumvariante – Maße, Durchgänge und Anschlüsse können frei im 2D-Grundriss bearbeitet werden.'];
+      eb3.textContent = 'Planungs-Steckbrief';
+      eb3.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-800';
+      t3.textContent = v.name;
+      l3.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5 bg-zinc-50 border border-zinc-100 rounded-xl p-2"><span class="text-emerald-700 font-bold shrink-0">✓</span><span>${escHTML(b)}</span></li>`).join('');
+    }
+  }
+}
 
 function fmtSunTime(hour) {
   const hNorm = ((Number(hour) || 0) % 24 + 24) % 24;
@@ -222,6 +338,216 @@ function getPlasterTex() {
   }, 3, 2);
 }
 
+// ==================== PROZEDURALE BAUSTELLEN-TEXTUREN (BAUPHASEN 0–7) ====================
+function getBrickWallTex(rx = 2.5, ry = 2) {
+  return makeCanvasTex('con_brick', (g, W, H) => {
+    g.fillStyle = '#b9b2a8'; // Mörtelfugen
+    g.fillRect(0, 0, W, H);
+    const rows = 12, cols = 6;
+    const bh = H / rows, bw = W / cols;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (bw * 0.5);
+      for (let c = -1; c <= cols; c++) {
+        const seed = (r * 31 + c * 17 + 100) % 23;
+        const cr = 166 + (seed % 26) - 10;
+        const cg = 92 + (seed % 18) - 8;
+        const cb = 70 + (seed % 14) - 6;
+        g.fillStyle = `rgb(${cr},${cg},${cb})`;
+        g.fillRect(c * bw + off + 3, r * bh + 3, bw - 6, bh - 6);
+        // Abgeklopfte Putzreste auf einzelnen Ziegeln
+        if ((r * 7 + c * 13) % 5 === 0) {
+          g.fillStyle = 'rgba(222,216,204,0.45)';
+          g.fillRect(c * bw + off + 6, r * bh + 6, bw * 0.55, bh * 0.5);
+        }
+      }
+    }
+  }, rx, ry);
+}
+
+function getRawPlasterTex(rx = 3, ry = 2) {
+  return makeCanvasTex('con_raw_plaster', (g, W, H) => {
+    g.fillStyle = '#dfd9ce';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6500; i++) {
+      const v = 198 + ((i * 23) % 34);
+      g.fillStyle = `rgba(${v},${v - 5},${v - 13},0.42)`;
+      g.fillRect((i * 151) % W, (i * 263) % H, 3, 2);
+    }
+    // Leichte Kellen-Züge
+    g.strokeStyle = 'rgba(155,146,132,0.18)';
+    g.lineWidth = 5;
+    for (let k = 0; k < 14; k++) {
+      g.beginPath();
+      g.arc((k * 97) % W, (k * 139) % H, 45 + (k % 3) * 20, 0.2, 1.5);
+      g.stroke();
+    }
+  }, rx, ry);
+}
+
+function getOldTileTex(rx = 4, ry = 4) {
+  return makeCanvasTex('con_old_tile', (g, W, H) => {
+    g.fillStyle = '#8b8a78'; // Alte dunkle Fugen
+    g.fillRect(0, 0, W, H);
+    const n = 4, s = W / n;
+    for (let x = 0; x < n; x++) {
+      for (let y = 0; y < n; y++) {
+        const d = ((x * 5 + y * 7) % 4) * 4;
+        g.fillStyle = `rgb(${198 - d},${196 - d},${168 - d})`; // 70er-Jahre Oliv-Beige
+        g.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
+        g.fillStyle = 'rgba(255,255,255,0.12)';
+        g.fillRect(x * s + 6, y * s + 6, s - 16, 4);
+      }
+    }
+  }, rx, ry);
+}
+
+function getOldFloorTex(rx = 3, ry = 5) {
+  return makeCanvasTex('con_old_pvc', (g, W, H) => {
+    g.fillStyle = '#c8beaa';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3600; i++) {
+      const dark = i % 3 === 0;
+      g.fillStyle = dark ? 'rgba(130,118,98,0.28)' : 'rgba(230,222,206,0.32)';
+      g.fillRect((i * 113) % W, (i * 197) % H, 5, 3);
+    }
+    g.strokeStyle = 'rgba(110,100,84,0.26)';
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, W - 2, H - 2);
+  }, rx, ry);
+}
+
+function getGravelTex(rx = 3, ry = 4) {
+  return makeCanvasTex('con_gravel', (g, W, H) => {
+    g.fillStyle = '#73716c';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2200; i++) {
+      const v = 90 + ((i * 29) % 72);
+      g.fillStyle = `rgb(${v},${v - 2},${v - 5})`;
+      const r = 3 + (i % 6);
+      g.beginPath();
+      g.arc((i * 97) % W, (i * 173) % H, r, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, rx, ry);
+}
+
+function getRawConcreteTex(rx = 2, ry = 3) {
+  return makeCanvasTex('con_concrete', (g, W, H) => {
+    g.fillStyle = '#9ea3a8';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5000; i++) {
+      const v = 132 + ((i * 17) % 44);
+      g.fillStyle = `rgba(${v},${v + 1},${v + 3},0.35)`;
+      g.fillRect((i * 139) % W, (i * 227) % H, 3, 3);
+    }
+  }, rx, ry);
+}
+
+function getBitumenTex(rx = 2, ry = 4) {
+  return makeCanvasTex('con_bitumen', (g, W, H) => {
+    g.fillStyle = '#1f2226';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      const v = 26 + ((i * 13) % 24);
+      g.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+      g.fillRect((i * 107) % W, (i * 211) % H, 3, 3);
+    }
+    // Bahnen-Überlappungen (Schweißnähte)
+    g.fillStyle = '#111316';
+    g.fillRect(0, H * 0.49, W, 10);
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    g.fillRect(0, H * 0.49 - 2, W, 2);
+  }, rx, ry);
+}
+
+function getGkbiTex(rx = 2, ry = 2) {
+  return makeCanvasTex('con_gkbi', (g, W, H) => {
+    g.fillStyle = '#89b497'; // Typisches Imprägnier-Grün (GKBI)
+    g.fillRect(0, 0, W, H);
+    // Vertikale & horizontale weiße Spachtelfugen
+    g.fillStyle = '#e7e5df';
+    g.fillRect(W * 0.48, 0, 22, H);
+    g.fillRect(0, H * 0.56, W, 16);
+    // Verspachtelte Schraubenpunkte
+    for (let y = 26; y < H; y += 54) {
+      [W * 0.24, W * 0.74].forEach(x => {
+        g.beginPath();
+        g.arc(x, y, 7, 0, Math.PI * 2);
+        g.fill();
+      });
+    }
+  }, rx, ry);
+}
+
+function getOsbTex(rx = 2, ry = 3) {
+  return makeCanvasTex('con_osb', (g, W, H) => {
+    g.fillStyle = '#c89e64';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1400; i++) {
+      const shade = ((i * 23) % 46) - 23;
+      g.fillStyle = `rgb(${198 + shade},${154 + shade},${96 + Math.round(shade * 0.7)})`;
+      g.save();
+      g.translate((i * 127) % W, (i * 193) % H);
+      g.rotate(((i * 37) % 180) * Math.PI / 180);
+      g.fillRect(-14, -4, 28, 8);
+      g.restore();
+    }
+    g.strokeStyle = 'rgba(110,76,34,0.38)';
+    g.lineWidth = 3;
+    g.strokeRect(2, 2, W - 4, H - 4);
+  }, rx, ry);
+}
+
+function getWaterproofTex(rx = 2.5, ry = 2.5) {
+  return makeCanvasTex('con_waterproof', (g, W, H) => {
+    g.fillStyle = '#3896a8'; // DIN-18534 Kontrast-Türkisblau
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      const alt = i % 2 === 0;
+      g.fillStyle = alt ? 'rgba(92,188,204,0.22)' : 'rgba(32,110,128,0.22)';
+      g.fillRect((i * 101) % W, (i * 181) % H, 14, 5);
+    }
+  }, rx, ry);
+}
+
+function getFbhGridTex(rx = 3, ry = 4) {
+  return makeCanvasTex('con_fbh_grid', (g, W, H) => {
+    g.fillStyle = '#b4b9c2'; // Tacker-/Noppenplatte
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#64748b';
+    g.lineWidth = 2;
+    const step = W / 8;
+    for (let i = 0; i <= 8; i++) {
+      g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, H); g.stroke();
+      g.beginPath(); g.moveTo(0, i * step); g.lineTo(W, i * step); g.stroke();
+    }
+    // Kleine Noppen-Punkte
+    g.fillStyle = '#8b93a0';
+    for (let x = step / 2; x < W; x += step) {
+      for (let y = step / 2; y < H; y += step) {
+        g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }, rx, ry);
+}
+
+function getInsulationTex(rx = 2.5, ry = 3.5) {
+  return makeCanvasTex('con_insul', (g, W, H) => {
+    g.fillStyle = '#cfd9d4'; // GEG XPS/EPS Dämmplatten
+    g.fillRect(0, 0, W, H);
+    const cols = 2, rows = 4;
+    const cw = W / cols, rh2 = H / rows;
+    g.strokeStyle = '#9aa8a2';
+    g.lineWidth = 4;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (cw * 0.5);
+      for (let c = -1; c <= cols; c++) {
+        g.strokeRect(c * cw + off, r * rh2, cw, rh2);
+      }
+    }
+  }, rx, ry);
+}
+
 function getFabricTex(key = 'fabric_warm', baseHex = '#a8a29e', rx = 4, ry = 4) {
   return makeCanvasTex(key, (g, W, H) => {
     g.fillStyle = baseHex;
@@ -363,7 +689,21 @@ function initOrUpdate3D() {
           state.light3d = computeSunState(nextH, state.activeRoom, state.sunSeason).isNight ? 'night' : 'day';
           update3DSunLighting();
         }
-        if (!!state.showAvatars && avatarsGroup3D && avatarsGroup3D.visible && avatarAnimators3D.length) {
+        if (phasePlaying) {
+          const dtP = lastAnimTime3D ? Math.min(0.1, (now - lastAnimTime3D) / 1000) : 0.016;
+          phasePlayAcc += dtP;
+          if (phasePlayAcc >= 2.6) {
+            phasePlayAcc = 0;
+            const curP = getActive3DPhase();
+            if (curP.idx < 8) {
+              set3DPhase(curP.idx + 1, true);
+            } else {
+              phasePlaying = false;
+              sync3DPhaseUI();
+            }
+          }
+        }
+        if (!!state.showAvatars && getActive3DPhase().id === 'fertig' && avatarsGroup3D && avatarsGroup3D.visible && avatarAnimators3D.length) {
           const tSec = (now || 0) * 0.001;
           for (let i = 0; i < avatarAnimators3D.length; i++) {
             avatarAnimators3D[i](tSec);
@@ -379,6 +719,7 @@ function initOrUpdate3D() {
   }
 
   sync3DControlButtons();
+  sync3DPhaseUI();
   resize3D();
   build3DScene();
   set3DCamera('iso');
@@ -1000,11 +1341,50 @@ function build3DScene() {
   );
   scene3D.add(sunOrb);
 
+  const phase = getActive3DPhase();
+  const phaseId = phase.id;
+  const phaseIdx = phase.idx; // 0=bestand .. 8=fertig
+  const isBath = state.activeRoom !== 'kueche';
+
   // Shared materials
   const matPlaster = new THREE.MeshStandardMaterial({ map: getPlasterTex(), roughness: 0.88 });
-  const matFloor = state.activeRoom === 'kueche'
+  const matOldWall = new THREE.MeshStandardMaterial({ color: '#e4decb', roughness: 0.92 });
+  const matBrick = new THREE.MeshStandardMaterial({ map: getBrickWallTex(Math.max(2, rw * 0.8), 2), roughness: 0.95 });
+  const matRawPlaster = new THREE.MeshStandardMaterial({ map: getRawPlasterTex(3, 2), roughness: 0.92 });
+  const matGkbi = new THREE.MeshStandardMaterial({ map: getGkbiTex(2, 2), roughness: 0.85 });
+  const matOsb = new THREE.MeshStandardMaterial({ map: getOsbTex(Math.max(2, rw * 0.9), Math.max(2, rd * 0.9)), roughness: 0.82 });
+  const matWaterproof = new THREE.MeshStandardMaterial({ map: getWaterproofTex(Math.max(2, rw * 1.1), Math.max(2, rd * 1.1)), roughness: 0.55 });
+  const matBitumen = new THREE.MeshStandardMaterial({ map: getBitumenTex(2, Math.max(2, rd * 0.5)), roughness: 0.42 });
+  const matConcrete = new THREE.MeshStandardMaterial({ map: getRawConcreteTex(2, Math.max(2, rd * 0.6)), roughness: 0.90 });
+  const matGravel = new THREE.MeshStandardMaterial({ map: getGravelTex(Math.max(2, rw * 0.9), Math.max(2, rd * 0.8)), roughness: 0.96 });
+  const matInsul = new THREE.MeshStandardMaterial({ map: getInsulationTex(Math.max(2, rw * 0.8), Math.max(2, rd * 0.7)), roughness: 0.85 });
+  const matFbhGrid = new THREE.MeshStandardMaterial({ map: getFbhGridTex(Math.max(2, rw * 1.1), Math.max(2, rd * 1.1)), roughness: 0.78 });
+  const matOldTile = new THREE.MeshStandardMaterial({ map: getOldTileTex(Math.max(2, rw * 1.4), Math.max(2, rd * 1.4)), roughness: 0.58 });
+  const matOldFloor = new THREE.MeshStandardMaterial({ map: getOldFloorTex(Math.max(2, rw * 0.9), Math.max(2, rd * 0.7)), roughness: 0.72 });
+
+  // Phasenabhängiges Wand- & Bodenmaterial
+  const matWallActive = phaseIdx === 0
+    ? matOldWall
+    : (phaseIdx >= 1 && phaseIdx <= 3
+      ? matBrick
+      : (phaseIdx === 4 || phaseIdx === 5 ? matRawPlaster : matPlaster));
+
+  const matFloorFinal = state.activeRoom === 'kueche'
     ? new THREE.MeshStandardMaterial({ map: getOakTex(Math.max(2, rw * 0.8), Math.max(3, rd * 0.6)), roughness: 0.55 })
     : new THREE.MeshStandardMaterial({ map: getTileTex(Math.max(2, rw * 1.4), Math.max(2, rd * 1.4), warm), roughness: 0.42 });
+
+  let matFloor = matFloorFinal;
+  if (phaseIdx === 0) {
+    matFloor = isBath ? matOldTile : matOldFloor;
+  } else if (phaseIdx === 1) {
+    matFloor = state.activeRoom === 'bad_eg' ? matConcrete : matGravel;
+  } else if (phaseIdx === 2 || phaseIdx === 3 || phaseIdx === 4) {
+    matFloor = state.activeRoom === 'bad_og' ? matOsb : matInsul;
+  } else if (phaseIdx === 5) {
+    matFloor = matFbhGrid;
+  } else if (phaseIdx === 6) {
+    matFloor = isBath ? matWaterproof : matConcrete;
+  }
   const matWood = new THREE.MeshStandardMaterial({ map: getOakTex(1, 1), roughness: 0.48 });
   const matWhitePure = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.36 });
   const matCabinet = new THREE.MeshStandardMaterial({
@@ -1262,19 +1642,19 @@ function build3DScene() {
     let shCursor = shStart;
     openings.forEach(op => {
       if (op.start > cursor) {
-        addSeg(fullGrp, cursor, op.start, 0, rh, matPlaster);
+        addSeg(fullGrp, cursor, op.start, 0, rh, matWallActive);
       }
       if (op.start > shCursor) {
         addShadowSeg(shadowGrp, shCursor, op.start, 0, rh + 0.02);
       }
       // Below opening (spandrel / Brüstung)
       if (op.bottom > 0.005) {
-        addSeg(fullGrp, op.start, op.end, 0, op.bottom, matPlaster);
+        addSeg(fullGrp, op.start, op.end, 0, op.bottom, matWallActive);
         addShadowSeg(shadowGrp, op.start, op.end, 0, op.bottom);
       }
       // Above opening (lintel / Sturz)
       if (op.top < rh - 0.005) {
-        addSeg(fullGrp, op.start, op.end, op.top, rh, matPlaster);
+        addSeg(fullGrp, op.start, op.end, op.top, rh, matWallActive);
         addShadowSeg(shadowGrp, op.start, op.end, op.top, rh + 0.02);
       }
 
@@ -1292,10 +1672,17 @@ function build3DScene() {
         addSeg(fullGrp, (op.start + op.end) / 2 - 0.02, (op.start + op.end) / 2 + 0.02, op.bottom + 0.05, op.top - 0.05, matWinFrame, 0.065, 0, true);
         // Auch bei ausgeblendeter Cutaway-Wand wirft der Fensterrahmen/Mittelpfosten Schatten
         addShadowSeg(shadowGrp, (op.start + op.end) / 2 - 0.02, (op.start + op.end) / 2 + 0.02, op.bottom + 0.05, op.top - 0.05, 0.065);
-        // Interior windowsill (Fensterbank)
-        addSeg(fullGrp, op.start - 0.05, op.end + 0.05, op.bottom - 0.035, op.bottom + 0.005, sillMat, wt + 0.08, inwardSign * 0.04, true);
-        // Transparent window glass
-        addSeg(fullGrp, op.start + 0.05, op.end - 0.05, op.bottom + 0.05, op.top - 0.05, matWindowGlass, 0.015, 0, false);
+        // Interior windowsill (Fensterbank: im Bestand alt oder ab Phase 6 neu montiert)
+        if (phaseIdx === 0 || phaseIdx >= 6) {
+          addSeg(fullGrp, op.start - 0.05, op.end + 0.05, op.bottom - 0.035, op.bottom + 0.005, phaseIdx === 0 ? matOldWall : sillMat, wt + 0.08, inwardSign * 0.04, true);
+        }
+        // Transparent window glass (bei Putz-/Estrichphase mit blauer Schutzfolie abgeklebt)
+        if (phaseIdx === 4 || phaseIdx === 5) {
+          const foilMat = new THREE.MeshStandardMaterial({ color: '#bfdbfe', transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false });
+          addSeg(fullGrp, op.start + 0.03, op.end - 0.03, op.bottom + 0.03, op.top - 0.03, foilMat, 0.015, inwardSign * 0.03, false);
+        } else {
+          addSeg(fullGrp, op.start + 0.05, op.end - 0.05, op.bottom + 0.05, op.top - 0.05, matWindowGlass, 0.015, 0, false);
+        }
         // Window handle (Griff) on inside
         const handleOff = inwardSign * 0.055;
         if (isHorizontal) {
@@ -1307,28 +1694,40 @@ function build3DScene() {
         // Innentür-Öffnung: lichtdichter Schatten-Blocker (Flur dahinter, kein direktes Sonnenlicht!)
         addShadowSeg(fullGrp, op.start, op.end, 0, op.top, 0.04);
         addShadowSeg(shadowGrp, op.start, op.end, 0, op.top, wt);
-        // Door Zarge (frame left, right, top)
-        addSeg(fullGrp, op.start, op.start + 0.045, 0, op.top, matWhitePure, wt + 0.03, 0, true);
-        addSeg(fullGrp, op.end - 0.045, op.end, 0, op.top, matWhitePure, wt + 0.03, 0, true);
-        addSeg(fullGrp, op.start, op.end, op.top - 0.045, op.top, matWhitePure, wt + 0.03, 0, true);
-
-        // Slightly ajar door leaf (angelehntes Türblatt, ~26° into room)
-        const leafW = opLen - 0.08;
-        const leafH = op.top - 0.045;
-        const hingeGroup = new THREE.Group();
-        const innerFace = coordFixed + inwardSign * (wt / 2);
-        if (isHorizontal) {
-          hingeGroup.position.set(op.start + 0.04 - wallLen / 2, 0, innerFace);
-          addBoxTo(hingeGroup, leafW, leafH, 0.04, doorLeafMat, leafW / 2, leafH / 2 + 0.005, 0, true);
-          addBoxTo(hingeGroup, 0.11, 0.025, 0.09, matMetalDark, leafW - 0.10, 1.02, 0, false);
-          hingeGroup.rotation.y = inwardSign > 0 ? -0.45 : 0.45;
+        if (phaseIdx >= 1 && phaseIdx <= 6) {
+          // Baustellen-Staubschutztür (halbtransparente Folie + gelber Reißverschluss-Bogen)
+          const dustMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', transparent: true, opacity: 0.52, roughness: 0.55, side: THREE.DoubleSide, depthWrite: false });
+          const zipMat = new THREE.MeshStandardMaterial({ color: '#eab308', roughness: 0.45 });
+          addSeg(fullGrp, op.start, op.end, 0.01, op.top, dustMat, 0.012, 0, false);
+          addSeg(fullGrp, op.start + 0.12, op.start + 0.155, 0.05, op.top - 0.18, zipMat, 0.018, inwardSign * 0.008, false);
+          addSeg(fullGrp, op.end - 0.155, op.end - 0.12, 0.05, op.top - 0.18, zipMat, 0.018, inwardSign * 0.008, false);
+          addSeg(fullGrp, op.start + 0.12, op.end - 0.12, op.top - 0.21, op.top - 0.175, zipMat, 0.018, inwardSign * 0.008, false);
         } else {
-          hingeGroup.position.set(innerFace, 0, op.start + 0.04 - wallLen / 2);
-          addBoxTo(hingeGroup, 0.04, leafH, leafW, doorLeafMat, 0, leafH / 2 + 0.005, leafW / 2, true);
-          addBoxTo(hingeGroup, 0.09, 0.025, 0.11, matMetalDark, 0, 1.02, leafW - 0.10, false);
-          hingeGroup.rotation.y = inwardSign > 0 ? 0.45 : -0.45;
+          // Door Zarge (frame left, right, top)
+          const zargeMat = phaseIdx === 0 ? new THREE.MeshStandardMaterial({ color: '#9c7c5c', roughness: 0.65 }) : matWhitePure;
+          const leafMatNow = phaseIdx === 0 ? new THREE.MeshStandardMaterial({ color: '#8f6f4f', roughness: 0.65 }) : doorLeafMat;
+          addSeg(fullGrp, op.start, op.start + 0.045, 0, op.top, zargeMat, wt + 0.03, 0, true);
+          addSeg(fullGrp, op.end - 0.045, op.end, 0, op.top, zargeMat, wt + 0.03, 0, true);
+          addSeg(fullGrp, op.start, op.end, op.top - 0.045, op.top, zargeMat, wt + 0.03, 0, true);
+
+          // Slightly ajar door leaf (angelehntes Türblatt, ~26° into room)
+          const leafW = opLen - 0.08;
+          const leafH = op.top - 0.045;
+          const hingeGroup = new THREE.Group();
+          const innerFace = coordFixed + inwardSign * (wt / 2);
+          if (isHorizontal) {
+            hingeGroup.position.set(op.start + 0.04 - wallLen / 2, 0, innerFace);
+            addBoxTo(hingeGroup, leafW, leafH, 0.04, leafMatNow, leafW / 2, leafH / 2 + 0.005, 0, true);
+            addBoxTo(hingeGroup, 0.11, 0.025, 0.09, matMetalDark, leafW - 0.10, 1.02, 0, false);
+            hingeGroup.rotation.y = inwardSign > 0 ? -0.45 : 0.45;
+          } else {
+            hingeGroup.position.set(innerFace, 0, op.start + 0.04 - wallLen / 2);
+            addBoxTo(hingeGroup, 0.04, leafH, leafW, leafMatNow, 0, leafH / 2 + 0.005, leafW / 2, true);
+            addBoxTo(hingeGroup, 0.09, 0.025, 0.11, matMetalDark, 0, 1.02, leafW - 0.10, false);
+            hingeGroup.rotation.y = inwardSign > 0 ? 0.45 : -0.45;
+          }
+          fullGrp.add(hingeGroup);
         }
-        fullGrp.add(hingeGroup);
       }
 
       cursor = Math.max(cursor, op.end);
@@ -1336,24 +1735,54 @@ function build3DScene() {
     });
 
     if (cursor < extEnd) {
-      addSeg(fullGrp, cursor, extEnd, 0, rh, matPlaster);
+      addSeg(fullGrp, cursor, extEnd, 0, rh, matWallActive);
     }
     if (shCursor < shEnd) {
       addShadowSeg(shadowGrp, shCursor, shEnd, 0, rh + 0.02);
     }
 
-    // Umlaufende Sockelleiste (baseboard) on interior face, skipping door openings
-    const doorOps = openings.filter(o => o.kind === 'door');
-    let skCur = 0;
-    const skOffset = inwardSign * (wt / 2 + 0.009);
-    doorOps.forEach(d => {
-      if (d.start > skCur) {
-        addSeg(fullGrp, skCur, d.start, 0.002, 0.072, skMat, 0.018, skOffset, false);
+    // Bestands-Wandfliesenspiegel (70er-Jahre bis 1,65 m) in Phase 0 in den Bädern
+    if (phaseIdx === 0 && isBath) {
+      let fc = 0;
+      const tileOff = inwardSign * (wt / 2 + 0.006);
+      openings.forEach(op => {
+        if (op.start > fc) addSeg(fullGrp, fc, op.start, 0.005, 1.65, matOldTile, 0.01, tileOff, false);
+        if (op.kind === 'window' && op.bottom > 0.05) {
+          addSeg(fullGrp, op.start, op.end, 0.005, op.bottom - 0.03, matOldTile, 0.01, tileOff, false);
+        }
+        fc = Math.max(fc, op.end);
+      });
+      if (fc < wallLen) addSeg(fullGrp, fc, wallLen, 0.005, 1.65, matOldTile, 0.01, tileOff, false);
+    }
+
+    // Umlaufende Sockelleiste (nur im Bestand und ab Phase 7 Fertigböden)
+    if (phaseIdx === 0 || phaseIdx >= 7) {
+      const doorOps = openings.filter(o => o.kind === 'door');
+      let skCur = 0;
+      const skOffset = inwardSign * (wt / 2 + 0.009);
+      const skMatNow = phaseIdx === 0 ? new THREE.MeshStandardMaterial({ color: '#8f6f4f', roughness: 0.7 }) : skMat;
+      doorOps.forEach(d => {
+        if (d.start > skCur) {
+          addSeg(fullGrp, skCur, d.start, 0.002, 0.072, skMatNow, 0.018, skOffset, false);
+        }
+        skCur = Math.max(skCur, d.end);
+      });
+      if (skCur < wallLen) {
+        addSeg(fullGrp, skCur, wallLen, 0.002, 0.072, skMatNow, 0.018, skOffset, false);
       }
-      skCur = Math.max(skCur, d.end);
-    });
-    if (skCur < wallLen) {
-      addSeg(fullGrp, skCur, wallLen, 0.002, 0.072, skMat, 0.018, skOffset, false);
+    }
+
+    // Blauer Randdämmstreifen rundum in Phase 5 (FBH & Estrich)
+    if (phaseIdx === 5) {
+      const rdsMat = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.7 });
+      const rdsOff = inwardSign * (wt / 2 + 0.007);
+      addSeg(fullGrp, 0, wallLen, 0.005, 0.13, rdsMat, 0.012, rdsOff, false);
+    }
+
+    // Hochgezogene Bitumen-Anschlusskehle (DIN 18533) rundum in Phase 2 in der Wohnküche
+    if (phaseIdx === 2 && !isBath) {
+      const bitOff = inwardSign * (wt / 2 + 0.007);
+      addSeg(fullGrp, 0, wallLen, 0.005, 0.14, matBitumen, 0.012, bitOff, false);
     }
   }
 
@@ -1368,25 +1797,57 @@ function build3DScene() {
     const chw = ch.w / 100, chd = ch.d / 100;
     const chx = (ch.x + ch.w / 2) / 100 - rw / 2;
     const chz = (ch.y + ch.d / 2) / 100 - rd / 2;
-    addBox(chw, rh, chd, matPlaster, chx, rh / 2, chz);
+    addBox(chw, rh, chd, matWallActive, chx, rh / 2, chz);
   }
 
   // Trennwand bzw. HEB-Stahlträger am Wanddurchbruch in Wohnküche EG
   if (room.splitY) {
     const sz = room.splitY / 100 - rd / 2;
-    if (v.breakthrough) {
+    const showBreakthroughNow = v.breakthrough && phaseIdx >= 1;
+    if (showBreakthroughNow) {
       // Linker & rechter Wandpfeiler (je 60 cm)
-      addBox(0.60, rh, 0.16, matPlaster, -rw / 2 + 0.30, rh / 2, sz);
-      addBox(0.60, rh, 0.16, matPlaster, rw / 2 - 0.30, rh / 2, sz);
+      addBox(0.60, rh, 0.16, matWallActive, -rw / 2 + 0.30, rh / 2, sz);
+      addBox(0.60, rh, 0.16, matWallActive, rw / 2 - 0.30, rh / 2, sz);
       // HEB-Doppel-T-Stahlträger
       const span = rw - 1.10;
       const beamY = 2.24;
-      const matSteel = new THREE.MeshStandardMaterial({ color: '#3f3f46', roughness: 0.35, metalness: 0.75 });
+      const matSteel = new THREE.MeshStandardMaterial({ color: phaseIdx <= 3 ? '#52525b' : '#3f3f46', roughness: 0.38, metalness: 0.72 });
       addBox(span, 0.025, 0.20, matSteel, 0, beamY - 0.09, sz); // Unterflansch
       addBox(span, 0.16, 0.025, matSteel, 0, beamY, sz);        // Steg
       addBox(span, 0.025, 0.20, matSteel, 0, beamY + 0.09, sz); // Oberflansch
       // Deckensturz über Stahlträger
-      addBox(rw - 1.20, rh - (beamY + 0.10), 0.16, matPlaster, 0, beamY + 0.10 + (rh - (beamY + 0.10)) / 2, sz);
+      addBox(rw - 1.20, rh - (beamY + 0.10), 0.16, matWallActive, 0, beamY + 0.10 + (rh - (beamY + 0.10)) / 2, sz);
+
+      // Phase 1 (Entkernung & Durchbruch): 4 rote Baustützen (Drehspindelstützen) + Holzbalken-Unterfangung!
+      if (phaseIdx === 1) {
+        const propRed = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.42, metalness: 0.4 });
+        const timberMat = new THREE.MeshStandardMaterial({ color: '#d4a36a', roughness: 0.8 });
+        // Quer-Holzbalken unter Decke beidseits des Trägers
+        addBox(span * 0.94, 0.10, 0.10, timberMat, 0, beamY - 0.16, sz - 0.34);
+        addBox(span * 0.94, 0.10, 0.10, timberMat, 0, beamY - 0.16, sz + 0.34);
+        [-0.95, 0.95].forEach(px => {
+          [-0.34, 0.34].forEach(dz => {
+            const pOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.35, 12), propRed);
+            pOuter.position.set(px, 0.68, sz + dz);
+            pOuter.castShadow = true;
+            scene3D.add(pOuter);
+            const pInner = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.95, 12), matChrome);
+            pInner.position.set(px, 1.62, sz + dz);
+            pInner.castShadow = true;
+            scene3D.add(pInner);
+            addBox(0.14, 0.015, 0.14, propRed, px, 0.01, sz + dz, false); // Fußplatte
+            addBox(0.12, 0.015, 0.12, propRed, px, beamY - 0.22, sz + dz, false); // Kopfplatte
+          });
+        });
+      }
+      // Phase 4 (Putz): silberne Metall-Eckschutzschienen an Durchbruchs-Pfeilern
+      if (phaseIdx === 4) {
+        [-rw / 2 + 0.60, rw / 2 - 0.60].forEach(ex => {
+          [-0.08, 0.08].forEach(ez => {
+            addBox(0.016, beamY - 0.10, 0.016, matChrome, ex, (beamY - 0.10) / 2, sz + ez, false);
+          });
+        });
+      }
     } else {
       // Geschlossene Trennwand mit verschiebbarer Innentür, Zarge & angelehntem Blatt
       const sd = getSplitDoor(room) || { pos: 155, len: 90 };
@@ -1395,32 +1856,89 @@ function build3DScene() {
       const doorEnd = doorStart + doorW;
       const doorMid = doorStart + doorW / 2;
       if (doorStart > 0.01) {
-        addBox(doorStart, rh, 0.16, matPlaster, -rw / 2 + doorStart / 2, rh / 2, sz);
+        addBox(doorStart, rh, 0.16, matWallActive, -rw / 2 + doorStart / 2, rh / 2, sz);
       }
       if (rw - doorEnd > 0.01) {
-        addBox(rw - doorEnd, rh, 0.16, matPlaster, -rw / 2 + doorEnd + (rw - doorEnd) / 2, rh / 2, sz);
+        addBox(rw - doorEnd, rh, 0.16, matWallActive, -rw / 2 + doorEnd + (rw - doorEnd) / 2, rh / 2, sz);
       }
-      addBox(doorW, rh - 2.08, 0.16, matPlaster, -rw / 2 + doorMid, 2.08 + (rh - 2.08) / 2, sz);
-      // Weiße Türzarge
-      addBox(0.045, 2.08, 0.18, matWhitePure, -rw / 2 + doorStart + 0.022, 1.04, sz);
-      addBox(0.045, 2.08, 0.18, matWhitePure, -rw / 2 + doorEnd - 0.022, 1.04, sz);
-      addBox(doorW, 0.045, 0.18, matWhitePure, -rw / 2 + doorMid, 2.06, sz);
-      // Angelehntes Türblatt
-      const leafW = Math.max(0.30, doorW - 0.08);
-      const innerDoorPivot = new THREE.Group();
-      innerDoorPivot.position.set(-rw / 2 + doorStart + 0.045, 0, sz + 0.08);
-      addBoxTo(innerDoorPivot, leafW, 2.03, 0.04, doorLeafMat, leafW / 2, 1.015, 0, true);
-      addBoxTo(innerDoorPivot, 0.11, 0.025, 0.09, matMetalDark, Math.max(0.14, leafW - 0.10), 1.02, 0, false);
-      innerDoorPivot.rotation.y = -0.52;
-      scene3D.add(innerDoorPivot);
+      addBox(doorW, rh - 2.08, 0.16, matWallActive, -rw / 2 + doorMid, 2.08 + (rh - 2.08) / 2, sz);
+
+      if (phaseIdx === 0 || phaseIdx >= 7) {
+        const zMat = phaseIdx === 0 ? new THREE.MeshStandardMaterial({ color: '#9c7c5c', roughness: 0.65 }) : matWhitePure;
+        const lMat = phaseIdx === 0 ? new THREE.MeshStandardMaterial({ color: '#8f6f4f', roughness: 0.65 }) : doorLeafMat;
+        addBox(0.045, 2.08, 0.18, zMat, -rw / 2 + doorStart + 0.022, 1.04, sz);
+        addBox(0.045, 2.08, 0.18, zMat, -rw / 2 + doorEnd - 0.022, 1.04, sz);
+        addBox(doorW, 0.045, 0.18, zMat, -rw / 2 + doorMid, 2.06, sz);
+        const leafW = Math.max(0.30, doorW - 0.08);
+        const innerDoorPivot = new THREE.Group();
+        innerDoorPivot.position.set(-rw / 2 + doorStart + 0.045, 0, sz + 0.08);
+        addBoxTo(innerDoorPivot, leafW, 2.03, 0.04, lMat, leafW / 2, 1.015, 0, true);
+        addBoxTo(innerDoorPivot, 0.11, 0.025, 0.09, matMetalDark, Math.max(0.14, leafW - 0.10), 1.02, 0, false);
+        innerDoorPivot.rotation.y = -0.52;
+        scene3D.add(innerDoorPivot);
+      }
+
+      // Phase 0 (Bestand): Rot gestrichelte Abbruch-Markierung für geplanten Wanddurchbruch!
+      if (phaseIdx === 0 && v.breakthrough) {
+        const markRed = new THREE.MeshBasicMaterial({ color: '#ef4444' });
+        const span = rw - 1.20;
+        for (let sx = -span / 2; sx <= span / 2; sx += 0.24) {
+          addBox(0.12, 0.025, 0.18, markRed, sx, 2.22, sz, false);
+        }
+        [-span / 2, span / 2].forEach(ex => {
+          for (let sy = 0.15; sy <= 2.20; sy += 0.24) {
+            addBox(0.025, 0.12, 0.18, markRed, ex, sy, sz, false);
+          }
+        });
+      }
     }
   }
 
-  // ==================== OBJECTS IN 3D (HIGH DETAIL) ====================
+  // ==================== OBJECTS IN 3D (HIGH DETAIL – PHASENABHÄNGIG) ====================
   const objects = v.objects || [];
   let nightSpotCount = 0;
 
-  objects.forEach(o => {
+  // In Bauphasen 0–6: spezielle detaillierte Baustellen-Visualisierung statt fertiger Einrichtung;
+  // in Phase 7 (boden_tueren): Bäder sanitär-fertig (ohne mobile Möbel/Geräte), Küche noch leer vor Küchenmontage;
+  // in Phase 8 (fertig): komplette Endausstattung!
+  if (phaseIdx <= 6) {
+    build3DConstructionPhase({
+      phaseIdx, room, v, objects, rw, rd, rh, wt, isBath, warm,
+      addBox, addBoxTo, addInteriorLight,
+      matWhitePure, matMetalDark, matChrome, matWood, matLedWarm,
+      matGkbi, matOsb, matWaterproof, matBitumen, matConcrete, matGravel, matInsul, matFloorFinal
+    });
+  }
+
+  const objectsToRender = phaseIdx === 8
+    ? objects
+    : (phaseIdx === 7
+      ? objects.filter(o => o.type === 'led_spot' || (isBath && ['dusche', 'dusche_eck', 'halbhohe_mauer', 'wand_wc', 'dusch_wc', 'waschtisch', 'doppelwaschtisch', 'hthk'].includes(o.type)))
+      : []);
+
+  // Phase 7 Wohnküche: Fertige Eckventile & 400V-Herdanschlussdose an der freien Küchenwand zeigen
+  if (phaseIdx === 7 && !isBath) {
+    const zTop = objects.find(o => o.type === 'zeile_top');
+    if (zTop) {
+      const sx = (zTop.x + zTop.w * 0.45) / 100 - rw / 2;
+      const sz2 = -rd / 2 + 0.03;
+      addBox(0.03, 0.03, 0.06, matChrome, sx - 0.09, 0.56, sz2, false);
+      addBox(0.03, 0.03, 0.06, matChrome, sx + 0.09, 0.56, sz2, false);
+      addBox(0.055, 0.055, 0.05, new THREE.MeshStandardMaterial({ color: '#71717a', roughness: 0.5 }), sx, 0.48, sz2, false);
+    }
+    const ind = objects.find(o => o.type === 'induktion');
+    if (ind) {
+      const ix = (ind.x + ind.w / 2) / 100 - rw / 2;
+      const iz = (ind.y + ind.d / 2) / 100 - rd / 2;
+      const nearNorth = ind.y < 80;
+      const nearWest = ind.x < 80;
+      const hx = nearWest && !nearNorth ? (-rw / 2 + 0.025) : ix;
+      const hz = nearNorth ? (-rd / 2 + 0.025) : iz;
+      addBox(0.09, 0.09, 0.04, matWhitePure, hx, 0.45, hz, false);
+    }
+  }
+
+  objectsToRender.forEach(o => {
     const ow = o.w / 100, od = o.d / 100, oh = (o.h || 85) / 100;
     const cx = (o.x + o.w / 2) / 100 - rw / 2;
     const cz = (o.y + o.d / 2) / 100 - rd / 2;
@@ -2166,11 +2684,523 @@ function build3DScene() {
     addInteriorLight('#ffdca8', 1.1, Math.max(rw, rd) * 1.4, 1.4, 0, rh - 0.25, 0);
   }
 
-  // ==================== ANIMIERTE AVATARE (ALLTAGSTÄTIGKEITEN) ====================
-  build3DAvatars(room, objects, rw, rd, warm);
+  // ==================== ANIMIERTE AVATARE (NUR IM ENDZUSTAND – IN BAUPHASEN OHNE AVATARE!) ====================
+  if (phaseIdx === 8) {
+    build3DAvatars(room, objects, rw, rd, warm);
+  } else {
+    avatarsGroup3D = null;
+    avatarRoots3D = [];
+    avatarAnimators3D = [];
+  }
 
   update3DSunLighting();
   updateWallCutaway();
+}
+
+// ==================== DETAILLIERTE 3D-BAUPHASEN-GEOMETRIE (PHASEN 0–6, OHNE AVATARE) ====================
+function build3DConstructionPhase(cfg) {
+  const {
+    phaseIdx, room, v, objects, rw, rd, rh, isBath,
+    addBox, addBoxTo, addInteriorLight,
+    matWhitePure, matMetalDark, matChrome, matWood,
+    matGkbi, matOsb, matWaterproof, matBitumen, matConcrete, matGravel, matInsul, matFloorFinal
+  } = cfg;
+
+  const matYellow = new THREE.MeshStandardMaterial({ color: '#eab308', roughness: 0.45 });
+  const matOrange = new THREE.MeshStandardMaterial({ color: '#ea580c', roughness: 0.42 });
+  const matRedPipe = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.45 });
+  const matBluePipe = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.45 });
+  const matGeberitBlue = new THREE.MeshStandardMaterial({ color: '#0369a1', roughness: 0.38, metalness: 0.35 });
+  const matHtGrey = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.45 });
+  const matGalv = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.34, metalness: 0.72 });
+  const matTimber = new THREE.MeshStandardMaterial({ color: '#a87d4e', roughness: 0.85 });
+  const matDryerBlue = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.45 });
+  const matOldCeram = new THREE.MeshStandardMaterial({ color: '#d8d4c4', roughness: 0.42 });
+
+  const objPos = (o) => ({
+    ow: o.w / 100, od: o.d / 100, oh: (o.h || 85) / 100,
+    cx: (o.x + o.w / 2) / 100 - rw / 2,
+    cz: (o.y + o.d / 2) / 100 - rd / 2
+  });
+
+  // Hilfs-Prop: Gelber LED-Baustrahler auf Stativ
+  const addWorkLight = (x, z) => {
+    const grp = new THREE.Group();
+    grp.position.set(x, 0, z);
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.65, 8), matYellow);
+      leg.position.set(Math.cos(a) * 0.16, 0.30, Math.sin(a) * 0.16);
+      leg.rotation.z = -Math.cos(a) * 0.45;
+      leg.rotation.x = Math.sin(a) * 0.45;
+      grp.add(leg);
+    }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 1.05, 10), matMetalDark);
+    pole.position.set(0, 1.02, 0);
+    grp.add(pole);
+    addBoxTo(grp, 0.30, 0.03, 0.03, matYellow, 0, 1.56, 0, false);
+    const bulbMat = new THREE.MeshStandardMaterial({ color: '#fffbeb', emissive: '#fef08a', emissiveIntensity: 1.4 });
+    [-0.10, 0.10].forEach(lx => {
+      addBoxTo(grp, 0.14, 0.11, 0.07, matYellow, lx, 1.62, 0);
+      addBoxTo(grp, 0.11, 0.08, 0.012, bulbMat, lx, 1.62, 0.038, false);
+    });
+    scene3D.add(grp);
+    addInteriorLight('#fef3c7', 1.15, 5.8, 1.5, x, 1.65, z + 0.15);
+  };
+
+  // Hilfs-Prop: Bautrockner
+  const addDehumidifier = (x, z) => {
+    const grp = new THREE.Group();
+    grp.position.set(x, 0, z);
+    addBoxTo(grp, 0.42, 0.62, 0.38, matDryerBlue, 0, 0.34, 0);
+    addBoxTo(grp, 0.34, 0.24, 0.02, matMetalDark, 0, 0.44, 0.195, false); // Lüftungsgitter
+    addBoxTo(grp, 0.30, 0.06, 0.02, matWhitePure, 0, 0.16, 0.195, false); // Wassertank
+    // Griff & Räder
+    addBoxTo(grp, 0.44, 0.025, 0.025, matMetalDark, 0, 0.78, -0.15, false);
+    [-0.20, 0.20].forEach(rx => {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), matMetalDark);
+      wh.rotation.z = Math.PI / 2;
+      wh.position.set(rx, 0.06, -0.14);
+      grp.add(wh);
+    });
+    scene3D.add(grp);
+  };
+
+  // Hilfs-Prop: Bauschutt-BigBag
+  const addBigBag = (x, z, w = 0.62) => {
+    addBox(w, 0.56, w, new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.85 }), x, 0.28, z);
+    addBox(w - 0.06, 0.10, w - 0.06, matGravel, x, 0.57, z);
+    // Blaue Hebeschlaufen
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz2]) => {
+      addBox(0.03, 0.16, 0.03, matBluePipe, x + sx * (w / 2 - 0.04), 0.62, z + sz2 * (w / 2 - 0.04), false);
+    });
+  };
+
+  // Hilfsfunktion: Orientierung eines WC-Objekts zur Wand
+  const createWcGroup = (o) => {
+    const { ow, od, cx, cz } = objPos(o);
+    const againstTop = o.y <= 25 && o.d >= o.w;
+    const againstBottom = (o.y + o.d) >= (room.d - 25) && o.d >= o.w;
+    const againstRight = !againstTop && !againstBottom && (o.x + o.w) >= (room.w - 25);
+    const againstLeft = !againstTop && !againstBottom && o.x <= 25;
+    const grp = new THREE.Group();
+    if (againstRight) { grp.position.set(cx + ow / 2, 0, cz); grp.rotation.y = -Math.PI / 2; }
+    else if (againstBottom) { grp.position.set(cx, 0, cz + od / 2); grp.rotation.y = Math.PI; }
+    else if (againstLeft) { grp.position.set(cx - ow / 2, 0, cz); grp.rotation.y = Math.PI / 2; }
+    else { grp.position.set(cx, 0, cz - od / 2); grp.rotation.y = 0; }
+    return { grp, spanW: Math.min(ow, od) };
+  };
+
+  // ==================== PHASE 0: ALTBAU-BESTAND, SCHADSTOFFPROBEN & AUFMASS ====================
+  if (phaseIdx === 0) {
+    // 1. Kreuzlinienlaser auf Stativ in der Raummitte
+    const lx = 0, lz = isBath ? 0.15 : -1.25;
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.15, 8), matYellow);
+      leg.position.set(lx + Math.cos(a) * 0.22, 0.54, lz + Math.sin(a) * 0.22);
+      leg.rotation.z = -Math.cos(a) * 0.34;
+      leg.rotation.x = Math.sin(a) * 0.34;
+      scene3D.add(leg);
+    }
+    addBox(0.11, 0.13, 0.11, matRedPipe, lx, 1.14, lz);
+    // Feine rote 360°-Laserlinie (Meterriss auf 1,00 m Höhe) rund um den Raum
+    const laserMat = new THREE.MeshBasicMaterial({ color: '#ef4444' });
+    addBox(rw - 0.04, 0.008, 0.008, laserMat, 0, 1.14, -rd / 2 + 0.015, false);
+    addBox(0.008, 0.008, rd - 0.04, laserMat, -rw / 2 + 0.015, 1.14, 0, false);
+    addBox(0.008, 0.008, rd - 0.04, laserMat, rw / 2 - 0.015, 1.14, 0, false);
+
+    // 2. TRGS-519 Probenahme-Koffer + gelb-schwarze Proben-Marker an Fliesenkleber/Putz/Boden
+    const kx = isBath ? -rw / 2 + 0.42 : -rw / 2 + 0.55;
+    const kz = isBath ? rd / 2 - 0.55 : -rd / 2 + 1.55;
+    addBox(0.42, 0.15, 0.30, matMetalDark, kx, 0.075, kz);
+    addBox(0.38, 0.025, 0.04, matYellow, kx, 0.155, kz, false); // Warnstreifen auf Probenkoffer
+
+    const markers = isBath
+      ? [[-rw / 2 + 0.02, 1.05, 0], [rw / 2 - 0.02, 1.15, -0.35], [0, 0.012, -0.45]]
+      : [[-rw / 2 + 0.02, 1.10, -2.5], [rw / 2 - 0.02, 1.05, -1.0], [0.25, 0.012, -3.2], [0, 0.012, 1.2]];
+    markers.forEach(([mx, my, mz]) => {
+      if (my < 0.1) {
+        addBox(0.14, 0.012, 0.14, matYellow, mx, my, mz, false);
+        addBox(0.06, 0.015, 0.06, matMetalDark, mx, my + 0.002, mz, false);
+      } else {
+        addBox(0.015, 0.13, 0.13, matYellow, mx, my, mz, false);
+        addBox(0.02, 0.05, 0.05, matMetalDark, mx, my, mz, false);
+      }
+    });
+
+    // 3. Bestands-Platzhalter (alte 70er-Sanitärkeramik / alte Küchenzeile)
+    if (isBath) {
+      addBox(0.46, 0.42, 0.54, matOldCeram, rw / 2 - 0.30, 0.21, -rd / 2 + 0.55); // Altes Stand-WC
+      addBox(0.42, 0.16, 0.58, matOldCeram, -rw / 2 + 0.24, 0.80, 0.10); // Altes Waschbecken
+      addBox(0.18, 0.72, 0.18, matOldCeram, -rw / 2 + 0.20, 0.36, 0.10); // Standsäule
+      if (room.id === 'bad_eg') {
+        // Rote Markierungskreuze für geplante 4 Kernbohrungen
+        [[0.55, -0.95], [0.95, 0.25], [-0.95, -0.10], [-0.95, -1.10]].forEach(([bx, bz]) => {
+          addBox(0.24, 0.012, 0.03, laserMat, bx, 0.01, bz, false);
+          addBox(0.03, 0.012, 0.24, laserMat, bx, 0.01, bz, false);
+        });
+      }
+    } else {
+      addBox(2.40, 0.84, 0.58, new THREE.MeshStandardMaterial({ color: '#b5a894', roughness: 0.78 }), 0.20, 0.42, -rd / 2 + 0.32);
+    }
+    return;
+  }
+
+  // ==================== PHASE 1: ENTKERNUNG & ROHBAU ====================
+  if (phaseIdx === 1) {
+    // Baustrahler + Bautrockner + Bauschutt-BigBag
+    addWorkLight(isBath ? -rw / 2 + 0.45 : -rw / 2 + 0.65, isBath ? rd / 2 - 0.55 : -rd / 2 + 1.85);
+    addDehumidifier(isBath ? rw / 2 - 0.42 : rw / 2 - 0.60, isBath ? rd / 2 - 0.62 : 1.40);
+    addBigBag(isBath ? 0.05 : -rw / 2 + 0.75, isBath ? -0.15 : -0.60, isBath ? 0.48 : 0.68);
+    if (!isBath) {
+      addBigBag(-rw / 2 + 1.55, -0.85, 0.64);
+      // Schürfloch im Küchenboden (tiefere ausgehobene Kontrollgrube mit Schotter)
+      addBox(0.95, 0.03, 0.95, new THREE.MeshStandardMaterial({ color: '#44403c', roughness: 0.98 }), 0.65, 0.015, -2.50, false);
+      addBox(0.84, 0.035, 0.84, matGravel, 0.65, 0.018, -2.50, false);
+    }
+
+    if (room.id === 'bad_eg') {
+      // 4 präzise 3D-Kernbohrungen (DN 100) + gezogene Beton-Bohrkerne daneben!
+      const cores = [[0.72, -1.00], [0.95, 0.25], [-0.95, -0.12], [-0.95, -1.12]];
+      const holeMat = new THREE.MeshBasicMaterial({ color: '#09090b' });
+      cores.forEach(([bx, bz]) => {
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.018, 20), holeMat);
+        hole.position.set(bx, 0.012, bz);
+        scene3D.add(hole);
+        const rim = new THREE.Mesh(new THREE.RingGeometry(0.065, 0.095, 20), new THREE.MeshBasicMaterial({ color: '#ef4444', side: THREE.DoubleSide }));
+        rim.rotation.x = -Math.PI / 2;
+        rim.position.set(bx, 0.022, bz);
+        scene3D.add(rim);
+        // Gezogener Beton-Bohrkern liegt daneben
+        const coreCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 16), matConcrete);
+        coreCyl.rotation.z = Math.PI / 2;
+        coreCyl.position.set(bx + 0.16, 0.058, bz + 0.08);
+        coreCyl.castShadow = true;
+        scene3D.add(coreCyl);
+      });
+    }
+
+    if (room.id === 'bad_og') {
+      // Freigelegte Holzbalkendecke (echte 3D-Holzbalken quer über die Schüttung!)
+      const beamCount = 6;
+      for (let i = 0; i < beamCount; i++) {
+        const bz = -rd / 2 + 0.18 + i * ((rd - 0.36) / (beamCount - 1));
+        addBox(rw - 0.04, 0.14, 0.12, matTimber, 0, 0.07, bz);
+      }
+    }
+    return;
+  }
+
+  // ==================== PHASE 2: BODENAUFBAU, ABDICHTUNG & DÄMMUNG ====================
+  if (phaseIdx === 2) {
+    if (!isBath) {
+      // Sichtbares Schichten-Schnittfenster im Küchenboden (vorne links: Schotter → Beton → Bitumen DIN 18533 → GEG-Dämmung)
+      const sx = -rw / 2 + 1.05, sz = -rd / 2 + 1.35;
+      addBox(1.50, 0.014, 1.15, matGravel, sx, 0.009, sz, false);
+      addBox(1.15, 0.024, 1.15, matConcrete, sx + 0.18, 0.014, sz, false);
+      addBox(0.78, 0.032, 1.15, matBitumen, sx + 0.36, 0.018, sz, false);
+      // Palettenstapel mit GEG-Wärmedämmplatten
+      addBox(0.65, 0.42, 1.05, matInsul, rw / 2 - 0.55, 0.21, 1.65);
+    } else if (room.id === 'bad_eg') {
+      // 4 eingesetzte graue HT/KG-DN-100-Bodenhülsen in den Kernbohrungen
+      [[0.72, -1.00], [0.95, 0.25], [-0.95, -0.12], [-0.95, -1.12]].forEach(([bx, bz]) => {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.22, 18), matHtGrey);
+        pipe.position.set(bx, 0.11, bz);
+        pipe.castShadow = true;
+        scene3D.add(pipe);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.02, 18), matOrange);
+        cap.position.set(bx, 0.225, bz);
+        scene3D.add(cap);
+      });
+      // Sichtbarer GEG-Kellerdeckendämmung-Streifen (12 cm) unterhalb der Bodenplatte
+      addBox(rw + 0.30, 0.12, rd + 0.30, new THREE.MeshStandardMaterial({ color: '#bbf7d0', roughness: 0.85 }), 0, -0.20, 0, false);
+    } else if (room.id === 'bad_og') {
+      // Sichtbare Holzbalken + türkis-transluzente feuchtevariable Dampfbremse (mit grünen Klebestreifen) im Ausschnitt unter OSB
+      for (let i = 0; i < 6; i++) {
+        const bz = -rd / 2 + 0.18 + i * ((rd - 0.36) / 5);
+        addBox(rw - 0.06, 0.08, 0.11, matTimber, 0, 0.04, bz);
+      }
+      const foilMat = new THREE.MeshStandardMaterial({ color: '#22d3ee', transparent: true, opacity: 0.45, roughness: 0.35, depthWrite: false });
+      addBox(rw - 0.04, 0.008, rd * 0.42, foilMat, 0, 0.086, rd * 0.26, false);
+      // Grüne Klebeband-Stöße (Sigaband)
+      const tapeMat = new THREE.MeshStandardMaterial({ color: '#16a34a', roughness: 0.5 });
+      addBox(rw - 0.04, 0.010, 0.06, tapeMat, 0, 0.091, rd * 0.08, false);
+      addBox(rw - 0.04, 0.010, 0.06, tapeMat, 0, 0.091, rd * 0.44, false);
+      // Verschraubte OSB-3-Platten auf hinterer Raumhälfte (vorne Sicht auf Balken & Dampfbremse!)
+      addBox(rw - 0.04, 0.025, rd * 0.56, matOsb, 0, 0.10, -rd * 0.21);
+    }
+    return;
+  }
+
+  // ==================== PHASE 3: ROHINSTALLATION SHK, LÜFTUNG & ELEKTRO ====================
+  if (phaseIdx === 3) {
+    // 1. Kontrollierte Belüftung (DIN 1946-6): gedämmtes Wickelfalz-Lüftungsrohr unter der Decke in allen 3 Räumen
+    const ductY = rh - 0.20;
+    const ductLen = isBath ? rw * 0.72 : rd * 0.48;
+    const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, ductLen, 18), matGalv);
+    if (isBath) {
+      duct.rotation.z = Math.PI / 2;
+      duct.position.set(0, ductY, -rd / 2 + 0.22);
+    } else {
+      duct.rotation.x = Math.PI / 2;
+      duct.position.set(-rw / 2 + 0.24, ductY, -rd / 2 + ductLen / 2 + 0.20);
+    }
+    duct.castShadow = true;
+    scene3D.add(duct);
+    // Tellerventil-Stutzen
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 16), matGalv);
+    vent.position.set(isBath ? 0.15 : -rw / 2 + 0.24, ductY - 0.06, isBath ? -rd / 2 + 0.22 : -rd / 2 + 1.45);
+    scene3D.add(vent);
+
+    // 2. Sanitär-Rohmontage exakt an jedem Objekt aus v.objects!
+    objects.forEach(o => {
+      const { ow, od, cx, cz } = objPos(o);
+
+      // Blaues Geberit Duofix Vorwandgestell für WC / Dusch-WC
+      if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
+        const { grp, spanW } = createWcGroup(o);
+        const fw = spanW + 0.16;
+        // Blauer Duofix Stahlrahmen (2 Vertikalstützen, 2 Quertraversen, Bodenfüße)
+        [-fw / 2 + 0.025, fw / 2 - 0.025].forEach(fx => {
+          addBoxTo(grp, 0.04, 1.14, 0.04, matGeberitBlue, fx, 0.57, 0.14);
+          addBoxTo(grp, 0.08, 0.015, 0.12, matGalv, fx, 0.01, 0.12, false);
+        });
+        addBoxTo(grp, fw, 0.04, 0.04, matGeberitBlue, 0, 1.12, 0.14);
+        addBoxTo(grp, fw, 0.04, 0.04, matGeberitBlue, 0, 0.42, 0.14);
+        // Blauer UP-Spülkasten + weißer Rohbauschutz
+        addBoxTo(grp, fw * 0.78, 0.46, 0.12, matGeberitBlue, 0, 0.86, 0.10);
+        addBoxTo(grp, 0.24, 0.16, 0.06, matRedPipe, 0, 0.94, 0.18, false);
+        // Schwarzer Ablaufbogen DN 90 + 2 M12-Gewindestangen
+        const drainP = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 14), matMetalDark);
+        drainP.position.set(0, 0.18, 0.12);
+        grp.add(drainP);
+        [-0.09, 0.09].forEach(gx => {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 8), matChrome);
+          rod.rotation.x = Math.PI / 2;
+          rod.position.set(gx, 0.34, 0.21);
+          grp.add(rod);
+        });
+        // Kaltwasser-Zuleitung blau
+        addBoxTo(grp, 0.024, 0.82, 0.024, matBluePipe, -fw / 2 - 0.04, 0.42, 0.04, false);
+        scene3D.add(grp);
+      }
+
+      // Verzinktes UA-/CW-Metallständerwerk für halbhohe Duschmauer
+      if (o.type === 'halbhohe_mauer') {
+        const wallH = 1.26;
+        const alongX = ow >= od;
+        const len = alongX ? ow : od;
+        const studs = Math.max(3, Math.round(len / 0.40) + 1);
+        // Boden- & Kopf-UW-Profil
+        addBox(ow, 0.04, od * 0.65, matGalv, cx, 0.02, cz);
+        addBox(ow, 0.04, od * 0.65, matGalv, cx, wallH, cz);
+        for (let i = 0; i < studs; i++) {
+          const u = -len / 2 + 0.03 + i * ((len - 0.06) / (studs - 1));
+          if (alongX) addBox(0.05, wallH, od * 0.62, matGalv, cx + u, wallH / 2, cz);
+          else addBox(ow * 0.62, wallH, 0.05, matGalv, cx, wallH / 2, cz + u);
+        }
+      }
+
+      // Rohbau-Duschrinne + gelbe Werksmanschette + UP-Duschbox (iBox) + Steigleitungen
+      if (o.type === 'dusche' || o.type === 'dusche_eck') {
+        const drainZ = cz - od / 2 + 0.14;
+        addBox(ow * 0.66, 0.03, 0.08, matChrome, cx, 0.02, drainZ, false);
+        addBox(ow * 0.78, 0.012, 0.22, matYellow, cx, 0.008, drainZ, false); // Werksmanschette
+        // UP-Duschbox + rote/blaue Steigrohre an der Nordwand
+        const wz = cz - od / 2 + 0.03;
+        addBox(0.16, 0.16, 0.07, matBluePipe, cx, 1.08, wz); // iBox
+        addBox(0.026, 1.08, 0.026, matRedPipe, cx - 0.06, 0.54, wz, false);
+        addBox(0.026, 1.08, 0.026, matBluePipe, cx + 0.06, 0.54, wz, false);
+        addBox(0.024, 1.05, 0.024, matRedPipe, cx, 1.62, wz, false); // Steigleitung zur Kopfbrause
+      }
+
+      // Waschtisch- / Küchenspülen-Rohanschlüsse (KW/WW/HT-Abwasser)
+      if (o.type === 'waschtisch' || o.type === 'doppelwaschtisch' || (o.type === 'zeile_top' && !/kochfeld/i.test(o.name || ''))) {
+        const nearLeft = o.x <= 25 && o.d > o.w;
+        const nearRight = (o.x + o.w) >= room.w - 25 && o.d > o.w;
+        const nearBottom = !nearLeft && !nearRight && (o.y + o.d) >= room.d - 25;
+        let wx = cx, wz = -rd / 2 + 0.03;
+        if (nearLeft) { wx = -rw / 2 + 0.03; wz = cz; }
+        else if (nearRight) { wx = rw / 2 - 0.03; wz = cz; }
+        else if (nearBottom) { wx = cx; wz = rd / 2 - 0.03; }
+        addBox(0.026, 0.58, 0.026, matRedPipe, wx - (nearLeft || nearRight ? 0 : 0.09), 0.29, wz - (nearLeft || nearRight ? 0.09 : 0), false);
+        addBox(0.026, 0.58, 0.026, matBluePipe, wx + (nearLeft || nearRight ? 0 : 0.09), 0.29, wz + (nearLeft || nearRight ? 0.09 : 0), false);
+        addBox(0.052, 0.52, 0.052, matHtGrey, wx, 0.26, wz, false);
+      }
+
+      // Elektro-Unterputzdosen & vertikale Schlitze an jedem Elektro-Objekt
+      if (o.cat === 'elektro' && o.type !== 'led_spot') {
+        const nearLeft = o.x <= 35;
+        const nearRight = (o.x + o.w) >= room.w - 35;
+        const nearTop = o.y <= 35;
+        const nearBottom = (o.y + o.d) >= room.d - 35;
+        let ex = cx, ez = cz;
+        if (nearLeft) ex = -rw / 2 + 0.015;
+        else if (nearRight) ex = rw / 2 - 0.015;
+        else if (nearTop) ez = -rd / 2 + 0.015;
+        else if (nearBottom) ez = rd / 2 - 0.015;
+        const ey = o.type === 'schalter' ? 1.05 : (o.type === 'induktion' ? 0.45 : 0.95);
+        addBox(0.075, 0.075, 0.04, matMetalDark, ex, ey, ez, false); // Schwarze UP-Dose
+        addBox(0.025, rh - ey - 0.25, 0.025, matMetalDark, ex, ey + (rh - ey - 0.25) / 2, ez, false); // Leerrohr/Schlitz nach oben
+      }
+    });
+
+    // Umlaufende waagerechte Elektro-Installationszone (Leerrohr auf 30 cm Höhe) + Baustromverteiler
+    addBox(rw - 0.12, 0.022, 0.022, matMetalDark, 0, 0.30, -rd / 2 + 0.018, false);
+    addBox(0.022, 0.022, rd - 0.12, matMetalDark, -rw / 2 + 0.018, 0.30, 0, false);
+    // Gelber Baustromverteiler
+    addBox(0.28, 0.36, 0.22, matYellow, isBath ? -0.15 : 0.45, 0.22, isBath ? 0.45 : -0.90);
+    addBox(0.18, 0.08, 0.02, matRedPipe, isBath ? -0.15 : 0.45, 0.30, (isBath ? 0.45 : -0.90) + 0.115, false);
+    return;
+  }
+
+  // ==================== PHASE 4: KALKPUTZ & TROCKENBAU-VORWÄNDE (GKBI + OSB) ====================
+  // ==================== PHASE 5: FUSSBODENHEIZUNG & ESTRICH ====================
+  // ==================== PHASE 6: ABDICHTUNG DIN 18534 & FLIESEN / MALER ====================
+  if (phaseIdx >= 4 && phaseIdx <= 6) {
+    const isSeal = phaseIdx === 6 && isBath;
+    const matVorwand = isSeal ? matWaterproof : matGkbi;
+
+    // WC-Vorwandkästen & halbhohe Duschmauer als beplankte GKBI-Baukörper (Phase 4/5) bzw. türkis abgedichtet (Phase 6)
+    objects.forEach(o => {
+      const { ow, od, cx, cz } = objPos(o);
+      if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
+        const { grp, spanW } = createWcGroup(o);
+        const vwW = spanW + 0.24, vwD = 0.19, boxH = 1.16;
+        addBoxTo(grp, vwW, boxH, vwD, matVorwand, 0, boxH / 2, vwD / 2);
+        // Sichtbares OSB-Verstärkungsfeld (Phase 4) bzw. gelbe Dichtbänder an Kanten (Phase 6)
+        if (phaseIdx === 4) {
+          addBoxTo(grp, vwW - 0.10, 0.22, 0.008, matOsb, 0, 0.62, vwD + 0.003, false);
+        }
+        // Roter Geberit-Rohbauschutz + Gewindestangen + Baustopfen
+        addBoxTo(grp, 0.24, 0.16, 0.03, matRedPipe, 0, 0.96, vwD + 0.015, false);
+        [-0.09, 0.09].forEach(gx => {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 8), matChrome);
+          rod.rotation.x = Math.PI / 2;
+          rod.position.set(gx, 0.34, vwD + 0.05);
+          grp.add(rod);
+        });
+        if (isSeal) {
+          // Gelbes Dichtband am Fußpunkt & Rohrmanschette
+          addBoxTo(grp, vwW + 0.04, 0.08, 0.012, matYellow, 0, 0.04, vwD + 0.005, false);
+          addBoxTo(grp, 0.14, 0.14, 0.012, matYellow, 0, 0.26, vwD + 0.006, false);
+        }
+        scene3D.add(grp);
+      }
+
+      if (o.type === 'halbhohe_mauer') {
+        const wallH = 1.28;
+        addBox(ow, wallH, od, matVorwand, cx, wallH / 2, cz);
+        if (isSeal) {
+          // Gelbe Dichtbänder rund um die Duschmauer (Fußpunkt + senkrechter Wandanschluss)
+          addBox(ow + 0.02, 0.09, od + 0.02, matYellow, cx, 0.045, cz, false);
+        }
+      }
+
+      // Baustopfen (rot/blau) an Waschtisch & Dusche
+      if (o.type === 'waschtisch' || o.type === 'doppelwaschtisch') {
+        const nearLeft = o.x <= 25 && o.d > o.w;
+        const nearRight = (o.x + o.w) >= room.w - 25 && o.d > o.w;
+        const nearBottom = !nearLeft && !nearRight && (o.y + o.d) >= room.d - 25;
+        let wx = cx, wz = -rd / 2 + 0.03;
+        if (nearLeft) { wx = -rw / 2 + 0.03; wz = cz; }
+        else if (nearRight) { wx = rw / 2 - 0.03; wz = cz; }
+        else if (nearBottom) { wx = cx; wz = rd / 2 - 0.03; }
+        if (isSeal) {
+          // DIN-18534 Spritzwasser-Abdichtung hinter dem Waschtisch + gelbe Rohrmanschetten
+          if (nearLeft || nearRight) {
+            addBox(0.014, 1.35, od + 0.25, matWaterproof, nearLeft ? -rw / 2 + 0.009 : rw / 2 - 0.009, 0.68, cz, false);
+          } else {
+            addBox(ow + 0.25, 1.35, 0.014, matWaterproof, cx, 0.68, nearBottom ? rd / 2 - 0.009 : -rd / 2 + 0.009, false);
+          }
+          addBox(0.10, 0.10, 0.10, matYellow, wx, 0.56, wz, false);
+        }
+        addBox(0.03, 0.03, 0.07, matRedPipe, wx - (nearLeft || nearRight ? 0 : 0.09), 0.56, wz - (nearLeft || nearRight ? 0.09 : 0), false);
+        addBox(0.03, 0.03, 0.07, matBluePipe, wx + (nearLeft || nearRight ? 0 : 0.09), 0.56, wz + (nearLeft || nearRight ? 0.09 : 0), false);
+      }
+
+      // DIN-18534 Dusch-Abdichtung (2,10 m hoch an Wänden + gelbe Dichtbänder & Duschrinne-Manschette)
+      if ((o.type === 'dusche' || o.type === 'dusche_eck') && isSeal) {
+        const drainZ = cz - od / 2 + 0.14;
+        addBox(ow * 0.66, 0.02, 0.07, matChrome, cx, 0.015, drainZ, false);
+        addBox(ow * 0.84, 0.01, 0.24, matYellow, cx, 0.008, drainZ, false);
+        // Wände in der Dusche bis 2,10 m Höhe türkis-blau abgedichtet
+        if (o.y <= 20) addBox(ow + 0.12, 2.12, 0.014, matWaterproof, cx, 1.06, -rd / 2 + 0.009, false);
+        if ((o.x + o.w) >= room.w - 20) addBox(0.014, 2.12, od + 0.12, matWaterproof, rw / 2 - 0.009, 1.06, cz, false);
+        if (o.x <= 20) addBox(0.014, 2.12, od + 0.12, matWaterproof, -rw / 2 + 0.009, 1.06, cz, false);
+        // Gelbes Eck-Dichtband in der senkrechten Duschecke
+        if (o.y <= 20 && (o.x + o.w) >= room.w - 20) {
+          addBox(0.08, 2.12, 0.08, matYellow, rw / 2 - 0.04, 1.06, -rd / 2 + 0.04, false);
+        }
+      }
+    });
+
+    // PHASE 5 SPEZIAL: Echte 3D-FBH-Heizrohrschleifen + Heizkreisverteiler + Estrich-Fortschritt!
+    if (phaseIdx === 5) {
+      const pitch = isBath ? 0.14 : 0.20;
+      const pipeY = 0.022;
+      const screedSplitZ = -rd * 0.08; // Hinten bereits frischer Estrich, vorne sichtbare FBH-Rohre!
+      // Rot-orange PEX-Rohrschleifen im vorderen Bereich
+      for (let x = -rw / 2 + 0.16; x <= rw / 2 - 0.16; x += pitch) {
+        const lenZ = (rd / 2 - 0.16) - (screedSplitZ - 0.06);
+        if (lenZ > 0.15) {
+          addBox(0.018, 0.018, lenZ, matOrange, x, pipeY, screedSplitZ - 0.06 + lenZ / 2, false);
+        }
+      }
+      // Querbögen vorne & hinten
+      addBox(rw - 0.32, 0.018, 0.018, matOrange, 0, pipeY, rd / 2 - 0.16, false);
+      addBox(rw - 0.32, 0.018, 0.018, matOrange, 0, pipeY, screedSplitZ + 0.04, false);
+
+      // Frisch abgezogener Zementestrich (bzw. hellgrauer Fermacell-Trockenestrich im Bad OG) im hinteren Teil
+      const screedLen = (screedSplitZ) - (-rd / 2);
+      if (screedLen > 0.2) {
+        const matEstrichNow = room.id === 'bad_og'
+          ? new THREE.MeshStandardMaterial({ color: '#d6d3cd', roughness: 0.86 })
+          : matConcrete;
+        addBox(rw - 0.03, 0.055, screedLen, matEstrichNow, 0, 0.028, -rd / 2 + screedLen / 2);
+        // Alu-Abziehlatte genau an der Arbeitskante!
+        addBox(Math.min(rw - 0.18, 2.20), 0.085, 0.026, matGalv, 0, 0.095, screedSplitZ + 0.02);
+      }
+
+      // Weißer Edelstahl-Heizkreisverteiler an der Wand
+      const hkvX = -rw / 2 + 0.04, hkvZ = isBath ? 0.35 : -0.60;
+      addBox(0.08, 0.56, 0.52, matWhitePure, hkvX, 0.52, hkvZ);
+      addBox(0.09, 0.03, 0.42, matRedPipe, hkvX + 0.01, 0.62, hkvZ, false);
+      addBox(0.09, 0.03, 0.42, matBluePipe, hkvX + 0.01, 0.48, hkvZ, false);
+
+      // Bautrockner für 21-Tage-Trocknungsphase
+      addDehumidifier(isBath ? rw / 2 - 0.44 : rw / 2 - 0.65, rd / 2 - 0.62);
+    }
+
+    // PHASE 6 SPEZIAL: DIN-18534 gelbe Umlauf-Dichtbänder & erste 60×60-Fliesen (Bad) bzw. CM-Koffer & Parkett-Pakete (Küche)
+    if (phaseIdx === 6) {
+      if (isBath) {
+        // Gelbes Dichtband entlang aller 4 Boden-/Wandfugen
+        addBox(rw - 0.04, 0.08, 0.014, matYellow, 0, 0.042, -rd / 2 + 0.01, false);
+        addBox(rw - 0.04, 0.08, 0.014, matYellow, 0, 0.042, rd / 2 - 0.01, false);
+        addBox(0.014, 0.08, rd - 0.04, matYellow, -rw / 2 + 0.01, 0.042, 0, false);
+        addBox(0.014, 0.08, rd - 0.04, matYellow, rw / 2 - 0.01, 0.042, 0, false);
+        // Erste bereits verlegte 60×60-Fliesen im vorderen Bereich + Fliesenstapel & Mörteleimer
+        const tilePreviewZ = rd / 2 - 0.55;
+        addBox(rw * 0.65, 0.016, 0.90, matFloorFinal, -rw * 0.14, 0.010, tilePreviewZ);
+        addBox(0.58, 0.16, 0.58, matFloorFinal, -rw / 2 + 0.42, 0.09, rd / 2 - 0.48); // Fliesenstapel
+        const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.28, 16), matMetalDark);
+        bucket.position.set(rw / 2 - 0.44, 0.14, rd / 2 - 0.58);
+        bucket.castShadow = true;
+        scene3D.add(bucket);
+      } else {
+        // Wohnküche: Akklimatisierende Eichenparkett-Pakete + CM-Messkoffer auf grundiertem Estrich
+        for (let i = 0; i < 4; i++) {
+          addBox(1.85, 0.09, 0.26, matWood, -0.45, 0.045 + i * 0.095, -0.60);
+          addBox(1.85, 0.09, 0.26, matWood, -0.45, 0.045 + i * 0.095, -0.28);
+        }
+        // CM-Messkoffer (Estrich-Feuchteprüfung ≤ 1,8 CM-%)
+        addBox(0.38, 0.13, 0.28, matMetalDark, 0.85, 0.065, -0.50);
+        addBox(0.12, 0.02, 0.08, matChrome, 0.85, 0.135, -0.50, false);
+      }
+    }
+  }
 }
 
 function getAvatarTorsoTex(key, opts) {
