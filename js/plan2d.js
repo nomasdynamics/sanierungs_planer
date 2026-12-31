@@ -1414,12 +1414,25 @@ function draw2DObject(ctx, o, tx, ty, ts) {
       ctx.fill(); ctx.stroke();
     }
   } else if (o.type === 'zeile_top') {
-    // Spülbecken andeuten
-    ctx.fillStyle = '#e2e8f0';
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1;
-    ctx.fillRect(x + w * 0.2, y + d * 0.2, Math.min(w * 0.25, ts(55)), d * 0.6);
-    ctx.strokeRect(x + w * 0.2, y + d * 0.2, Math.min(w * 0.25, ts(55)), d * 0.6);
+    if (/kochfeld/i.test(o.name || '')) {
+      // Induktionskochfeld auf L-Schenkel andeuten
+      ctx.fillStyle = '#27272a';
+      const alongX = w >= d;
+      const kw = alongX ? Math.min(w * 0.34, ts(76)) : d * 0.62;
+      const kd = alongX ? d * 0.62 : Math.min(d * 0.34, ts(76));
+      const rw2 = alongX ? kw : Math.min(w * 0.68, ts(48));
+      const rd2 = alongX ? Math.min(d * 0.68, ts(48)) : Math.min(d * 0.34, ts(76));
+      ctx.fillRect(x + (w - rw2) / 2, y + (d - rd2) / 2, rw2, rd2);
+    } else {
+      // Spülbecken andeuten
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      const sw = Math.min(w * 0.22, ts(55));
+      const sd = Math.min(d * 0.65, ts(42));
+      ctx.fillRect(x + w * 0.38, y + (d - sd) / 2, sw, sd);
+      ctx.strokeRect(x + w * 0.38, y + (d - sd) / 2, sw, sd);
+    }
   } else if (o.type === 'insel') {
     // Kochfeld andeuten
     ctx.fillStyle = '#27272a';

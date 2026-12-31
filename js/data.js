@@ -177,23 +177,23 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v2',
-        name: 'V2: Offene L-Küche & barrierefreie L-Eckbank',
+        name: 'V2: Offene L-Küche (ohne Hochschrank) & barrierefreie L-Eckbank',
         breakthrough: true,
         bullets: [
-          'Maximale Bewegungsfreiheit (> 150 cm Wendekreis nach DIN 18040) zwischen Küche, Tür und Essplatz.',
-          'Gemütliche bayerische L-Eckbank mit freiem Zugang von zwei Seiten – ideal für Stühle oder Rollator am Tisch.',
-          'Kurze, direkte Wasser- und 400V-Leitungswege an der Nordwand sparen Installationskosten.'
+          'Luftige L-Küche komplett ohne hohe Schränke, dafür mit großzügiger durchgängiger L-förmiger Arbeitsplatte (Nord + West).',
+          'Maximale Bewegungsfreiheit (> 150 cm Wendekreis nach DIN 18040) zwischen L-Küche, Tür und gemütlicher bayerischer L-Eckbank.',
+          'Spüle direkt am Nordfenster, Induktionskochfeld am West-Schenkel – kurze ergonomische Wege und freie Sicht durch den gesamten Raum.'
         ],
         objects: [
-          mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord (Spüle & Kochfeld)' }),
-          mkObj('hochschrank', 5, 70, { w: 60, d: 220, name: 'Hochschrankwand (BO/KS ergonomisch)' }),
+          mkObj('zeile_top', 5, 5, { w: 390, d: 60, name: 'L-Küchenzeile Nord (Spüle & Arbeitsplatte)' }),
+          mkObj('zeile_top', 5, 65, { w: 60, d: 225, name: 'L-Küchenzeile West (Kochfeld & Arbeitsplatte)' }),
           mkObj('eckbank', 195, 205, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
           mkObj('eckbank', 340, 205, { w: 55, d: 210, name: 'L-Eckbank (Schenkel Ost)' }),
           mkObj('esstisch', 195, 270, { w: 135, d: 130, name: 'Esstisch Eiche' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
-          mkObj('induktion', 280, 20, { name: '400V Wandzeile' }),
+          mkObj('induktion', 20, 165, { name: '400V Kochfeld L-Schenkel West' }),
           mkObj('led_spot', 255, 330, { name: 'Deckenauslass Esstisch' }),
           mkObj('steckdose', 10, 320)
         ]
@@ -979,6 +979,15 @@ function loadState() {
         }
       });
       merged._noTubNoShowerGlassMigV16 = true;
+    }
+    // Einmaliges Update: L-Küche (k_v2) ohne Hochschrank mit durchgängiger L-förmiger Arbeitsplatte
+    if (!merged._lKitchenAndFlushBathCapsMigV17) {
+      const customK = (merged.variants.kueche || []).filter(v => String(v.id || '').includes('_custom_'));
+      merged.variants.kueche = [...defVars.kueche, ...customK];
+      if (!merged.variants.kueche.some(v => v.id === merged.activeVariantId.kueche)) {
+        merged.activeVariantId.kueche = merged.variants.kueche[0].id;
+      }
+      merged._lKitchenAndFlushBathCapsMigV17 = true;
     }
     return merged;
   } catch (e) {

@@ -41,11 +41,11 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
   - `js/app.js` (Navigation, Raum-/Varianten-Steuerung, Import/Export, Boot)
 - **Keine literalen `</head>`-, `</body>`- oder `</script>`-Tags in JS-Strings:** Immer aufteilen (z. B. `'<' + '/body>'`).
 - **Zwingende 3D- & Fach-Vorgaben niemals brechen:**
-  - Bad EG & OG: Halbhohe Duschmauer (inkl. Ablage, **ohne Glasaufsatz / kein ESG-Glas**) und WC-Vorwandkasten (inkl. Ablage & 2-Tasten-Drückerplatte) immer in **reinem Weiß (`#ffffff`)** – auch im Modus *„Warm mit Eiche“* und *„Modern Schwarz“*.
+  - Bad EG & OG: Halbhohe Duschmauer (**ohne Glasaufsatz / kein ESG-Glas**) und WC-Vorwandkasten (inkl. 2-Tasten-Drückerplatte) immer mit **reinweißem Korpus (`#ffffff`)**; Abdeckplatten im Bad niemals überstehend, sondern **bündig** im Modus *„Warm mit Eiche“* und **gar keine Abdeckplatte** in *„Minimalistisch Weiß“* und *„Modern Schwarz“*.
   - Bad EG & OG: **Keine Badewanne** in keiner Bad-Variante.
   - Bad EG (UG): Falls eine Dusche eine Trennwand (`halbhohe_mauer`) hat, verläuft sie immer **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
   - Bad EG (UG): Alle 3 Standard-Varianten (V1, V2, V3) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
-  - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard, **keine Barhocker** an Küchen- oder Halbinseln und **kein Kaminofen** (in keiner Variante, 2D & 3D); ohne Wanddurchbruch muss die **innere Trennwand-Tür** (`splitDoor`) in 2D verschieb-/skalierbar und in 3D synchronisiert sein.
+  - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard, **keine Barhocker** an Küchen- oder Halbinseln und **kein Kaminofen** (in keiner Variante, 2D & 3D); L-Küche (`k_v2`) **ohne Hochschrank** und mit durchgängiger **L-förmiger Arbeitsplatte**; ohne Wanddurchbruch muss die **innere Trennwand-Tür** (`splitDoor`) in 2D verschieb-/skalierbar und in 3D synchronisiert sein.
   - Elektro: **Kein LAN / Cat7** (keine Netzwerkdosen im Katalog, in Varianten oder in der TGA-Legende).
   - Bad OG: Genau **3 Varianten** (**1 mit Dusche**, **2 ohne Dusche**); in jeder Variante sitzt das **WC an der oberen Wand (rechts vom linken Nord-Fenster)** und der **Waschtisch gegenüber an der unteren Wand** (insgesamt genau **3 Varianten pro Raum**).
   - 3D-Tageslicht-Ausrichtung: **Wohnküche** oberes Fenster = **Süden** (3 Seitenfenster rechts = Westen), **Bad EG** oberes Fenster = **Norden**, **Bad OG** linkes Fenster = **Norden** (oben/WC = Osten, unten/Waschtisch = Westen, rechts/Tür = Süden); Sonnenlicht darf **nur durch die realen Fensteröffnungen** und **niemals durch die Decke, Innentüren oder ausgeblendete Cutaway-Wände** einfallen.

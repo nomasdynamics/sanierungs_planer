@@ -1463,10 +1463,22 @@ function build3DScene() {
     if (o.type === 'zeile_top' || o.type === 'insel') {
       const bodyH = oh - 0.14;
       const bodyY = 0.10 + bodyH / 2;
-      // Sockel + Korpus + Arbeitsplatte
-      addBox(ow - 0.04, 0.10, od - 0.08, matMetalDark, cx, 0.05, cz);
+      // Prüfe ob zwei zeile_top-Schenkel eine nahtlose L-Ecke bilden (kein Z-Fighting / Überlappung an der Stoßkante!)
+      const otherZeilen = o.type === 'zeile_top' ? objects.filter(oz => oz !== o && oz.type === 'zeile_top') : [];
+      const touchesNorth = otherZeilen.some(oz => Math.abs((oz.y + oz.d) - o.y) <= 3 && oz.x < o.x + o.w - 2 && oz.x + oz.w > o.x + 2);
+      const touchesSouth = otherZeilen.some(oz => Math.abs(oz.y - (o.y + o.d)) <= 3 && oz.x < o.x + o.w - 2 && oz.x + oz.w > o.x + 2);
+      const touchesWest = otherZeilen.some(oz => Math.abs((oz.x + oz.w) - o.x) <= 3 && oz.y < o.y + o.d - 2 && oz.y + oz.d > o.y + 2);
+      const touchesEast = otherZeilen.some(oz => Math.abs(oz.x - (o.x + o.w)) <= 3 && oz.y < o.y + o.d - 2 && oz.y + oz.d > o.y + 2);
+
+      // Sockel + Korpus + durchgängige Arbeitsplatte
+      const skL = touchesWest ? 0 : 0.02, skR = touchesEast ? 0 : 0.02;
+      const skT = touchesNorth ? 0 : 0.04, skB = touchesSouth ? 0 : 0.04;
+      addBox(ow - skL - skR, 0.10, od - skT - skB, matMetalDark, cx + (skL - skR) / 2, 0.05, cz + (skT - skB) / 2);
       addBox(ow, bodyH, od, matCabinet, cx, bodyY, cz);
-      addBox(ow + 0.03, 0.04, od + 0.03, matCounter, cx, oh - 0.02, cz);
+
+      const padL = touchesWest ? 0 : 0.015, padR = touchesEast ? 0 : 0.015;
+      const padT = touchesNorth ? 0 : 0.015, padB = touchesSouth ? 0 : 0.015;
+      addBox(ow + padL + padR, 0.04, od + padT + padB, matCounter, cx + (padR - padL) / 2, oh - 0.02, cz + (padB - padT) / 2);
 
       // Schrankfugen & Griffe entlang der Front
       const alongX = ow >= od;
@@ -1498,21 +1510,42 @@ function build3DScene() {
       }
 
       if (o.type === 'zeile_top') {
-        // Spüle + Schwanenhals-Armatur
-        const sinkX = alongX ? cx - ow * 0.16 : cx;
-        const sinkZ = alongX ? cz : cz - od * 0.16;
-        addBox(0.56, 0.022, 0.44, matMetalDark, sinkX, oh + 0.008, sinkZ);
-        addBox(0.48, 0.012, 0.36, matChrome, sinkX, oh + 0.016, sinkZ, false);
-        // Schwanenhals-Armatur (Steigrohr + Bogen + Auslauf)
-        const tapX = alongX ? sinkX : sinkX + (frontSign < 0 ? 0.22 : -0.22);
-        const tapZ = alongX ? sinkZ - frontSign * 0.20 : sinkZ;
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.28, 12), matChrome);
-        pipe.position.set(tapX, oh + 0.15, tapZ);
-        scene3D.add(pipe);
-        const neckArc = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 10, 18, Math.PI), matChrome);
-        neckArc.position.set(tapX, oh + 0.285, tapZ + (alongX ? frontSign * 0.085 : 0));
-        if (alongX) neckArc.rotation.y = Math.PI / 2;
-        scene3D.add(neckArc);
+        const isHobLeg = /kochfeld/i.test(o.name || '') && otherZeilen.length > 0;
+        if (isHobLeg) {
+          // Induktionskochfeld mit Muldenlüfter auf dem L-Kochschenkel (keine doppelte Spüle!)
+          const hW = alongX ? 0.78 : 0.48;
+          const hD = alongX ? 0.48 : 0.78;
+          addBox(hW, 0.016, hD, matMetalDark, cx, oh + 0.008, cz);
+          addBox(alongX ? 0.14 : 0.34, 0.019, alongX ? 0.34 : 0.14, matChrome, cx, oh + 0.011, cz, false);
+          const offs = alongX
+            ? [[-0.23, -0.11], [-0.23, 0.11], [0.23, -0.11], [0.23, 0.11]]
+            : [[-0.11, -0.23], [0.11, -0.23], [-0.11, 0.23], [0.11, 0.23]];
+          offs.forEach(([dx, dz]) => {
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(0.052, 0.065, 20),
+              new THREE.MeshBasicMaterial({ color: '#71717a', side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(cx + dx, oh + 0.019, cz + dz);
+            scene3D.add(ring);
+          });
+        } else {
+          // Spüle + Schwanenhals-Armatur (bei L-Küche am Nordfenster zentriert)
+          const sinkX = alongX ? (otherZeilen.length > 0 ? 0.0 : cx - ow * 0.16) : cx;
+          const sinkZ = alongX ? cz : cz - od * 0.16;
+          addBox(0.56, 0.022, 0.44, matMetalDark, sinkX, oh + 0.008, sinkZ);
+          addBox(0.48, 0.012, 0.36, matChrome, sinkX, oh + 0.016, sinkZ, false);
+          // Schwanenhals-Armatur (Steigrohr + Bogen + Auslauf)
+          const tapX = alongX ? sinkX : sinkX + (frontSign < 0 ? 0.22 : -0.22);
+          const tapZ = alongX ? sinkZ - frontSign * 0.20 : sinkZ;
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.28, 12), matChrome);
+          pipe.position.set(tapX, oh + 0.15, tapZ);
+          scene3D.add(pipe);
+          const neckArc = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 10, 18, Math.PI), matChrome);
+          neckArc.position.set(tapX, oh + 0.285, tapZ + (alongX ? frontSign * 0.085 : 0));
+          if (alongX) neckArc.rotation.y = Math.PI / 2;
+          scene3D.add(neckArc);
+        }
 
         // Fensterschonende Oberschränke + LED-Unterbaulicht (nur wo KEIN Fenster liegt!)
         const isNorthZeile = alongX && o.y < 30;
@@ -1895,11 +1928,16 @@ function build3DScene() {
         addInteriorLight('#fde68a', 0.55, 2.2, 1.8, cx - ow / 2 + 0.15, 1.35, cz);
       }
     } else if (o.type === 'halbhohe_mauer') {
-      // ZWINGEND: Halbhohe Duschmauer inkl. oberer Ablage in REINEM WEISS (#ffffff) auch im Holzoptik-/Schwarz-Modus – OHNE Glasaufsatz!
+      // ZWINGEND: Reinweiße halbhohe Duschmauer (#ffffff, ohne Glasaufsatz)
+      // Im Modus "Warm mit Eiche": bündige Eichen-Abdeckplatte (ohne Überstand); in Weiß & Schwarz: gar keine Abdeckplatte!
       const wallH = 1.28;
-      addBox(ow, wallH, od, matWhitePure, cx, wallH / 2, cz);
-      // Obere Ablage (reinweiß, leicht überstehend, komplett ohne Glas/Klemmleiste)
-      addBox(ow + 0.024, 0.032, od + 0.024, matWhitePure, cx, wallH + 0.016, cz);
+      if (warm) {
+        const capH = 0.028;
+        addBox(ow, wallH - capH, od, matWhitePure, cx, (wallH - capH) / 2, cz);
+        addBox(ow, capH, od, matWood, cx, wallH - capH / 2, cz);
+      } else {
+        addBox(ow, wallH, od, matWhitePure, cx, wallH / 2, cz);
+      }
     } else if (o.type === 'wand_wc' || o.type === 'dusch_wc') {
       // ZWINGEND: Realistisches Geberit Wand-WC (D-Form, schwebend, spülrandlos) + reinweißer Duofix-Vorwandkasten (#ffffff) inkl. Ablage & Geberit Sigma20 2-Tasten-Drückerplatte
       const againstTop = o.y <= 25 && o.d >= o.w;
@@ -1927,11 +1965,16 @@ function build3DScene() {
         wcGrp.rotation.y = 0;
       }
 
-      // 1. Geberit Duofix Vorwandkasten (reinweiß #ffffff) + leicht überstehende Ablage
+      // 1. Geberit Duofix Vorwandkasten (reinweiß #ffffff):
+      // Im Modus "Warm mit Eiche" mit bündiger Eichen-Abdeckplatte (ohne Überstand); in Weiß & Schwarz ohne Abdeckplatte!
       const vwDepth = 0.19;
-      addBoxTo(wcGrp, spanW + 0.24, boxH, vwDepth, matWhitePure, 0, boxH / 2, vwDepth / 2);
-      addBoxTo(wcGrp, spanW + 0.242, 0.006, vwDepth + 0.004, matSeam, 0, boxH - 0.003, vwDepth / 2, false);
-      addBoxTo(wcGrp, spanW + 0.26, 0.028, vwDepth + 0.025, matWhitePure, 0, boxH + 0.014, (vwDepth + 0.025) / 2);
+      if (warm) {
+        const capH = 0.028;
+        addBoxTo(wcGrp, spanW + 0.24, boxH - capH, vwDepth, matWhitePure, 0, (boxH - capH) / 2, vwDepth / 2);
+        addBoxTo(wcGrp, spanW + 0.24, capH, vwDepth, matWood, 0, boxH - capH / 2, vwDepth / 2);
+      } else {
+        addBoxTo(wcGrp, spanW + 0.24, boxH, vwDepth, matWhitePure, 0, boxH / 2, vwDepth / 2);
+      }
 
       // 2. Geberit Sigma20 Betätigungsplatte (2 runde Tasten mit Chromringen)
       const plateZ = vwDepth + 0.006;
