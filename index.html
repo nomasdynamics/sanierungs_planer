@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BauPlaner">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/apple-touch-icon.png">
   <title>BauPlaner • Sanierung/Altersgerechter Umbau</title>
   <script src="vendor/tailwindcss.js"></script>
   <script src="vendor/three.min.js"></script>
@@ -678,6 +680,8 @@
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 text-[11px] text-zinc-500">
       <div class="truncate">Unverbindliche Planungs- &amp; Kostenschätzungshilfe (keine Fachplanung / kein Tracking · lokale Speicherung im Browser)</div>
       <div class="flex items-center gap-3 shrink-0 font-medium">
+        <button type="button" onclick="openIpadInstallGuide(0)" class="text-sky-700 hover:text-sky-900 font-semibold underline-offset-2 hover:underline">📱 iPad-App installieren</button>
+        <span class="text-zinc-300">|</span>
         <button type="button" onclick="openLegalModal('impressum')" class="hover:text-zinc-900 underline-offset-2 hover:underline">Impressum</button>
         <button type="button" onclick="openLegalModal('datenschutz')" class="hover:text-zinc-900 underline-offset-2 hover:underline">Datenschutz</button>
         <button type="button" onclick="openLegalModal('haftung')" class="hover:text-zinc-900 underline-offset-2 hover:underline">Haftung &amp; Hinweise</button>
@@ -745,7 +749,7 @@
           </div>
           <div>
             <h4 class="font-bold text-zinc-900 mb-0.5">3. Lokale Speicherung im Browser (<code>localStorage</code>, § 25 Abs. 2 Nr. 2 TDDDG)</h4>
-            <p>Um Ihren aktuellen Planungsstand automatisch zwischen Sitzungen zu erhalten, speichert die Anwendung Ihre Eingaben lokal im <code>localStorage</code> Ihres Browsers (Schlüssel: <code>bauplaner_pfarrkirchen_v4</code>). Diese Speicherung ist für die ausdrücklich gewünschte Funktion der Web-App technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Gleiches gilt für den von Ihnen manuell ausgelösten JSON-Backup-Export/Import.</p>
+            <p>Um Ihren aktuellen Planungsstand automatisch zwischen Sitzungen zu erhalten, speichert die Anwendung Ihre Eingaben lokal im <code>localStorage</code> Ihres Browsers (Schlüssel: <code>bauplaner_pfarrkirchen_v4</code> sowie <code>bauplaner_ipad_guide_seen_v1</code> für den einmaligen Hinweis zur Home-Bildschirm-Installation). Diese Speicherung ist für die ausdrücklich gewünschte Funktion der Web-App technisch unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Gleiches gilt für den von Ihnen manuell ausgelösten JSON-Backup-Export/Import.</p>
             <div class="mt-2">
               <button type="button" onclick="clearLocalStoragePrivacy()" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-semibold">🗑 Alle lokal gespeicherten Planungsdaten löschen</button>
             </div>
@@ -788,6 +792,63 @@
             <h4 class="font-bold text-zinc-900 mb-0.5">4. Produkt- und Markenbezeichnungen</h4>
             <p>Eventuell genannte Produkt- oder Markenbezeichnungen dienen lediglich der anschaulichen Beschreibung typischer Ausführungsstandards. Alle Markenrechte liegen bei den jeweiligen Rechteinhabern; es besteht keine geschäftliche Verbindung zu genannten Herstellern.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERAKTIVE IPAD AIR 13" INSTALLATIONSANLEITUNG ==================== -->
+  <div id="ipad-install-modal" onclick="if (event.target === this) closeIpadInstallGuide(false)" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 no-print" role="dialog" aria-modal="true" aria-labelledby="ipad-guide-title">
+    <div class="bg-white border border-zinc-200 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Kopfbereich -->
+      <div class="px-5 py-3.5 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">BP</div>
+          <div class="min-w-0">
+            <h3 id="ipad-guide-title" class="text-sm sm:text-base font-bold text-zinc-900 truncate">BauPlaner auf dem iPad Air 13" installieren</h3>
+            <p class="text-[11px] text-zinc-500 truncate">In 4 einfachen Schritten als echte Vollbild-App auf den Home-Bildschirm</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeIpadInstallGuide(false)" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-600 text-xs font-semibold shrink-0" aria-label="Schließen">✕</button>
+      </div>
+
+      <!-- Geräte-/Status-Banner -->
+      <div id="ipad-guide-status" class="px-5 py-2 bg-sky-50 border-b border-sky-100 text-[11.5px] text-sky-900 font-medium flex items-center justify-between gap-2 shrink-0">
+        <span id="ipad-guide-status-text">Schritt-für-Schritt-Anleitung für Safari auf dem iPad Air 13"</span>
+        <button type="button" onclick="copyAppUrlForIpad()" class="px-2.5 py-1 rounded-lg bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 text-[11px] font-semibold shrink-0">🔗 Link kopieren</button>
+      </div>
+
+      <!-- Schritt-Auswahl (interaktive Pills 1–4) -->
+      <div class="px-5 pt-3.5 pb-1 shrink-0">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" id="ipad-step-pill-0" onclick="setIpadInstallStep(0)" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition-all text-center">1. Safari</button>
+          <button type="button" id="ipad-step-pill-1" onclick="setIpadInstallStep(1)" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition-all text-center">2. Teilen</button>
+          <button type="button" id="ipad-step-pill-2" onclick="setIpadInstallStep(2)" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition-all text-center">3. Home-Icon</button>
+          <button type="button" id="ipad-step-pill-3" onclick="setIpadInstallStep(3)" class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition-all text-center">4. Hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Inhalt: Interaktive iPad-Air-13"-Illustration + große klare Erklärung -->
+      <div class="flex-1 overflow-y-auto px-5 py-3 space-y-3.5">
+        <div id="ipad-guide-visual" class="w-full rounded-2xl bg-slate-100 border border-zinc-200 p-3 sm:p-4 flex items-center justify-center"></div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span id="ipad-guide-step-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold font-mono-num">Schritt 1 von 4</span>
+            <h4 id="ipad-guide-step-heading" class="text-base font-bold text-zinc-900"></h4>
+          </div>
+          <p id="ipad-guide-step-desc" class="text-sm text-zinc-700 leading-relaxed"></p>
+          <div id="ipad-guide-step-tip" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900"></div>
+        </div>
+      </div>
+
+      <!-- Fußbereich mit Navigation & Abschluss -->
+      <div class="px-5 py-3.5 border-t border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="closeIpadInstallGuide(false)" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 underline-offset-2 hover:underline">Später nochmal erinnern</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="ipad-guide-prev" onclick="stepIpadInstallGuide(-1)" class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-semibold text-zinc-800">← Zurück</button>
+          <button type="button" id="ipad-guide-next" onclick="stepIpadInstallGuide(1)" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold">Weiter →</button>
+          <button type="button" id="ipad-guide-finish" onclick="closeIpadInstallGuide(true)" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">✓ Verstanden &amp; App starten</button>
         </div>
       </div>
     </div>

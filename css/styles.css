@@ -25,6 +25,16 @@ input[type="range"] { accent-color: #18181b; cursor: pointer; }
 canvas { display: block; }
 .hidden { display: none !important; }
 
+@keyframes ipadGuidePulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.12); opacity: 0.55; }
+}
+.ipad-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ipadGuidePulse 1.6s ease-in-out infinite;
+}
+
 /* Touch-Ergonomie für iPad Air 13" (Safari / Home-Bildschirm App) */
 @media (pointer: coarse) {
   button, select { min-height: 34px; }
