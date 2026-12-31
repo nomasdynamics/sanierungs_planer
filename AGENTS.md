@@ -43,10 +43,10 @@ Wann immer der Benutzer in einer Unterhaltung eine **neue Anforderung, Funktions
 - **Zwingende 3D- & Fach-Vorgaben niemals brechen:**
   - Bad EG & OG: Halbhohe Duschwand (inkl. Ablage) und WC-Vorwandkasten (inkl. Ablage & 2-Tasten-Drückerplatte) immer in **reinem Weiß (`#ffffff`)** – auch im Modus *„Warm mit Eiche“*.
   - Bad EG (UG): Falls eine Dusche eine Trennwand (`halbhohe_mauer`) hat, verläuft sie immer **parallel zum Nordfenster (West–Ost)** und trennt die Dusche vom WC ab.
-  - Bad EG (UG): Alle Standard-Varianten ohne Badewanne (V1, V2, V4) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
+  - Bad EG (UG): Alle Standard-Varianten ohne Badewanne (V1, V3) enthalten einen **Waschturm (Waschmaschine + Trockner übereinander, 65 × 65 cm)** in der Nord-West-Ecke.
   - Wohnküche: **Kein Fernseher** auf dem Lowboard/Sideboard, **keine Barhocker** an Küchen- oder Halbinseln und **kein Kaminofen** (in keiner Variante, 2D & 3D); ohne Wanddurchbruch muss die **innere Trennwand-Tür** (`splitDoor`) in 2D verschieb-/skalierbar und in 3D synchronisiert sein.
   - Elektro: **Kein LAN / Cat7** (keine Netzwerkdosen im Katalog, in Varianten oder in der TGA-Legende).
-  - Bad OG: Genau **5 Varianten** (nur **2 mit Dusche**, **3 ohne Dusche**); in jeder Variante sitzt das **WC an der oberen Wand (rechts vom linken Nord-Fenster)** und der **Waschtisch gegenüber an der unteren Wand**.
+  - Bad OG: Genau **3 Varianten** (**1 mit Dusche**, **2 ohne Dusche**); in jeder Variante sitzt das **WC an der oberen Wand (rechts vom linken Nord-Fenster)** und der **Waschtisch gegenüber an der unteren Wand** (insgesamt genau **3 Varianten pro Raum**).
   - 3D-Tageslicht-Ausrichtung: **Wohnküche** oberes Fenster = **Süden** (3 Seitenfenster rechts = Westen), **Bad EG** oberes Fenster = **Norden**, **Bad OG** linkes Fenster = **Norden** (oben/WC = Osten, unten/Waschtisch = Westen, rechts/Tür = Süden); Sonnenlicht darf **nur durch die realen Fensteröffnungen** und **niemals durch die Decke, Innentüren oder ausgeblendete Cutaway-Wände** einfallen.
   - Modus *„Warm mit Eiche“*: Esstisch und Couchtisch mit **massiven Eichenholz-Beinen** (und Holz-Zarge).
   - Eckbänke: Rückenlehne zur Wand ausgerichtet; Stühle am Esstisch dürfen nicht in die Eckbank ragen.

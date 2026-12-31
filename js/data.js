@@ -177,10 +177,10 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v2',
-        name: 'V2: L-Küche & barrierefreie L-Eckbank',
+        name: 'V2: Offene L-Küche & barrierefreie L-Eckbank',
         breakthrough: true,
         bullets: [
-          'Sehr großzügige Bewegungsfläche (> 150 cm Wendekreis) zwischen Küche, Tür und Essplatz.',
+          'Maximale Bewegungsfreiheit (> 150 cm Wendekreis nach DIN 18040) zwischen Küche, Tür und Essplatz.',
           'Gemütliche bayerische L-Eckbank mit freiem Zugang von zwei Seiten – ideal für Stühle oder Rollator am Tisch.',
           'Kurze, direkte Wasser- und 400V-Leitungswege an der Nordwand sparen Installationskosten.'
         ],
@@ -200,52 +200,7 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v3',
-        name: 'V3: U-Küche mit Halbinsel & L-Eckbank',
-        breakthrough: true,
-        bullets: [
-          'Extrem kurze Greif- und Drehwege im U (160 cm Innenfläche zum problemlosen Wenden mit Rollator).',
-          'Arbeits-Halbinsel dient als praktische Durchreiche direkt zur geschützten L-Eckbank am Durchbruch.',
-          'Alle 5 Fenster sowie der komplette Türbereich bleiben unverbaut für maximale Helligkeit.'
-        ],
-        objects: [
-          mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord' }),
-          mkObj('hochschrank', 5, 70, { w: 60, d: 210, name: 'Hochschrankwand West' }),
-          mkObj('zeile_top', 335, 65, { w: 60, d: 160, name: 'Arbeitszeile Ost' }),
-          mkObj('insel', 190, 225, { w: 205, d: 85, name: 'Arbeits-Halbinsel' }),
-          mkObj('eckbank', 340, 350, { w: 55, d: 180, name: 'L-Eckbank (Schenkel Ost)' }),
-          mkObj('eckbank', 205, 475, { w: 135, d: 55, rot: 180, name: 'L-Eckbank (Schenkel Süd)' }),
-          mkObj('esstisch', 205, 365, { w: 125, d: 100, name: 'Esstisch Eiche' }),
-          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
-          mkObj('couchtisch', 155, 755),
-          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
-          mkObj('induktion', 275, 255, { name: '400V Halbinsel' }),
-          mkObj('led_spot', 260, 410, { name: 'Deckenauslass Eckbank' })
-        ]
-      },
-      {
-        id: 'k_v4',
-        name: 'V4: Rollstuhlgerechter Zweizeiler (DIN 18040)',
-        breakthrough: true,
-        bullets: [
-          'Maximale Barrierefreiheit nach DIN 18040: 2,70 m freie Bewegungsfläche zwischen den Küchenzeilen.',
-          'Unterfahrbare Spül- und Kochzeile an der Ostwand mit viel Tageslicht und ergonomischen Höhen.',
-          'Freistehender Familientisch von allen vier Seiten mit Rollstuhl oder Rollator anfahrbar.'
-        ],
-        objects: [
-          mkObj('hochschrank', 5, 20, { w: 60, d: 260, name: 'Hochschrankzeile West (BO/KS/Vorrat)' }),
-          mkObj('zeile_top', 335, 20, { w: 60, d: 310, name: 'Arbeits- & Spülzeile Ost (unterfahrbar)' }),
-          mkObj('esstisch', 135, 390, { w: 180, d: 100, name: 'Großer Familientisch (allseitig anfahrbar)' }),
-          mkObj('sofa', 15, 675, { w: 95, d: 215 }),
-          mkObj('couchtisch', 155, 740),
-          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
-          mkObj('induktion', 350, 175, { name: '400V Zeile Ost' }),
-          mkObj('led_spot', 215, 435, { name: 'Deckenauslass Esstisch' }),
-          mkObj('steckdose', 355, 90, { name: 'Arbeitssteckdosen barrierefrei' })
-        ]
-      },
-      {
-        id: 'k_v5',
-        name: 'V5: Getrennte Räume (ohne Durchbruch) + L-Eckbank & HWR',
+        name: 'V3: Getrennte Räume (ohne Durchbruch) + L-Eckbank & HWR',
         breakthrough: false,
         bullets: [
           'Wirtschaftlichste Variante: Spart den Wanddurchbruch inkl. HEB-Stahlträger (~3.400 €); Innentür frei verschiebbar.',
@@ -272,7 +227,7 @@ function getDefaultVariants() {
     bad_eg: [
       {
         id: 'beg_v1',
-        name: 'V1: Walk-In Dusche, Dusch-WC, Waschturm & Stauraum (Favorit)',
+        name: 'V1: Komfort-Walk-In, Dusch-WC, Waschturm & Stauraum (Favorit)',
         breakthrough: false,
         bullets: [
           'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – reinweiße Trennwand parallel zum Nordfenster trennt Dusche & Dusch-WC ab.',
@@ -295,33 +250,12 @@ function getDefaultVariants() {
       },
       {
         id: 'beg_v2',
-        name: 'V2: Doppelwaschtisch (1,25 m), Walk-In & Waschturm',
-        breakthrough: false,
-        bullets: [
-          'Großzügiger 1,25 m Doppelwaschtisch plus platzsparender Waschturm (WM + Trockner) an der Westwand.',
-          'Bodengleiche Walk-In-Dusche mit freiem Einstieg von Westen und Trennwand parallel zum Nordfenster zum WC.',
-          'Klare Trennung von Nass- und Trockenzone bei vollständig freiem Türschwenkbereich.'
-        ],
-        objects: [
-          mkObj('dusche', 150, 5, { w: 115, d: 120 }),
-          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
-          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
-          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
-          mkObj('doppelwaschtisch', 5, 90, { w: 50, d: 125, name: 'Doppelwaschtisch (125 cm)' }),
-          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
-          mkObj('led_spot', 125, 155, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 145, { name: '2× Doppelsteckdose Waschtisch' }),
-          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
-        ]
-      },
-      {
-        id: 'beg_v3',
-        name: 'V3: Vollbad mit Badewanne & Walk-In-Dusche',
+        name: 'V2: Vollbad mit Badewanne & Walk-In-Dusche',
         breakthrough: false,
         bullets: [
           'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
-          'Halbhohe Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
-          'Ohne Waschturm zugunsten der Badewanne (WM/Trockner dann z. B. in Wohnküche V5 oder Bad OG V5).'
+          'Halbhohe weiße Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
+          'Ohne Waschturm zugunsten der Badewanne (ideal kombinierbar mit Waschturm in Bad OG V3 oder Wohnküche V3).'
         ],
         objects: [
           mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
@@ -335,12 +269,12 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'beg_v4',
-        name: 'V4: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis) + Waschturm',
+        id: 'beg_v3',
+        name: 'V3: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis) + Waschturm',
         breakthrough: false,
         bullets: [
           'Konsequent nach DIN 18040 geplant: Voller 150 cm Rollstuhl-Wendekreis trotz Waschturm (WM + Trockner) im EG.',
-          'Befahrbare 120×120 cm Dusche ohne starre Mauer (mit wegklappbarer Falt-Glaswand) & Dusch-WC.',
+          'Befahrbare 120×120 cm Dusche ohne starre Mauer (mit wegklappbarer Falt-Glaswand) & barrierefreies Dusch-WC.',
           'Unterfahrbarer Waschtisch (UP-Siphon) und verstärkte OSB-Vorwand für Stützklappgriffe.'
         ],
         objects: [
@@ -359,30 +293,12 @@ function getDefaultVariants() {
     bad_og: [
       {
         id: 'bog_v1',
-        name: 'V1: Duschbad mit Eckdusche (85×85), WC oben & Waschtisch unten',
+        name: 'V1: Duschbad mit Walk-In Dusche + weißer Trennwand (Favorit)',
         breakthrough: false,
         bullets: [
-          '1 von 2 Dusch-Varianten im OG: Flache 85×85 cm Eckdusche oben rechts – komplett abseits vom Nord-Fenster und frei vom Türschwenkbereich.',
-          'Geberit Wand-WC rechts vom Fenster (obere Wand) und 90 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
-          'Handtuchheizkörper griffbereit unterhalb des Fensters; kompakte Leitungsführung schont die Holzbalkendecke.'
-        ],
-        objects: [
-          mkObj('wand_wc', 15, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
-          mkObj('dusche_eck', 90, 5, { w: 85, d: 85, name: 'Eckdusche flach (85×85 cm)' }),
-          mkObj('waschtisch', 45, 207, { w: 90, d: 48, name: 'Waschtisch unten (90 cm)' }),
-          mkObj('hthk', 5, 160, { w: 12, d: 55 }),
-          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 90, 235, { name: 'Doppelsteckdose Waschtisch' })
-        ]
-      },
-      {
-        id: 'bog_v2',
-        name: 'V2: Walk-In Dusche + weiße Trennwand, WC oben & Waschtisch unten',
-        breakthrough: false,
-        bullets: [
-          '2 von 2 Dusch-Varianten im OG: Schwellenarme Walk-In-Dusche (85×85 cm) mit reinweißer halbhoher Trennwand + ESG-Glas neben der Tür.',
-          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 90 cm Waschtisch direkt gegenüber (untere Wand).',
-          'Nord-Fenster bleibt komplett spritzwasserfrei; offener Einstieg von links mit großzügiger Raummitte.'
+          'Schwellenarme Walk-In-Dusche (85×85 cm) mit reinweißer halbhoher Trennwand + ESG-Glas abseits vom Nord-Fenster.',
+          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 90 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
+          'Offener Einstieg, freier Türschwenkbereich und kompakte Leitungsführung auf der Holzbalkendecke.'
         ],
         objects: [
           mkObj('wand_wc', 15, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
@@ -395,12 +311,12 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'bog_v3',
-        name: 'V3: Komfort-WC & breiter Waschtisch (ohne Dusche)',
+        id: 'bog_v2',
+        name: 'V2: Komfort-WC, 1,10 m Waschtisch & Sitzbank (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Ohne Dusche: Maximal großzügige Bewegungsfreiheit und geringstes Feuchte-Risiko für die Holzbalkendecke im OG.',
-          'Altersgerechtes Geberit AquaClean Dusch-WC rechts vom Nord-Fenster (obere Wand) mit viel Beinfreiheit und 110 cm Komfort-Waschtisch gegenüber.',
+          'Ohne Dusche: Maximal luftige Bewegungsfreiheit und geringstes Feuchte-Risiko für die Holzbalkendecke im OG.',
+          'Altersgerechtes Geberit Dusch-WC rechts vom Nord-Fenster (obere Wand) und 110 cm Komfort-Waschtisch direkt gegenüber.',
           'Eichen-Sitzbank direkt unterm Nord-Fenster und Handtuchheizkörper oberhalb der Tür.'
         ],
         objects: [
@@ -413,31 +329,13 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'bog_v4',
-        name: 'V4: WC, Doppelwaschtisch (1,40 m) & Wäscheschrank (ohne Dusche)',
+        id: 'bog_v3',
+        name: 'V3: WC, Waschtisch & Waschturm OG (ohne Dusche)',
         breakthrough: false,
         bullets: [
-          'Ohne Dusche: Platz für einen großzügigen 1,40 m Doppelwaschtisch an der unteren Wand gegenüber dem WC.',
-          'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) plus deckenhoher Wäsche- & Handtuchschrank oberhalb der Tür.',
-          'Sehr pflegeleichte, wirtschaftliche Lösung für das Obergeschoss mit viel Stauraum.'
-        ],
-        objects: [
-          mkObj('wand_wc', 25, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
-          mkObj('einbauschrank', 115, 5, { w: 60, d: 50, name: 'Wäsche- & Handtuchschrank OG' }),
-          mkObj('doppelwaschtisch', 20, 207, { w: 140, d: 48, name: 'Doppelwaschtisch unten (140 cm)' }),
-          mkObj('hthk', 5, 150, { w: 12, d: 50 }),
-          mkObj('led_spot', 85, 130, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 90, 235, { name: '2× Doppelsteckdose Waschtisch' })
-        ]
-      },
-      {
-        id: 'bog_v5',
-        name: 'V5: WC, Waschtisch & Waschturm OG (ohne Dusche)',
-        breakthrough: false,
-        bullets: [
-          'Ohne Dusche: Integrierter Waschturm (WM + Trockner) direkt auf der Schlafzimmer-Etage – spart Wäschetragen über die Treppe.',
+          'Ohne Dusche: Integrierter Waschturm (WM + Trockner) direkt auf der Schlafetage – ideal in Kombination mit Bad EG V2 (Vollbad).',
           'Geberit Wand-WC rechts vom Nord-Fenster (obere Wand) und 100 cm Waschtisch mit LED-Spiegel direkt gegenüber (untere Wand).',
-          'Waschturm frei von vorne aus der Raummitte bedienbar; Tür und Nord-Fenster bleiben komplett frei.'
+          'Waschturm bequem von vorne aus der Raummitte bedienbar; Tür und Nord-Fenster bleiben komplett frei.'
         ],
         objects: [
           mkObj('wand_wc', 20, 5, { w: 45, d: 58, name: 'Wand-WC oben (+ OSB)' }),
@@ -1049,6 +947,17 @@ function loadState() {
     if (!merged._avatarsDefaultOffMigV14) {
       merged.showAvatars = false;
       merged._avatarsDefaultOffMigV14 = true;
+    }
+    // Einmaliges Update: Genau 3 gut durchdachte Standardvarianten pro Raum (eigene Kopien bleiben erhalten)
+    if (!merged._threeVariantsPerRoomMigV15) {
+      ['kueche', 'bad_eg', 'bad_og'].forEach(rid => {
+        const customVars = (merged.variants[rid] || []).filter(v => String(v.id || '').includes('_custom_'));
+        merged.variants[rid] = [...defVars[rid], ...customVars];
+        if (!merged.variants[rid].some(v => v.id === merged.activeVariantId[rid])) {
+          merged.activeVariantId[rid] = merged.variants[rid][0].id;
+        }
+      });
+      merged._threeVariantsPerRoomMigV15 = true;
     }
     return merged;
   } catch (e) {
