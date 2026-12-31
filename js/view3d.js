@@ -3314,32 +3314,38 @@ function createAvatar3D(opts = {}) {
     hasMustache = false,
     seated = false,
     barefoot = false,
+    showerMode = false,
     scale = 1.0,
     female = false
   } = opts;
 
+  const isBarefoot = barefoot || showerMode;
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
-  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62, metalness: 0.02 });
+  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: showerMode ? 0.42 : 0.62, metalness: 0.02 });
   const matCheek = new THREE.MeshStandardMaterial({ color: '#e5a38d', roughness: 0.72, transparent: true, opacity: 0.32 });
   const matLip = new THREE.MeshStandardMaterial({ color: female ? '#c97b74' : '#be8578', roughness: 0.55 });
   const matEye = new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.15, metalness: 0.15 });
   const matEyeGlint = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const matShirt = new THREE.MeshStandardMaterial({
-    map: getFabricTex('av_s3_' + shirtColor, shirtColor, 3, 3),
-    roughness: 0.88
-  });
-  const matTorso = new THREE.MeshStandardMaterial({
-    map: getAvatarTorsoTex(idKey, { shirtColor, innerShirtColor, cardigan, hasApron, apronColor, skinColor }),
-    roughness: 0.86
-  });
+  const matShirt = showerMode
+    ? matSkin
+    : new THREE.MeshStandardMaterial({
+        map: getFabricTex('av_s3_' + shirtColor, shirtColor, 3, 3),
+        roughness: 0.88
+      });
+  const matTorso = showerMode
+    ? matSkin
+    : new THREE.MeshStandardMaterial({
+        map: getAvatarTorsoTex(idKey, { shirtColor, innerShirtColor, cardigan, hasApron, apronColor, skinColor }),
+        roughness: 0.86
+      });
   const matPants = new THREE.MeshStandardMaterial({
     map: getFabricTex('av_p3_' + pantsColor, pantsColor, 3, 4),
     roughness: 0.90
   });
-  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
-  const matShoe = new THREE.MeshStandardMaterial({ color: barefoot ? skinColor : shoeColor, roughness: 0.58 });
+  const matHair = new THREE.MeshStandardMaterial({ color: hairColor, roughness: showerMode ? 0.38 : 0.72, metalness: 0.04, side: THREE.DoubleSide });
+  const matShoe = new THREE.MeshStandardMaterial({ color: isBarefoot ? skinColor : shoeColor, roughness: 0.58 });
   const matSole = new THREE.MeshStandardMaterial({ color: '#e7e5e4', roughness: 0.85 });
   const matBelt = new THREE.MeshStandardMaterial({ color: '#3b2b22', roughness: 0.55 });
   const matBuckle = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.28, metalness: 0.82 });
@@ -3363,7 +3369,7 @@ function createAvatar3D(opts = {}) {
     const sh = new THREE.Group();
     sh.position.set(x, y, z);
     parent.add(sh);
-    if (barefoot) {
+    if (isBarefoot) {
       mkPart(new THREE.SphereGeometry(0.040, 12, 8), matSkin, 0, 0.018, 0.04, sh).scale.set(0.92, 0.45, 2.0);
       return sh;
     }
@@ -3397,8 +3403,8 @@ function createAvatar3D(opts = {}) {
       buildShoe(hip, 0, -0.455, 0.395);
     } else {
       mkPart(thighGeo, matPants, 0, -0.41, 0, hip);
-      mkPart(new THREE.SphereGeometry(0.053, 12, 10), matPants, 0, -0.41, 0.004, hip);
-      mkPart(calfGeo, matPants, 0, -0.79, -0.004, hip);
+      mkPart(new THREE.SphereGeometry(0.053, 12, 10), showerMode ? matSkin : matPants, 0, -0.41, 0.004, hip);
+      mkPart(calfGeo, showerMode ? matSkin : matPants, 0, -0.79, -0.004, hip);
       mkPart(new THREE.CylinderGeometry(0.033, 0.035, 0.05, 10), matSkin, 0, -0.81, -0.004, hip);
       buildShoe(hip, 0, -0.85, 0.01);
     }
@@ -3420,8 +3426,8 @@ function createAvatar3D(opts = {}) {
   const pelvis = mkPart(pelvisGeo, matPants, 0, 0, 0, upperBody);
   pelvis.scale.set(1.04, 1, 0.72);
 
-  // Gürtel (falls keine Schürze)
-  if (!hasApron) {
+  // Gürtel (falls keine Schürze & kein Duschmodus)
+  if (!hasApron && !showerMode) {
     const belt = mkPart(new THREE.CylinderGeometry(female ? 0.137 : 0.140, female ? 0.141 : 0.142, 0.026, 20), matBelt, 0, 0.105, 0, upperBody);
     belt.scale.set(1.04, 1, 0.73);
     mkPart(new THREE.BoxGeometry(0.034, 0.028, 0.012), matBuckle, 0, 0.105, (female ? 0.140 : 0.142) * 0.73 + 0.004, upperBody);
@@ -3629,10 +3635,10 @@ function createAvatar3D(opts = {}) {
     const elbow = new THREE.Group();
     elbow.position.set(0, -0.245, 0);
     shoulder.add(elbow);
-    const forearmMat = rolledSleeves ? matSkin : matShirt;
+    const forearmMat = (rolledSleeves || showerMode) ? matSkin : matShirt;
     mkPart(new THREE.SphereGeometry(0.036, 10, 8), forearmMat, 0, 0, 0, elbow);
     mkPart(forearmGeo, forearmMat, 0, 0, 0, elbow);
-    if (!rolledSleeves) {
+    if (!rolledSleeves && !showerMode) {
       mkPart(new THREE.CylinderGeometry(0.029, 0.028, 0.024, 12), matShirt, 0, -0.212, 0, elbow);
     }
 
@@ -4046,19 +4052,49 @@ function build3DAvatars(room, objects, rw, rd, warm) {
     const shower = objects.find(o => o.type === 'dusche' || o.type === 'dusche_eck');
     if (shower) {
       const sc = objC(shower);
+      // 1 Person unter der Dusche (mit Badehose, barfuß, kollisionsfrei unter dem Regenduschkopf)
+      const sx = sc.x;
+      const sz = Math.max(sc.z - sc.d / 2 + 0.40, Math.min(sc.z + sc.d / 2 - 0.36, sc.z - sc.d / 2 + 0.44));
+      const avShower = createAvatar3D({
+        idKey: 'shower_' + room.id,
+        pantsColor: '#1d4ed8',
+        hairColor: '#3b281c',
+        skinColor: '#efc0a0',
+        hairStyle: 'short',
+        showerMode: true,
+        scale: 0.96
+      });
+      // Blick leicht aus der Dusche heraus Richtung Raummitte
+      const lookX = sx > 0 ? sx - 0.45 : sx + 0.45;
+      const lookZ = sz + 0.45;
+      placeAvatar(avShower, sx, sz, lookX, lookZ);
+      avShower.root.position.y = 0.028; // Steht exakt auf der bodengleichen Duschfläche
+
+      // Animierter Regendusch-Strahl rund um die duschende Person
       const drops = [];
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 12; i++) {
         const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 6), matDrop);
-        const ox = ((i % 3) - 1) * 0.085;
-        const oz = (Math.floor(i / 3) - 1) * 0.085;
-        drop.position.set(sc.x + ox, 1.5, sc.z + oz);
+        const angle = (i / 12) * Math.PI * 2;
+        const rad = i < 4 ? 0.075 : 0.165;
+        drop.position.set(sx + Math.cos(angle) * rad, 1.5, sz + Math.sin(angle) * rad);
         avatarsGroup3D.add(drop);
-        drops.push({ mesh: drop, phaseOff: (i * 0.17) % 1 });
+        drops.push({ mesh: drop, phaseOff: (i * 0.13) % 1 });
       }
       avatarAnimators3D.push((t) => {
+        avShower.updateBlink(t, 1.7);
+        avShower.upperBody.rotation.x = -0.04 + Math.sin(t * 1.2) * 0.025;
+        avShower.headGrp.rotation.x = -0.14 + Math.sin(t * 1.3) * 0.05;
+        avShower.headGrp.rotation.y = Math.sin(t * 0.85) * 0.16;
+        // Kompakt angewinkelte Arme beim Haarewaschen (bleiben eng am Körper -> 0 Wand-/Duschmauer-Kollision auch bei 85×85 cm!)
+        avShower.rightArm.shoulder.rotation.x = -1.62 + Math.sin(t * 3.1) * 0.11;
+        avShower.rightArm.shoulder.rotation.z = 0.22;
+        avShower.rightArm.elbow.rotation.x = -1.48 + Math.cos(t * 3.1) * 0.10;
+        avShower.leftArm.shoulder.rotation.x = -1.46 + Math.cos(t * 2.7) * 0.10;
+        avShower.leftArm.shoulder.rotation.z = -0.22;
+        avShower.leftArm.elbow.rotation.x = -1.42 + Math.sin(t * 2.7) * 0.10;
         drops.forEach(d => {
-          const p = (t * 1.65 + d.phaseOff) % 1;
-          d.mesh.position.y = 2.02 - p * 1.92;
+          const p = (t * 1.75 + d.phaseOff) % 1;
+          d.mesh.position.y = 2.08 - p * 1.96;
         });
       });
     }
