@@ -154,23 +154,23 @@ function getDefaultVariants() {
     kueche: [
       {
         id: 'k_v1',
-        name: 'V1: Barrierefreie Insel-Wohnküche (Favorit)',
+        name: 'V1: Offene Insel-Wohnküche (Favorit)',
         breakthrough: true,
         bullets: [
-          '120–125 cm breite Durchgänge rund um die Kochinsel – voll rollator- und rollstuhltauglich.',
-          'Ergonomische Hochschränke (Backofen/Kühlschrank auf Griffhöhe) fernab von Fenstern & Eingangstür.',
-          'Spüle am Nordfenster für optimales Tageslicht; offener, barrierefreier Übergang in den Wohnbereich.'
+          'Große 2,00 m Kochinsel mit 120 cm breiten Durchgängen rundum – voll rollator- und rollstuhltauglich.',
+          'Ergonomische Hochschrankwand (Backofen/Kühlschrank auf Griffhöhe) an der fensterlosen Westwand.',
+          'Spüle am Nordfenster für maximales Tageslicht und offener Übergang in den Ess- & Wohnbereich.'
         ],
         objects: [
           mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
           mkObj('hochschrank', 5, 70, { w: 60, d: 240, name: 'Hochschrankwand (BO/KS auf Griffhöhe)' }),
-          mkObj('insel', 190, 185, { w: 190, d: 90, name: 'Kochinsel' }),
-          mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche (1,80 m)' }),
+          mkObj('insel', 180, 185, { w: 200, d: 95, name: 'Kochinsel' }),
+          mkObj('esstisch', 160, 375, { w: 185, d: 95, name: 'Esstisch Eiche (1,85 m)' }),
           mkObj('sofa', 15, 690, { w: 95, d: 215 }),
           mkObj('couchtisch', 155, 755),
           mkObj('lowboard', 130, 945, { w: 180, d: 45, name: 'Sideboard Süd' }),
-          mkObj('induktion', 270, 215, { name: '400V Kochinsel' }),
-          mkObj('led_spot', 275, 225, { name: 'Pendel-Auslass Insel' }),
+          mkObj('induktion', 265, 218, { name: '400V Kochinsel' }),
+          mkObj('led_spot', 270, 225, { name: 'Pendel-Auslass Insel' }),
           mkObj('led_spot', 245, 415, { name: 'Deckenauslass Esstisch' }),
           mkObj('steckdose', 10, 340, { name: 'Doppelsteckdose Wand' })
         ]
@@ -181,7 +181,7 @@ function getDefaultVariants() {
         breakthrough: true,
         bullets: [
           'Sehr großzügige Bewegungsfläche (> 150 cm Wendekreis) zwischen Küche, Tür und Essplatz.',
-          'Gemütliche L-Eckbank mit freiem Zugang von zwei Seiten – ideal für Stühle oder Rollator am Tisch.',
+          'Gemütliche bayerische L-Eckbank mit freiem Zugang von zwei Seiten – ideal für Stühle oder Rollator am Tisch.',
           'Kurze, direkte Wasser- und 400V-Leitungswege an der Nordwand sparen Installationskosten.'
         ],
         objects: [
@@ -200,34 +200,11 @@ function getDefaultVariants() {
       },
       {
         id: 'k_v3',
-        name: 'V3: Wohnküche mit ebenerdiger Hauswirtschaft (EG)',
-        breakthrough: true,
-        bullets: [
-          'Altersgerecht auf einer Ebene: Waschmaschine & Trockner hochgebaut im EG (kein Kellergang nötig).',
-          'Türschwenkbereich (West) komplett frei; 125 cm breite Gänge rund um die Arbeitsinsel.',
-          'Kurze Wasser-/Abwasser-Anbindung der Hauswirtschaft direkt an die Küchen-Nordwand.'
-        ],
-        objects: [
-          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
-          mkObj('hochschrank', 5, 70, { w: 60, d: 185, name: 'Hochschrankwand (BO/KS)' }),
-          mkObj('hauswirtschaft', 5, 260, { w: 65, d: 120, name: 'Hauswirtschaftsschrank (WM/TR hochgebaut)' }),
-          mkObj('insel', 195, 185, { w: 185, d: 90, name: 'Arbeits- & Kochinsel' }),
-          mkObj('esstisch', 165, 375, { w: 180, d: 95, name: 'Esstisch Eiche' }),
-          mkObj('sofa', 15, 660, { w: 95, d: 215 }),
-          mkObj('couchtisch', 155, 725),
-          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
-          mkObj('induktion', 275, 215, { name: '400V Kochinsel' }),
-          mkObj('led_spot', 245, 415, { name: 'Deckenauslass Esstisch' }),
-          mkObj('steckdose', 15, 320, { name: 'Steckdosen WM/Trockner (2×16A)' })
-        ]
-      },
-      {
-        id: 'k_v4',
-        name: 'V4: U-Küche mit Halbinsel & L-Eckbank',
+        name: 'V3: U-Küche mit Halbinsel & L-Eckbank',
         breakthrough: true,
         bullets: [
           'Extrem kurze Greif- und Drehwege im U (160 cm Innenfläche zum problemlosen Wenden mit Rollator).',
-          'Halbinsel dient als praktische Durchreiche direkt zur geschützten L-Eckbank am Durchbruch.',
+          'Arbeits-Halbinsel dient als praktische Durchreiche direkt zur geschützten L-Eckbank am Durchbruch.',
           'Alle 5 Fenster sowie der komplette Türbereich bleiben unverbaut für maximale Helligkeit.'
         ],
         objects: [
@@ -246,8 +223,8 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'k_v5',
-        name: 'V5: Rollstuhlgerechter Zweizeiler (DIN 18040)',
+        id: 'k_v4',
+        name: 'V4: Rollstuhlgerechter Zweizeiler (DIN 18040)',
         breakthrough: true,
         bullets: [
           'Maximale Barrierefreiheit nach DIN 18040: 2,70 m freie Bewegungsfläche zwischen den Küchenzeilen.',
@@ -267,13 +244,13 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'k_v6',
-        name: 'V6: Getrennte Räume (o. Durchbruch) + L-Eckbank',
+        id: 'k_v5',
+        name: 'V5: Getrennte Räume (ohne Durchbruch) + L-Eckbank & HWR',
         breakthrough: false,
         bullets: [
-          'Wirtschaftlichste Variante: Spart den Wanddurchbruch inkl. Statik und HEB-Stahlträger (~3.400 €).',
+          'Wirtschaftlichste Variante: Spart den Wanddurchbruch inkl. HEB-Stahlträger (~3.400 €); Innentür frei verschiebbar.',
           'Geruchs- und Schalltrennung zwischen Wohnküche und ruhigem Wohnzimmer (90 cm schwellenlose Tür).',
-          'Klassische bayerische L-Eckbank, ebenerdige Hauswirtschaft und unverbaute Ostfenster.'
+          'Klassische bayerische L-Eckbank, ebenerdiger Hauswirtschaftsschrank (WM/TR) und unverbaute Fenster.'
         ],
         objects: [
           mkObj('zeile_top', 70, 5, { w: 325, d: 60, name: 'Küchenzeile Nord' }),
@@ -287,73 +264,29 @@ function getDefaultVariants() {
           mkObj('couchtisch', 155, 720),
           mkObj('lowboard', 130, 945, { w: 180, d: 45 }),
           mkObj('induktion', 240, 20),
-          mkObj('led_spot', 265, 385, { name: 'Deckenauslass Esstisch' })
-        ]
-      },
-      {
-        id: 'k_v7',
-        name: 'V7: Große Koch- & Vorbereitungsinsel + Wohn-Lounge',
-        breakthrough: true,
-        bullets: [
-          'Große 2,00 m Kochinsel als zentraler Treffpunkt mit freiem Blick in den offenen Wohnbereich.',
-          'Hochschrankwand an der fensterlosen Westwand – alle 5 Fenster bleiben komplett unverbaut.',
-          'Rundum breite Laufwege (≥ 115 cm) und komplett freier Türschwenkbereich.'
-        ],
-        objects: [
-          mkObj('hochschrank', 5, 10, { w: 60, d: 280, name: 'Hochschrankwand West (BO/KS/Vorrat)' }),
-          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Abstellzeile Nord (unterm Fenster)' }),
-          mkObj('insel', 175, 185, { w: 200, d: 100, name: 'Große Koch- & Vorbereitungsinsel' }),
-          mkObj('esstisch', 155, 375, { w: 190, d: 95, name: 'Esstisch Eiche' }),
-          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
-          mkObj('couchtisch', 155, 755),
-          mkObj('lowboard', 130, 945, { w: 175, d: 45 }),
-          mkObj('induktion', 260, 220, { name: '400V Kochinsel' }),
-          mkObj('led_spot', 265, 230, { name: 'Pendel-Auslass Insel' }),
-          mkObj('led_spot', 240, 415, { name: 'Deckenauslass Esstisch' })
-        ]
-      },
-      {
-        id: 'k_v8',
-        name: 'V8: Kochinsel, große L-Eckbank & Wohnstube',
-        breakthrough: true,
-        bullets: [
-          'Vereint moderne Kochinsel mit bayerischer L-Eckbank und offener Wohnstube.',
-          'Eingangsbereich (Westtür) und Durchbruch komplett hindernisfrei für sicheres Gehen im Alter.',
-          'Klare Zonen-Gliederung: Kochen (Nord), geselliges Essen (Mitte) und Entspannen im Wohnbereich (Süd).'
-        ],
-        objects: [
-          mkObj('zeile_top', 70, 5, { w: 320, d: 60, name: 'Spül- & Arbeitszeile Nord' }),
-          mkObj('hochschrank', 5, 70, { w: 60, d: 220, name: 'Hochschrankwand (BO/KS/Vorrat)' }),
-          mkObj('insel', 190, 165, { w: 195, d: 85, name: 'Kochinsel' }),
-          mkObj('eckbank', 195, 320, { w: 145, d: 55, name: 'L-Eckbank (Schenkel Nord)' }),
-          mkObj('eckbank', 340, 320, { w: 55, d: 205, name: 'L-Eckbank (Schenkel Ost)' }),
-          mkObj('esstisch', 195, 385, { w: 135, d: 125, name: 'Großer Esstisch Eiche' }),
-          mkObj('sofa', 15, 690, { w: 95, d: 215 }),
-          mkObj('couchtisch', 155, 755),
-          mkObj('lowboard', 130, 945, { w: 175, d: 45, name: 'Sideboard Süd' }),
-          mkObj('induktion', 275, 195, { name: '400V Kochinsel' }),
-          mkObj('led_spot', 280, 200, { name: 'Pendel-Auslass Insel' }),
-          mkObj('led_spot', 255, 445, { name: 'Deckenauslass Eckbank' })
+          mkObj('led_spot', 265, 385, { name: 'Deckenauslass Esstisch' }),
+          mkObj('steckdose', 15, 320, { name: 'Steckdosen WM/Trockner (2×16A)' })
         ]
       }
     ],
     bad_eg: [
       {
         id: 'beg_v1',
-        name: 'V1: Walk-In Dusche, halbhohe Wand & Waschturm (Favorit)',
+        name: 'V1: Walk-In Dusche, Dusch-WC, Waschturm & Stauraum (Favorit)',
         breakthrough: false,
         bullets: [
-          'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – weiße Trennwand parallel zum Nordfenster trennt Dusche & WC ab.',
-          'Platzsparender Waschturm (WM + Trockner übereinander, 65×65 cm) direkt im EG-Bad – kein Wäschetragen in den Keller.',
-          'Über 135 cm freie Bewegungsfläche in der Raummitte; Tür und Nordfenster bleiben komplett unverbaut.'
+          'Bodengleiche Walk-In-Dusche (115×120 cm) ohne Stolperkante – reinweiße Trennwand parallel zum Nordfenster trennt Dusche & Dusch-WC ab.',
+          'Platzsparender Waschturm (WM + Trockner, 65×65 cm) in der Nord-West-Ecke plus Bad-Hochschrank bündig am Kamin.',
+          'Über 135 cm freie Bewegungsfläche in der Raummitte; unterfahrbarer 100 cm Waschtisch, Tür und Nordfenster frei.'
         ],
         objects: [
           mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
           mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
-          mkObj('wand_wc', 207, 175, { w: 58, d: 45, rot: 0, name: 'Wand-WC (Vorwand Ost + OSB)' }),
+          mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht, + OSB)' }),
           mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
           mkObj('waschtisch', 5, 105, { w: 50, d: 100, name: 'Waschtisch (100 cm, unterfahrbar)' }),
-          mkObj('hthk', 140, 293, { w: 60, d: 12 }),
+          mkObj('einbauschrank', 180, 267, { w: 40, d: 38, name: 'Bad-Hochschrank (am Kamin)' }),
+          mkObj('hthk', 125, 293, { w: 48, d: 12 }),
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
           mkObj('schalter', 125, 285),
           mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
@@ -362,29 +295,7 @@ function getDefaultVariants() {
       },
       {
         id: 'beg_v2',
-        name: 'V2: Altersgerecht Plus (Dusch-WC, Waschturm & Stauraum)',
-        breakthrough: false,
-        bullets: [
-          'Komfort-Dusch-WC (inkl. 230V-Anschluss) durch halbhohe Wand parallel zum Fenster sauber von der Dusche abgetrennt.',
-          'Waschturm (WM + Trockner) in der Nord-West-Ecke und Bad-Hochschrank bündig neben dem Kamin.',
-          'Alle Wege ebenerdig, kurze Sanitär-Anbindungen und komplett freier Türschwenkbereich.'
-        ],
-        objects: [
-          mkObj('dusche', 150, 5, { w: 115, d: 120, name: 'Walk-In Dusche (bodengleich)' }),
-          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
-          mkObj('dusch_wc', 205, 175, { w: 60, d: 45, name: 'Dusch-WC (altersgerecht)' }),
-          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
-          mkObj('waschtisch', 5, 105, { w: 50, d: 95 }),
-          mkObj('einbauschrank', 180, 267, { w: 40, d: 38, name: 'Bad-Hochschrank (am Kamin)' }),
-          mkObj('hthk', 125, 293, { w: 48, d: 12 }),
-          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
-          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
-        ]
-      },
-      {
-        id: 'beg_v3',
-        name: 'V3: Doppelwaschtisch (1,25 m), Walk-In & Waschturm',
+        name: 'V2: Doppelwaschtisch (1,25 m), Walk-In & Waschturm',
         breakthrough: false,
         bullets: [
           'Großzügiger 1,25 m Doppelwaschtisch plus platzsparender Waschturm (WM + Trockner) an der Westwand.',
@@ -404,13 +315,13 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'beg_v4',
-        name: 'V4: Vollbad mit Badewanne & Walk-In-Dusche',
+        id: 'beg_v3',
+        name: 'V3: Vollbad mit Badewanne & Walk-In-Dusche',
         breakthrough: false,
         bullets: [
           'Sowohl Badewanne (170×75 cm) als auch bodengleiche Dusche (105×105 cm) kollisionsfrei auf 8,2 m².',
           'Halbhohe Duschwand parallel zum Nordfenster trennt Dusche und WC sauber ab; Tür schwenkt komplett frei.',
-          'Ohne Waschturm zugunsten der Badewanne (WM/Trockner dann z. B. in Wohnküche V3 oder Bad OG V5).'
+          'Ohne Waschturm zugunsten der Badewanne (WM/Trockner dann z. B. in Wohnküche V5 oder Bad OG V5).'
         ],
         objects: [
           mkObj('wanne', 5, 5, { w: 75, d: 170, name: 'Badewanne (170×75 cm)' }),
@@ -424,8 +335,8 @@ function getDefaultVariants() {
         ]
       },
       {
-        id: 'beg_v5',
-        name: 'V5: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis) + Waschturm',
+        id: 'beg_v4',
+        name: 'V4: Rollstuhlgerecht (DIN 18040, 150 cm Wendekreis) + Waschturm',
         breakthrough: false,
         bullets: [
           'Konsequent nach DIN 18040 geplant: Voller 150 cm Rollstuhl-Wendekreis trotz Waschturm (WM + Trockner) im EG.',
@@ -441,28 +352,6 @@ function getDefaultVariants() {
           mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
           mkObj('schalter', 125, 285),
           mkObj('steckdose', 5, 145, { name: 'Doppelsteckdose Waschtisch' }),
-          mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
-        ]
-      },
-      {
-        id: 'beg_v6',
-        name: 'V6: Bad EG mit Waschturm & Wäscheschrank',
-        breakthrough: false,
-        bullets: [
-          'Wäschewaschen ohne Kellertreppe: Waschturm (WM + Trockner) direkt im EG-Bad plus eigener Wäscheschrank am Kamin.',
-          'Kurze Wasser- und Abwasseranschlüsse; Duschwand parallel zum Nordfenster trennt Dusche & WC sauber ab.',
-          'Volle Walk-In-Dusche (115×120 cm) und über 130 cm Bewegungsfläche bleiben erhalten.'
-        ],
-        objects: [
-          mkObj('dusche', 150, 5, { w: 115, d: 120 }),
-          mkObj('halbhohe_mauer', 150, 125, { w: 115, d: 15, name: 'Halbhohe Duschwand + Glas (Trennwand zum WC)' }),
-          mkObj('wand_wc', 207, 175, { w: 58, d: 45 }),
-          mkObj('waschtisch', 5, 115, { w: 50, d: 95 }),
-          mkObj('waschturm', 5, 10, { w: 65, d: 65, name: 'Waschturm (WM + Trockner)' }),
-          mkObj('einbauschrank', 180, 267, { w: 40, d: 38, name: 'Wäscheschrank (am Kamin)' }),
-          mkObj('hthk', 125, 293, { w: 48, d: 12 }),
-          mkObj('led_spot', 125, 150, { name: 'Decken-LED IP44' }),
-          mkObj('steckdose', 5, 150, { name: 'Doppelsteckdose Waschtisch' }),
           mkObj('steckdose', 10, 40, { name: 'Steckdosen Waschturm (2×16A)' })
         ]
       }
@@ -1144,6 +1033,17 @@ function loadState() {
         }
       }
       merged._noKaminofenMigV12 = true;
+    }
+    // Einmaliges Update: Konsolidierung der Standardvarianten (Wohnküche 8→5, Bad EG 6→4; Bad OG bleibt 5; eigene Kopien bleiben erhalten)
+    if (!merged._consolidateVariantsMigV13) {
+      ['kueche', 'bad_eg'].forEach(rid => {
+        const customVars = (merged.variants[rid] || []).filter(v => String(v.id || '').includes('_custom_'));
+        merged.variants[rid] = [...defVars[rid], ...customVars];
+        if (!merged.variants[rid].some(v => v.id === merged.activeVariantId[rid])) {
+          merged.activeVariantId[rid] = merged.variants[rid][0].id;
+        }
+      });
+      merged._consolidateVariantsMigV13 = true;
     }
     return merged;
   } catch (e) {
