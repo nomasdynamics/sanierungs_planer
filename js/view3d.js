@@ -2494,86 +2494,83 @@ function build3DScene() {
         addBoxTo(wcGrp, spanW + 0.24, boxH, vwDepth, matWhitePure, 0, boxH / 2, vwDepth / 2);
       }
 
-      // 2. Geberit Sigma20 Betätigungsplatte (2 runde Tasten mit Chromringen)
-      const plateZ = vwDepth + 0.006;
+      // 2. Minimalistische Geberit 2-Tasten-Drückerplatte (streng gestaffelte Z-Ebenen, 0 % Z-Fighting)
       const plateY = 0.96;
-      addBoxTo(wcGrp, 0.252, 0.170, 0.008, matChrome, 0, plateY, plateZ - 0.001, false);
-      addBoxTo(wcGrp, 0.244, 0.162, 0.012, matWhitePure, 0, plateY, plateZ + 0.001, false);
-      // Große runde Spültaste links (Chromring + weiße Taste)
-      const bigRing = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.012, 22), matChrome);
-      bigRing.rotation.x = Math.PI / 2;
-      bigRing.position.set(-0.044, plateY, plateZ + 0.005);
-      wcGrp.add(bigRing);
-      const bigBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.015, 22), matWhitePure);
-      bigBtn.rotation.x = Math.PI / 2;
-      bigBtn.position.set(-0.044, plateY, plateZ + 0.006);
-      wcGrp.add(bigBtn);
-      // Kleine runde Spartaste rechts (Chromring + weiße Taste)
-      const smRing = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 20), matChrome);
-      smRing.rotation.x = Math.PI / 2;
-      smRing.position.set(0.048, plateY, plateZ + 0.005);
-      wcGrp.add(smRing);
-      const smBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.015, 20), matWhitePure);
-      smBtn.rotation.x = Math.PI / 2;
-      smBtn.position.set(0.048, plateY, plateZ + 0.006);
-      wcGrp.add(smBtn);
-
-      // 3. Schwebende Geberit Wand-WC-Keramik (geschlossene D-Form, spülrandlos, 13 cm Bodenfreiheit)
-      const zBack = vwDepth;
-      const bowlW = 0.355;
-      // Oberer geschlossener Wandanschluss-Korpus (D-Rücken)
-      addBoxTo(wcGrp, bowlW, 0.21, 0.24, matCeramic, 0, 0.30, zBack + 0.12);
-      // Schlanker verjüngter Siphon-Unterbau (typische schwebende Geberit-Linie)
-      addBoxTo(wcGrp, bowlW * 0.78, 0.10, 0.21, matCeramic, 0, 0.175, zBack + 0.105);
-      // Gerundete D-Front (Oberteil)
-      const noseTop = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2, bowlW * 0.43, 0.21, 28), matCeramic);
-      noseTop.scale.set(1, 1, 1.12);
-      noseTop.position.set(0, 0.30, zBack + 0.24);
-      noseTop.castShadow = true;
-      noseTop.receiveShadow = true;
-      wcGrp.add(noseTop);
-      // Gerundeter Unterbauch (nahtloser Übergang nach unten)
-      if (THREE.SphereGeometry) {
-        const belly = new THREE.Mesh(new THREE.SphereGeometry(bowlW * 0.44, 22, 14), matCeramic);
-        belly.scale.set(1, 0.56, 1.12);
-        belly.position.set(0, 0.195, zBack + 0.235);
-        belly.castShadow = true;
-        belly.receiveShadow = true;
-        wcGrp.add(belly);
-      }
-
-      // 4. Geberit Slim-WC-Sitz & geschlossener SoftClose-Deckel (mit feiner Schattenfuge & Chrom-Scharnieren)
-      addBoxTo(wcGrp, bowlW * 0.94, 0.006, 0.21, matSeam, 0, 0.408, zBack + 0.12, false);
-      // Unterer Sitzring (D-Form)
-      addBoxTo(wcGrp, bowlW + 0.006, 0.014, 0.22, matCeramic, 0, 0.418, zBack + 0.13);
-      const seatNose = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2 + 0.003, bowlW / 2 + 0.003, 0.014, 28), matCeramic);
-      seatNose.scale.set(1, 1, 1.13);
-      seatNose.position.set(0, 0.418, zBack + 0.24);
-      seatNose.castShadow = true;
-      wcGrp.add(seatNose);
-      // Feine Trennfuge zwischen Sitz & Deckel
-      addBoxTo(wcGrp, bowlW * 0.98, 0.004, 0.21, matSeam, 0, 0.427, zBack + 0.13, false);
-      // Flacher SoftClose-Deckel (D-Form)
-      addBoxTo(wcGrp, bowlW + 0.008, 0.014, 0.23, matCeramic, 0, 0.436, zBack + 0.125);
-      const lidNose = new THREE.Mesh(new THREE.CylinderGeometry(bowlW / 2 + 0.004, bowlW / 2 + 0.004, 0.014, 28), matCeramic);
-      lidNose.scale.set(1, 1, 1.14);
-      lidNose.position.set(0, 0.436, zBack + 0.24);
-      lidNose.castShadow = true;
-      wcGrp.add(lidNose);
-      // 2 Chrom-Scharnierkappen (QuickRelease)
-      [-0.082, 0.082].forEach(hx => {
-        addBoxTo(wcGrp, 0.022, 0.016, 0.022, matChrome, hx, 0.432, zBack + 0.028, false);
+      addBoxTo(wcGrp, 0.246, 0.162, 0.009, matWhitePure, 0, plateY, vwDepth + 0.0045, false);
+      // Dezenter feiner Chrom-Rahmen (sauber hinter der weißen Platte)
+      addBoxTo(wcGrp, 0.252, 0.168, 0.005, matChrome, 0, plateY, vwDepth + 0.0025, false);
+      // 2 minimalistische runde Spültasten (sauber auf der Frontfläche vwDepth + 0.009 aufgesetzt)
+      const btnFrontZ = vwDepth + 0.009;
+      [
+        { x: -0.044, r: 0.032 },
+        { x: 0.048, r: 0.022 }
+      ].forEach(({ x, r }) => {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.004, r + 0.004, 0.003, 24), matChrome);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(x, plateY, btnFrontZ + 0.0015);
+        wcGrp.add(ring);
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.004, 24), matWhitePure);
+        btn.rotation.x = Math.PI / 2;
+        btn.position.set(x, plateY, btnFrontZ + 0.0035);
+        wcGrp.add(btn);
       });
 
-      // 5. Geberit AquaClean Dusch-WC-Signatur (Chrom-Designleiste, seitlicher Drehregler & Orientierungslicht)
-      if (o.type === 'dusch_wc') {
-        addBoxTo(wcGrp, bowlW + 0.004, 0.028, 0.044, matChrome, 0, 0.432, zBack + 0.026, false);
-        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.014, 16), matChrome);
-        knob.rotation.z = Math.PI / 2;
-        knob.position.set(bowlW / 2 + 0.006, 0.36, zBack + 0.12);
-        wcGrp.add(knob);
-        // Dezentes AquaClean-Orientierungslicht unter der Keramik
-        addBoxTo(wcGrp, 0.20, 0.010, 0.018, matLedWarm, 0, 0.132, zBack + 0.07, false);
+      // 3. Minimalistisches, schwebendes Geberit Wand-WC (ein einziges nahtloses D-Form-Mesh – 100 % flimmerfrei!)
+      const zBack = vwDepth + 0.002; // 2 mm Luft zur Vorwand verhindert Z-Fighting an der Rückseite
+      const bowlW = 0.35;
+      const bowlLen = 0.49;
+
+      // Helper: Erzeugt eine saubere, geschlossene D-Form-Kontur (hinten gerade, vorne perfekt rund)
+      const makeDShape = (width, totalLen) => {
+        const r = width / 2;
+        const straightLen = Math.max(0.04, totalLen - r);
+        const sh = new THREE.Shape();
+        sh.moveTo(-r, 0);
+        sh.lineTo(r, 0);
+        sh.lineTo(r, straightLen);
+        sh.absarc(0, straightLen, r, 0, Math.PI, false);
+        sh.lineTo(-r, 0);
+        return sh;
+      };
+
+      const makeExtrudedD = (width, totalLen, depthY, bevelT, bevelS) => {
+        const geo = new THREE.ExtrudeGeometry(makeDShape(width, totalLen), {
+          depth: depthY,
+          bevelEnabled: true,
+          bevelThickness: bevelT,
+          bevelSize: bevelS,
+          bevelSegments: 4,
+          curveSegments: 28
+        });
+        // ExtrudeGeometry extrudiert entlang +Z; um +90° um X gedreht zeigt Shape-Y nach +Z (nach vorne) und Extrude-Depth nach -Y!
+        geo.rotateX(Math.PI / 2);
+        return geo;
+      };
+
+      // Monolithischer Keramik-Korpus (1 einziges Mesh, sanfte Kanten, 14,5 cm schwebend über dem Boden)
+      const bodyGeo = makeExtrudedD(bowlW - 0.024, bowlLen - 0.012, 0.225, 0.018, 0.012);
+      const bodyMesh = new THREE.Mesh(bodyGeo, matCeramic);
+      // Oberkante des Korpus (inkl. oberem Bevel 0.018) liegt bei y = 0.405, Unterkante bei y = 0.144
+      bodyMesh.position.set(0, 0.387, zBack);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      wcGrp.add(bodyMesh);
+
+      // 4. Minimalistischer flacher Slim-Deckel (1 einziges glattes D-Form-Mesh, sauber 4 mm über Korpus schwebend – 0 % Überlappung!)
+      const isDuschWc = o.type === 'dusch_wc';
+      const lidOffsetZ = isDuschWc ? 0.028 : 0.0;
+      const lidGeo = makeExtrudedD(bowlW - 0.010, bowlLen - 0.008 - lidOffsetZ, 0.014, 0.005, 0.005);
+      const lidMesh = new THREE.Mesh(lidGeo, matCeramic);
+      // Unterkante Deckel: 0.428 - 0.014 - 0.005 = 0.409 (exakt 4 mm klare Schattenfuge über Korpus 0.405!)
+      lidMesh.position.set(0, 0.428, zBack + lidOffsetZ);
+      lidMesh.castShadow = true;
+      lidMesh.receiveShadow = true;
+      wcGrp.add(lidMesh);
+
+      // 5. Geberit AquaClean Dusch-WC: dezente, komplett kollisionsfreie Design-Leiste hinter dem Deckel
+      if (isDuschWc) {
+        addBoxTo(wcGrp, bowlW - 0.006, 0.020, 0.020, matChrome, 0, 0.420, zBack + 0.011, false);
+        addBoxTo(wcGrp, 0.18, 0.008, 0.014, matLedWarm, 0, 0.136, zBack + 0.06, false);
       }
 
       scene3D.add(wcGrp);
